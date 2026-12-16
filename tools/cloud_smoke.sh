@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if [[ -n "${GODOT_BIN:-}" ]]; then
+    python3 tools/restore_project.py --assets-only
+else
+    python3 tools/restore_project.py
+fi
 godot="${GODOT_BIN:-godot}"
 if [[ -z "${GODOT_BIN:-}" && -x tools/godot-4.7/Godot_v4.7-stable_linux.x86_64 ]]; then
     godot=tools/godot-4.7/Godot_v4.7-stable_linux.x86_64

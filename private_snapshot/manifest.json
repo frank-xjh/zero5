@@ -1,0 +1,271 @@
+{
+  "builds": {
+    "files": 5,
+    "parts": [
+      [
+        "builds.zip.001",
+        "13e6527dc8c40ab154a24b0660035b9482695bd8f4fa73671fd1cc6b1a23e1b0"
+      ],
+      [
+        "builds.zip.002",
+        "1d86b628d12eef65a671f3a8c2d266096327baa6e3159fd330dc7c9cf1816024"
+      ],
+      [
+        "builds.zip.003",
+        "7873970c0cf522281261537d04876f2a6951e3b79fe9459ff0f06d7742783812"
+      ],
+      [
+        "builds.zip.004",
+        "374c4f05da9fce7b026448e2cbccbde0238ed2b80d207c8952cad143577f9b57"
+      ],
+      [
+        "builds.zip.005",
+        "c6c1372c358bb230555d891d08c1bc3937091100b2bb7afa568b6536ec48d5a1"
+      ]
+    ],
+    "sha256": "62602301e9cdd4edfa7c5628676feee22dd94dad09baac17545c47b2c532e4d1",
+    "unpacked": 21632225
+  },
+  "cache": {
+    "files": 6623,
+    "parts": [
+      [
+        "cache.zip.001",
+        "d642968f31943525c7d37ad4f573e3ab104e65004fc1a573c411f864dc7f2695"
+      ],
+      [
+        "cache.zip.002",
+        "cff6867f4ef752237158d8af49661da88e783679823e1d026ff0b7b6980810ae"
+      ],
+      [
+        "cache.zip.003",
+        "39e53104dc245239677b852c0ec45fa69c08afb63b9a143f661db1668ddab394"
+      ]
+    ],
+    "sha256": "c52f1d45db1b6ac1b1dd930a91bd179a18e65325a3d9f4599bd8d837318007ae",
+    "unpacked": 10376175
+  },
+  "linux": {
+    "files": 1,
+    "parts": [
+      [
+        "linux.zip.001",
+        "feab2d0ba3cb1488d2b6ca91338ed68777a42673f643426284c5ce1be2e846f1"
+      ],
+      [
+        "linux.zip.002",
+        "e23a5cda095e49860bed769f11b61d50663a6238007dc0ba940fa291f8005436"
+      ],
+      [
+        "linux.zip.003",
+        "23eae618e488e227f33e28025c1bd340661555bae48b653f882357c8a63c1492"
+      ],
+      [
+        "linux.zip.004",
+        "0e29fcec12b26a2bba9b5f4caf85d440dec95be64dd9dcf56ea9f513e0130354"
+      ],
+      [
+        "linux.zip.005",
+        "2af28209f354788a7af29b6263d33887394b6284e778f4115df1272863c9a07d"
+      ],
+      [
+        "linux.zip.006",
+        "0960ac2887b85174edfedab4c45a55b0f8c03e26b94d1dccd976d04062029140"
+      ],
+      [
+        "linux.zip.007",
+        "1ca7cbd9f32e55fd93b79d4a4554b5006e446627a5d751b1cd6f2425f89e3674"
+      ],
+      [
+        "linux.zip.008",
+        "8b938c1e1757c485ff7fcc5e1e2093cfbf076f23285a5d91f56897a8eeabc725"
+      ],
+      [
+        "linux.zip.009",
+        "8a12c50d8851d67273783fc8b89a1130ed1ca444301b388c87df90fc27e1b32f"
+      ],
+      [
+        "linux.zip.010",
+        "c29a2b209ec0bdcc61ef4b4d57e322c130d4d8ee7a1dbba25e41663f3208a6df"
+      ],
+      [
+        "linux.zip.011",
+        "5ba0fee97cc1eaa5f9ae63adf8671e67c7d3e8d65ca64edcd73e4e13e47dc25c"
+      ],
+      [
+        "linux.zip.012",
+        "0fcb8d0e43c2d81efce022aad75e8e7b630a5bec3f71e60c570fef2c8830934a"
+      ],
+      [
+        "linux.zip.013",
+        "aa6376f533214e8a53eeebbc6f07ce12a3cb0f7960b15e66c6558df44bd116af"
+      ],
+      [
+        "linux.zip.014",
+        "5bb1cb96aec5b929f87656e3f29659ab8f558a8d9cd5e6692281ffdb84daf988"
+      ],
+      [
+        "linux.zip.015",
+        "6c1b568bcf6b12d29603cf3e060882bd1c3de9a7e322961d737e3581a1220b21"
+      ],
+      [
+        "linux.zip.016",
+        "815718d6e4a310c4e5fb0788a1244e898adf9dc349b3e286bbdaa67b9324efc5"
+      ],
+      [
+        "linux.zip.017",
+        "8fb58aa513a19d389411a9de3cf0af0caa3f6941101b7d90624cbd91ecd90f7f"
+      ],
+      [
+        "linux.zip.018",
+        "a49c542e185a413c2fbb6c0efc25d1767711539a483131afc2c69247e190c4a0"
+      ],
+      [
+        "linux.zip.019",
+        "d3ee330bd4d640613c3d6e699320b2f706ac3a4ae352cb2fe69032f2bd887551"
+      ]
+    ],
+    "sha256": "e0fd449c26b78d5cb1c811293c3e72d2df4b706730d2e9b73dfb2e90ab18e0f5",
+    "unpacked": 144186224
+  },
+  "references": {
+    "files": 1314,
+    "parts": [
+      [
+        "references.zip.001",
+        "87d5e581754457da20e5960f9e27dff3c21ed3f544e525bff97990ada3bce22f"
+      ]
+    ],
+    "sha256": "87d5e581754457da20e5960f9e27dff3c21ed3f544e525bff97990ada3bce22f",
+    "unpacked": 2858947
+  },
+  "runtime": {
+    "files": 7715,
+    "parts": [
+      [
+        "runtime.zip.001",
+        "e65682227098898948154aec02cfb514e316f08ee2a16cd81f20aa7b786c8d5e"
+      ],
+      [
+        "runtime.zip.002",
+        "d4f6c6193a7b58111c1703d10a840800656c6833070e00d6da3de7f7d2e4f3fc"
+      ]
+    ],
+    "sha256": "634da9ec4f5408c572c536e048bd86918295863bd043b54c269da5f3e3012172",
+    "unpacked": 24451875
+  },
+  "screenshots": {
+    "files": 113,
+    "parts": [
+      [
+        "screenshots.zip.001",
+        "4f79e9617b8ceee40c14e112e22a5bce070cda343ff38d3dbc74f4e7d30366b1"
+      ]
+    ],
+    "sha256": "4f79e9617b8ceee40c14e112e22a5bce070cda343ff38d3dbc74f4e7d30366b1",
+    "unpacked": 2037232
+  },
+  "windows": {
+    "files": 3,
+    "parts": [
+      [
+        "windows.zip.001",
+        "e052e8b82f18ef258515ed05eec8e817178ba0194c61da74e181f86a11bf7c1a"
+      ],
+      [
+        "windows.zip.002",
+        "55271b8e42733699c6648be952ca0c0b36a8f70339398a64679f8bdaf590dd76"
+      ],
+      [
+        "windows.zip.003",
+        "77cb76ce7beea11a12642310f146e218a865bb93b7657b851f04be224fe2da5d"
+      ],
+      [
+        "windows.zip.004",
+        "a97dbd7b563dd5cdb38720d0c950ee7bcdcf62da89d8dccf17c7e449187299cd"
+      ],
+      [
+        "windows.zip.005",
+        "e9d82599e663d42563d509e24d3bd1c70c0818edd0e8a1f8f2632a739a15b8b0"
+      ],
+      [
+        "windows.zip.006",
+        "7e14204b842d9deeaa4d27d2d2fbd44e5c5e46a55cf555fc28e482086e3f1c65"
+      ],
+      [
+        "windows.zip.007",
+        "38e875c9d0f74fe183a7239aeaa21a8a55a7ddb66fb5e5aa9f710a6d086f1fc2"
+      ],
+      [
+        "windows.zip.008",
+        "d8a31e97538f479216eb107aa9027d4a0c3c72462b08e10900005918f2876dc1"
+      ],
+      [
+        "windows.zip.009",
+        "924b05e5e68bed72cfcb7ab9b941ea609ebb5e90f16c03e8aa87bea53981ab58"
+      ],
+      [
+        "windows.zip.010",
+        "286516fdfde1efa5dc8e1f6c235b33a194e7111a1124a6ec2e76f5fff34b235b"
+      ],
+      [
+        "windows.zip.011",
+        "0f797a54dd01a66df865f4e6c1d96aab6e502a70daf5472ea3e34102ccf31b6f"
+      ],
+      [
+        "windows.zip.012",
+        "af8100176617c8508085cfc39b3af51df69ff21117981309a02e315751d02b5e"
+      ],
+      [
+        "windows.zip.013",
+        "a8956ca1d7d627feda3902fa0640b146310b9c78804271d253f77949cfed5dde"
+      ],
+      [
+        "windows.zip.014",
+        "220931eecd3e3e0d7acfbd925d75aa749640e85bf9cfe82498acab11b7971e86"
+      ],
+      [
+        "windows.zip.015",
+        "dc98c98fa18617041508ba931a784d5e104d83a7b2ecf323733f6d09a41071e1"
+      ],
+      [
+        "windows.zip.016",
+        "9ce5b8a83d5e71c94619da1a8e8bb192cca4336a12f92e3ce58c0df5f41156a3"
+      ],
+      [
+        "windows.zip.017",
+        "429ea3f25522b2426126326ea48e8afe0d9ee56ad996f46b5c6326daf0703de3"
+      ],
+      [
+        "windows.zip.018",
+        "16a14b7e3d68970fe0684d08b8b0736c39c9919543b1dd565950bd20c822a174"
+      ],
+      [
+        "windows.zip.019",
+        "4bce5c511b65504b8f03baea26920f79f20aebf0cc9ad122fe848e4a9446eb17"
+      ],
+      [
+        "windows.zip.020",
+        "b11b86270ffa7c01d1eabc071090d54bf85c5982b387755292eeb0f35a0a5c54"
+      ],
+      [
+        "windows.zip.021",
+        "f6a4c6003cab781614064cb5de5b5a1ada80185fa88e62eb3dc6c5465bf0f753"
+      ],
+      [
+        "windows.zip.022",
+        "7b76a59bffb5cc544431e5ec2a32702ee0d8d1cf627a96c9d8839ff59dd45ce7"
+      ],
+      [
+        "windows.zip.023",
+        "a0f7bef63940fe40ebe19490e889237ddc21133e777053405049daeebd368ac3"
+      ],
+      [
+        "windows.zip.024",
+        "343479a39b83ad62096268dbe3db7c2e8dd01135fa1f00fa8f52af4f0e63a30e"
+      ]
+    ],
+    "sha256": "65f6945a54c97e1d89db8ef4555289e88670fd8810f6edadba901733b58c75cf",
+    "unpacked": 276010362
+  }
+}
