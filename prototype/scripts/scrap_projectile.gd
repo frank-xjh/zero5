@@ -15,6 +15,7 @@ var _collision: CollisionShape2D
 
 
 func _ready() -> void:
+	process_physics_priority = FrameSnapshot.Phase.PROJECTILE
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	collision_layer = 16
 	collision_mask = 1 | 2

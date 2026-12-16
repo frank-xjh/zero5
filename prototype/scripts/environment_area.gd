@@ -7,6 +7,7 @@ enum Kind { WATER, DAMAGE, SPIKES, VOID }
 @export var damage := 3
 
 func _ready() -> void:
+	process_physics_priority = FrameSnapshot.Phase.CONTACT
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	collision_layer = 0
 	collision_mask = 2

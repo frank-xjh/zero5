@@ -4,15 +4,19 @@ extends Node2D
 const SETTINGS_MENU := preload("res://scripts/settings_menu.gd")
 const SKY := preload("res://assets/foundry/sky.png")
 const UI := preload("res://scripts/ui_style.gd")
-const MENU_ITEMS := ["继续游戏", "磁轨熔炉  /  FERRIC", "动作训练", "场景交互训练", "Ferric 示例关卡", "设置", "退出游戏"]
-const MENU_DESCRIPTIONS := ["从已保存的检查点继续", "启动三座磁轨，阻止失控的废铁巨兽", "跑跳、冲刺、蹬墙与剑枪战斗", "梯子、平台、补给与交互组件", "已有的三房间原型", "按键、显示与声音", "关闭游戏"]
-const MENU_SCENES := ["", "res://scenes/foundry.tscn", "res://scenes/feel_lab.tscn", "res://scenes/interaction_lab.tscn", "res://scenes/ferric_slice.tscn"]
+var MENU_ITEMS := ["继续游戏", "磁轨熔炉  /  FERRIC", "动作训练", "场景交互训练", "Ferric 示例关卡", "海堤接力", "设置", "退出游戏"]
+var MENU_DESCRIPTIONS := ["从已保存的检查点继续", "启动三座磁轨，阻止失控的废铁巨兽", "跑跳、冲刺、蹬墙与剑枪战斗", "梯子、平台、补给与交互组件", "已有的三房间原型", "六屏跑跳训练，不覆盖任务存档", "按键、显示与声音", "关闭游戏"]
+var MENU_SCENES := ["", "res://scenes/foundry.tscn", "res://scenes/feel_lab.tscn", "res://scenes/interaction_lab.tscn", "res://scenes/ferric_slice.tscn", "res://scenes/skyway.tscn"]
 var _stick_state := Vector2i.ZERO
 var selected_index := 1
 var settings_menu: SettingsMenu
 var _has_save := false
 
 func _ready() -> void:
+	if preload("res://scripts/runtime/factory_map.gd").available():
+		MENU_ITEMS.insert(6,"修理工厂 · 训练")
+		MENU_DESCRIPTIONS.insert(6,"七屏地形练习，跳起按上抓住梯子")
+		MENU_SCENES.append("res://scenes/repair_lab.tscn")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = false
 	_has_save = not get_node("/root/SessionService").read_save().is_empty()
@@ -65,11 +69,14 @@ func _move(direction: int) -> void:
 		selected_index = posmod(selected_index + direction, MENU_ITEMS.size())
 
 func _activate_selection() -> void:
-	match selected_index:
-		0: get_node("/root/SessionService").continue_game()
-		5: settings_menu.open_menu()
-		6: get_tree().quit()
-		_: get_tree().change_scene_to_file(MENU_SCENES[selected_index])
+	if selected_index == 0:
+		get_node("/root/SessionService").continue_game()
+	elif selected_index == MENU_SCENES.size():
+		settings_menu.open_menu()
+	elif selected_index > MENU_SCENES.size():
+		get_tree().quit()
+	else:
+		get_tree().change_scene_to_file(MENU_SCENES[selected_index])
 
 func _draw() -> void:
 	draw_texture_rect(SKY, Rect2(0,0,240,160),false)
@@ -80,16 +87,17 @@ func _draw() -> void:
 	UI.text(self, "洛克人 ZERO 5", Vector2(18,22), 15)
 	UI.text(self, "重生协议", Vector2(18,34), 9, UI.ACCENT)
 	for i in MENU_ITEMS.size():
-		var y := 41.0 + i * 12.0
+		var y := 36.0 + i * 10.0
 		if i == selected_index:
-			draw_rect(Rect2(9,y,119,12), UI.SELECTED)
-			draw_rect(Rect2(9,y,2,12), UI.ACCENT)
+			draw_rect(Rect2(9,y,119,10), UI.SELECTED)
+			draw_rect(Rect2(9,y,2,10), UI.ACCENT)
 		var color := UI.MUTED if i == 0 and not _has_save else UI.TEXT
-		UI.text(self, MENU_ITEMS[i], Vector2(17,y+10), 9, color, 110)
+		UI.text(self, MENU_ITEMS[i], Vector2(17,y+9), 9, color, 110)
 		if i == 0 and not _has_save:
 			UI.text(self, "暂无存档", Vector2(89,y+9), 7, UI.MUTED)
-	UI.text(self, "01", Vector2(149,105), 19, Color("ffdd97"))
-	UI.text(self, "磁轨熔炉", Vector2(149,119), 12, UI.TEXT)
+	var repair := selected_index == 6 and MENU_SCENES.size() == 7
+	UI.text(self, "03" if repair else "02" if selected_index == 5 else "01", Vector2(149,105), 19, Color("ffdd97"))
+	UI.text(self, "修理工厂" if repair else "海堤接力" if selected_index == 5 else "磁轨熔炉", Vector2(149,119), 12, UI.TEXT)
 	draw_rect(Rect2(0,128,240,32), Color("0a1024f0"))
 	UI.text(self, MENU_DESCRIPTIONS[selected_index], Vector2(11,140), 9, UI.ACCENT)
 	UI.text(self, "方向键选择    空格 / Enter 确认", Vector2(11,153), 8, UI.MUTED)

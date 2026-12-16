@@ -8,7 +8,7 @@
 bash tools/cloud_smoke.sh
 ```
 
-脚本使用 Python 3 标准库恢复两处素材和 Linux 版 Godot 4.7 Stable，不需联网下载。接着导入 `prototype/project.godot`，再以 60 帧运行磁轨熔炉通关、关卡安全和组合键测试。需要 Bash、timeout、grep 和能够运行 Godot 的系统库。已指定 `GODOT_BIN` 时会使用该引擎，只恢复素材。
+脚本使用 Python 3 标准库恢复两处素材和 Linux 版 Godot 4.7 Stable，不需联网下载。接着导入 `prototype/project.godot`，运行九项快速测试，包括三条路线与多帧率回放。详见[运行和关卡标准](prototype/RUNTIME_AND_LAYOUT.md)。需要 Bash、timeout、grep 和能够运行 Godot 的系统库。已指定 `GODOT_BIN` 时会使用该引擎，只恢复素材。
 
 单独恢复和执行完整测试可用以下命令。测试过程会读写游戏存档，建议使用临时数据目录。
 
@@ -19,7 +19,7 @@ export XDG_DATA_HOME="$(mktemp -d)"
 bash tools/run_foundation_tests.sh
 ```
 
-全量测试需要 ripgrep。原始版本中，补回素材后 29 项测试有 28 项通过。`clearance_test` 的 `expired dash finishes crossing` 断言仍失败。画面、音效和手柄需要桌面试玩验收。
+全量测试需要 ripgrep。低通道测试的起点已移出实体台阶，并增加了冲刺在屋顶下到期的中间断言。画面、音效和手柄需要桌面试玩验收。
 
 ## Windows x86-64
 

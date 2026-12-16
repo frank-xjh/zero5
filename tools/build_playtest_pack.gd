@@ -31,6 +31,9 @@ func _init() -> void:
 	for dir in ["scripts","scenes","assets"]:
 		_tree("res://" + dir)
 	if args[1] == "local":
+		# Raw bytes are decoded at runtime. Keep these out of portable builds.
+		for path in preload("res://scripts/runtime/factory_map.gd").SOURCES:
+			_add(path)
 		for dir in ["rmz3_hud","rmz3_classic_enemies","zero_mmz3/frames","zero_mmz3/resources","zero_mmz3/ladder_effects","zero_mmz3/library/frames","zero_mmz3/library/resources"]:
 			_tree("res://assets_local/" + dir)
 		for path in ["library/catalog.json","oam_reference/manifest.json"]:

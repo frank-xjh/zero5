@@ -11,6 +11,8 @@ run/max_fps=60
 
 [autoload]
 
+FrameInput="*res://scripts/runtime/frame_input.gd"
+
 SettingsService="*res://scripts/game_settings.gd"
 SessionService="*res://scripts/session_service.gd"
 SoundService="*res://scripts/sound_service.gd"

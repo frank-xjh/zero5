@@ -45,6 +45,7 @@ var _floor_probe: RayCast2D
 
 
 func _ready() -> void:
+	process_physics_priority = FrameSnapshot.Phase.ENEMY
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	collision_layer = 8
 	collision_mask = 1

@@ -1,6 +1,14 @@
 extends RefCounted
 
-const FONT := preload("res://assets/fonts/Chinese.ttf")
+# The bundled CJK font maps Latin characters to symbols on some platforms.
+static var FONT: FontVariation = _make_font()
+
+static func _make_font() -> FontVariation:
+	var font := FontVariation.new()
+	font.base_font = ThemeDB.fallback_font
+	font.fallbacks = [preload("res://assets/fonts/Chinese.ttf")]
+	return font
+
 const INK := Color("091521")
 const TEXT := Color("e8f1ef")
 const MUTED := Color("9cb1be")

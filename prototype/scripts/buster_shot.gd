@@ -62,6 +62,7 @@ var _formation_y := 0.0
 
 
 func _ready() -> void:
+	process_physics_priority = FrameSnapshot.Phase.PROJECTILE
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	collision_layer = 4
 	collision_mask = 1 | 8

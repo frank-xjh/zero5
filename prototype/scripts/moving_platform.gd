@@ -8,6 +8,7 @@ var _origin := Vector2.ZERO
 var _forward := true
 
 func _ready() -> void:
+	process_physics_priority = FrameSnapshot.Phase.PLATFORM
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	collision_layer = 1
 	collision_mask = 0

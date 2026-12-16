@@ -9,6 +9,7 @@ var camera: Camera2D
 var _hud: Control
 
 func _ready() -> void:
+	process_physics_priority = FrameSnapshot.Phase.STAGE
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_floor(Rect2(-16, 140, 752, 20))
 	_floor(Rect2(-16, 0, 16, 160))

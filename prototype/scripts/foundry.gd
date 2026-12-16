@@ -46,6 +46,7 @@ var save_ok := true
 @onready var sound := get_node("/root/SoundService")
 
 func _ready() -> void:
+	process_physics_priority = FrameSnapshot.Phase.STAGE
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	$World.process_mode = Node.PROCESS_MODE_PAUSABLE
 	$Actors.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -70,6 +71,9 @@ func _ready() -> void:
 	player.suppress_menu_close_inputs_until_released()
 	player.attack_landed.connect(_impact)
 	_spawn_guards()
+	var view := preload("res://scripts/runtime/stage_view.gd").new()
+	view.present.connect(_present)
+	add_child(view)
 	add_child(overlay)
 	overlay.bind_player(player)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -175,15 +179,21 @@ func _solid(rect: Rect2, paint := true, one_way := false) -> void:
 	if paint:
 		art.floors.append(rect)
 
+# Stable save bit, x, floor y, patrol radius. Retire bits 3, 6, 7 without
+# shifting old saves. Keep the ladder approach and the final rail landings clear.
+const GUARDS := [
+	Vector4i(0,121,140,27), Vector4i(1,433,140,6), Vector4i(2,556,140,0),
+	Vector4i(5,810,70,8), Vector4i(4,918,140,0), Vector4i(8,1505,140,18),
+]
+
 func _spawn_guards() -> void:
-	# x, standing surface, patrol radius (zero denotes a stationary sentry).
-	for entry in [[121,140,27],[419,140,12],[551,140,0],[777,140,44],[879,140,0],[785,70,18],[1221,140,15],[1410,140,0],[1495,140,28]]:
+	for entry in GUARDS:
 		var guard := Guard.new()
 		guard.player = player
-		guard.position = Vector2(entry[0],entry[1]-10)
-		guard.patrol_distance = entry[2]
-		guard.sentry = entry[2] == 0
-		guard.defeated.connect(_on_defeated.bind(guards.size()))
+		guard.position = Vector2(entry.y, entry.z - Guard.SIZE.y / 2)
+		guard.patrol_distance = entry.w
+		guard.sentry = entry.w == 0
+		guard.defeated.connect(_on_defeated.bind(entry.x))
 		$Actors.add_child(guard)
 		guards.append(guard)
 
@@ -246,7 +256,7 @@ func restore_progress(data: Dictionary) -> void:
 	for i in relays:
 		_power(i)
 	for i in guards.size():
-		if defeated & (1 << i):
+		if defeated & (1 << GUARDS[i].x):
 			guards[i].queue_free()
 	for i in supplies.size():
 		if taken & (1 << i):
@@ -279,6 +289,8 @@ func _physics_process(_delta: float) -> void:
 	sector = clampi(floori(player.position.x / 240),0,7)
 	if not in_arena and player.position.x >= ARENA+24 and relays == 3 and not player.death_ticks:
 		_start_fight()
+
+func _present() -> void:
 	var target := 1800.0 if in_arena else clampf(player.position.x+24,120,1800)
 	camera.position.x = roundf(move_toward(camera.position.x,target,9))
 	art.scroll = roundi(camera.position.x)-120
@@ -424,7 +436,7 @@ func _draw_results() -> void:
 	UI.text(hud,"三座磁轨已接通，熔炉已停机。",Vector2(34,59),9)
 	var count := 0
 	for i in guards.size():
-		count += (defeated >> i) & 1
+		count += (defeated >> GUARDS[i].x) & 1
 	UI.text(hud,"用时   %02d:%02d     击破   %d/%d" % [ticks/3600,ticks/60%60,count,guards.size()],Vector2(34,81),9)
 	UI.text(hud,"水晶   %d/3" % session.crystals,Vector2(34,98),9,Color("ffcd78"))
 	UI.text(hud,"已保存" if save_ok else "保存失败",Vector2(151,98),8,UI.MUTED)

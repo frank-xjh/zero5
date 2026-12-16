@@ -50,6 +50,7 @@ var visual_time := 0.0
 
 
 func _ready() -> void:
+	process_physics_priority = FrameSnapshot.Phase.STAGE
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_configure_input_map()
 	camera = $Camera2D

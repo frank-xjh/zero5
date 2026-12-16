@@ -46,6 +46,11 @@ func _run() -> void:
 		if p.position.x >= 1143: break
 		await _tick()
 	await _leap(1220)
+	# Wait for a grounded shot to power the last rail before committing.
+	for i in 42:
+		if stage.relays == 3: break
+		await _tick()
+	_check(stage.relays == 3, "last relay reachable from the landing")
 	await _walk(1272)
 	await _leap(1340)
 	await _leap(1420)

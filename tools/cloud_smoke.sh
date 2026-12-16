@@ -17,8 +17,21 @@ temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
 export XDG_DATA_HOME="$temp/data" XDG_CONFIG_HOME="$temp/config" XDG_CACHE_HOME="$temp/cache"
 timeout 120 "$godot" --headless --path prototype --import
-for test in foundry_route_test foundry_safety_test input_chords_test; do
+for test in initial_menu_test input_chords_test clearance_test layout_test skyway_test repair_lab_test foundry_route_test foundry_safety_test; do
     timeout 90 "$godot" --headless --fixed-fps 60 --path prototype --script "res://tests/$test.gd" 2>&1 | tee "$temp/$test.log"
     if grep -Eq 'SCRIPT ERROR:|^ERROR:|failure\(s\)' "$temp/$test.log"; then exit 1; fi
     echo "PASS $test"
 done
+
+# Exercise the same 60 Hz physics trace at different render rates.
+reference=""
+for fps in 30 60 120 144; do
+    log="$temp/order-$fps.log"
+    timeout 30 "$godot" --headless --fixed-fps "$fps" --path prototype --script res://tests/runtime_order_test.gd > "$log" 2>&1 || { cat "$log"; exit 1; }
+    if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$log"; then cat "$log"; exit 1; fi
+    trace=$(grep '^RUNTIME trace=' "$log")
+    echo "$fps FPS $trace"
+    if [[ -n "$reference" && "$trace" != "$reference" ]]; then echo 'Replay mismatch' >&2; exit 1; fi
+    reference=$trace
+done
+echo "PASS runtime_order_test"

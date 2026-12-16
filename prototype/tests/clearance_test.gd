@@ -37,9 +37,11 @@ func _run() -> void:
 	await _wait(18)
 	Input.action_release("move_left")
 	_check(player.position.x < 640 and not player._dash_shape_active, "can reverse out of the tunnel")
-	await _place(Vector2(554,125))
+	# The block ends at x=552. Leave space for the 13 px dash half-width.
+	await _place(Vector2(568,125))
 	Input.action_press("dash")
 	await _wait(31)
+	_check(player.position.x > 648 and player.position.x < 688 and player._dash_shape_active and player.dash_ticks == 0, "dash expires under the roof")
 	Input.action_release("dash")
 	await _wait(28)
 	_check(player.position.x >= 695.5 and not player._dash_shape_active, "expired dash finishes crossing")

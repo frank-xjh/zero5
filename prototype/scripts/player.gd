@@ -73,7 +73,6 @@ var run_start_ticks := 0
 var previous_axis := 0.0
 var horizontal_input_axis := 0.0
 var _horizontal_input_priority := 0
-var _last_direction_edge := 0
 var _jump_includes_dash := false
 var _left_input_was_pressed := false
 var _right_input_was_pressed := false
@@ -117,9 +116,10 @@ var _moved_distance_this_tick := 0.0
 var _wall_visual_started_this_tick := false
 
 
+@onready var _inputs: FrameSnapshot = get_node("/root/FrameInput")
+
 func _ready() -> void:
-	# Window input keeps the true event order even while hitstop pauses this body.
-	get_window().window_input.connect(_record_direction_press)
+	process_physics_priority = FrameSnapshot.Phase.PLAYER
 	for effect: String in ["saber_ladder", "saber_ladder_charge"]:
 		var path := "res://assets_local/zero_mmz3/ladder_effects/" + effect + ".res"
 		if not ResourceLoader.exists(path):
@@ -161,33 +161,25 @@ func _ready() -> void:
 	queue_redraw()
 
 
-func _record_direction_press(event: InputEvent) -> void:
-	var left_pressed := event.is_action_pressed("move_left")
-	var right_pressed := event.is_action_pressed("move_right")
-	if left_pressed == right_pressed:
-		return
-	_last_direction_edge = -1 if left_pressed else 1
-
-
 # Stages keep ticking during hitstop. Merge repeated presses into one edge per
 # action, leaving hold duration and all gameplay timers on the player clock.
 func buffer_hitstop_input() -> void:
 	if _resume_pending or interaction_locked or hurt_ticks > 0 or death_ticks > 0:
 		return
-	if Input.is_action_just_released("jump"):
+	if _inputs.released("jump"):
 		_cut_jump_next_tick = true
 	_sample_horizontal_input()
 	for action: StringName in [&"jump", &"dash", &"main_attack", &"sub_attack"]:
-		if action not in _menu_held and Input.is_action_just_pressed(action):
+		if action not in _menu_held and _inputs.pressed(action):
 			_hitstop_presses[action] = true
 
 
 func _just_pressed(action: StringName) -> bool:
-	return action not in _menu_held and (_hitstop_presses.has(action) or Input.is_action_just_pressed(action))
+	return action not in _menu_held and (_hitstop_presses.has(action) or _inputs.pressed(action))
 
 
 func _held(action: StringName) -> bool:
-	return action not in _menu_held and Input.is_action_pressed(action)
+	return action not in _menu_held and _inputs.held(action)
 
 
 func _physics_process(delta: float) -> void:
@@ -255,8 +247,8 @@ func _step_player(delta: float) -> void:
 	# A deliberate drop consumes the jump before a ladder or dash can claim it.
 	var vertical := 0.0
 	if can_act:
-		var up := Input.get_action_strength("move_up") if &"move_up" not in _menu_held else 0.0
-		var down := Input.get_action_strength("move_down") if &"move_down" not in _menu_held else 0.0
+		var up := _inputs.strength("move_up") if &"move_up" not in _menu_held else 0.0
+		var down := _inputs.strength("move_down") if &"move_down" not in _menu_held else 0.0
 		vertical = signf(down - up)
 	var dropping := jump_pressed and vertical > 0 and _handle_drop_through()
 	if dropping:
@@ -350,10 +342,9 @@ func _tick_timers() -> void:
 
 
 func _sample_horizontal_input() -> void:
-	var edge := _last_direction_edge
-	_last_direction_edge = 0
-	var left_strength := Input.get_action_strength("move_left")
-	var right_strength := Input.get_action_strength("move_right")
+	var edge := _inputs.direction_edge
+	var left_strength := _inputs.strength("move_left")
+	var right_strength := _inputs.strength("move_right")
 	var left_pressed := left_strength > 0.0
 	var right_pressed := right_strength > 0.0
 	var left_became_pressed := left_pressed and not _left_input_was_pressed
@@ -447,7 +438,7 @@ func _normal_motion() -> void:
 
 	var touching_wall := is_on_wall() or wall_contact_ticks > 0
 	var wall_normal := get_wall_normal() if is_on_wall() else last_wall_normal
-	if velocity.y < 0.0 and (_cut_jump_next_tick or Input.is_action_just_released("jump")):
+	if velocity.y < 0.0 and (_cut_jump_next_tick or _inputs.released("jump")):
 		velocity.y = 0.0
 	_cut_jump_next_tick = false
 	if jump_buffer_ticks > 0:
@@ -738,24 +729,24 @@ func _update_menu_input_locks() -> void:
 		_resume_pending = false
 		_menu_held.clear()
 		for action: StringName in [&"main_attack", &"sub_attack", &"dash", &"jump", &"move_up", &"move_down", &"switch_loadout", &"reset_lab"]:
-			if Input.is_action_pressed(action) or Input.is_action_just_pressed(action):
+			if _inputs.held(action) or _inputs.pressed(action):
 				_menu_held.append(action)
 		var saber := action_for_weapon("saber")
 		var buster := action_for_weapon("buster")
-		if saber_pending and Input.is_action_pressed(saber):
+		if saber_pending and _inputs.held(saber):
 			_menu_held.erase(saber)
 		else:
 			saber_pending = false
 			saber_hold_ticks = 0
 			if air_saber_phase == "hold":
 				_begin_air_saber_end()
-		if buster_pending and Input.is_action_pressed(buster):
+		if buster_pending and _inputs.held(buster):
 			_menu_held.erase(buster)
 		else:
 			_clear_buster_charge()
 		return
 	for i in range(_menu_held.size() - 1, -1, -1):
-		if not Input.is_action_pressed(_menu_held[i]):
+		if not _inputs.held(_menu_held[i]):
 			_menu_held.remove_at(i)
 
 
