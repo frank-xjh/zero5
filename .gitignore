@@ -1,0 +1,8 @@
+.godot/
+prototype/.godot/
+prototype/screenshots/*.png
+prototype/captures/
+build/
+assets_local/
+tools/godot-4.7/
+tools/godot-4.7-windows/
