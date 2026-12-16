@@ -1,0 +1,48 @@
+; Engine configuration file.
+; Edit through the Godot editor where practical.
+
+config_version=5
+
+[application]
+
+config/name="Rockman Zero 5 - Ferric Slice"
+run/main_scene="res://scenes/initial_menu.tscn"
+run/max_fps=60
+
+[autoload]
+
+SettingsService="*res://scripts/game_settings.gd"
+SessionService="*res://scripts/session_service.gd"
+SoundService="*res://scripts/sound_service.gd"
+
+[display]
+
+window/size/viewport_width=240
+window/size/viewport_height=160
+window/size/window_width_override=960
+window/size/window_height_override=640
+window/stretch/mode="canvas_items"
+window/stretch/scale_mode="integer"
+
+[physics]
+
+common/physics_ticks_per_second=60
+common/max_physics_steps_per_frame=8
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
+environment/defaults/default_clear_color=Color(0.0352941, 0.0431373, 0.0627451, 1)
+
+[layer_names]
+
+2d_physics/layer_1="World"
+2d_physics/layer_2="Player"
+2d_physics/layer_3="PlayerAttack"
+2d_physics/layer_4="Damageable"
+2d_physics/layer_5="Hazard"
+2d_physics/layer_6="Hurtbox"

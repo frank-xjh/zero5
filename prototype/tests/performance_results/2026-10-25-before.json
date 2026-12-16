@@ -1,0 +1,32 @@
+[
+	{
+		"cpu_mean_ms": 62.9989795081968,
+		"draw_calls_mean": 138.659836065574,
+		"elapsed": 8.020149,
+		"frames": 244,
+		"load_ms": 2486.972,
+		"max_fps": 0,
+		"max_ms": 153.561,
+		"median_ms": 36.984,
+		"over_25ms": 136,
+		"p95_ms": 59.616,
+		"physics_mean_ms": 1.84556967213115,
+		"physics_ticks": 481,
+		"scene": "feel_lab"
+	},
+	{
+		"cpu_mean_ms": 19.884842992624,
+		"draw_calls_mean": 30.4088514225501,
+		"elapsed": 7.99352,
+		"frames": 949,
+		"load_ms": 2587.805,
+		"max_fps": 0,
+		"max_ms": 32.401,
+		"median_ms": 6.611,
+		"over_25ms": 5,
+		"p95_ms": 17.059,
+		"physics_mean_ms": 1.89271654373022,
+		"physics_ticks": 480,
+		"scene": "interaction_lab"
+	}
+]
