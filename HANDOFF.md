@@ -1,17 +1,18 @@
 # 当前开发交接
 
-## 2026-12-17T08:01:15Z | OPS03 | Codex | 已完成
+## 2026-12-17T08:54:50Z | OPS04 | Codex | 已完成
+
+从当前 main 新克隆接手，使用 [Agent 规范](AGENTS.md) 中的项目提交身份。不要合入旧克隆的提交历史。上一轮计划仍有效。
 
 **下一项建议 QA01，尚未领取。** 先打开 [任务总表](TASKS.md) 登记负责人，再按 [第一阶段计划](ROADMAP.md) 对照 `prototype/tests/layout_test.gd` 和工厂 PATROLS，新增守卫高度与密度测试。先测原有摆放，不改玩法数值。
 
-- 本轮从 main 的 `c668e7c` 开始。已补录三次提交，给 18 项后续任务写明步骤与产出，新增三份交接文件的一致性检查。详情见 [工作日志末尾](WORKLOG.md)。
-- 验证了协作文档、检查器及其反例。本轮未改游戏，沿用下方游戏验证结果。
+- 本轮以 main 的 `72fd56b` 为更新后的基线。已复核提交身份、快照分卷、内嵌归档和文档链接。游戏及素材无改动，沿用上次玩法验收结果。
 - 当前平台未提供可信的账号余额，额度判定未知。QA01 为中等工作量，需要编写正反例并运行 Godot 回归，本轮交接后暂停。
 - 每次收尾更新 [任务表](TASKS.md)、[日志](WORKLOG.md) 和本页。时间、字段、专项文件及提交前检查见 [Agent 规范](AGENTS.md)。
 
 ## GitHub 进度
 
-目标仓库为 [zchans/zero5](https://github.com/zchans/zero5/tree/main)，主分支 main。本轮起始基线已在远端核验。当前交接所在提交用 `git log -1 --oneline -- HANDOFF.md` 查看。
+目标仓库为 [zchans/zero5](https://github.com/zchans/zero5/tree/main)，主分支 main。当前交接所在提交用 `git log -1 --oneline -- HANDOFF.md` 查看。
 
 | 提交 | 已交付 | 验证证据 |
 | --- | --- | --- |

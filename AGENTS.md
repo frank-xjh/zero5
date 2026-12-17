@@ -10,6 +10,19 @@
 
 私有快照包含本地测试素材和构建。对外分发时遵循 [素材清单](prototype/ASSET_INVENTORY.md)，不要把私有快照打入公开包。
 
+## 公开仓库的提交身份
+
+本仓库的提交历史对外可见。Agent 在新克隆中首次提交前，先为本仓库单独设置项目身份，避免继承个人 Git 配置。以下命令只影响本克隆。检查实际作者和提交者时只输出是否符合要求，不在日志或回复中回显个人信息。
+
+```bash
+git config --local user.name 'Zero5 Project'
+git config --local user.email 'zero5@users.noreply.invalid'
+git var GIT_AUTHOR_IDENT | grep -q '^Zero5 Project <zero5@users.noreply.invalid> '
+git var GIT_COMMITTER_IDENT | grep -q '^Zero5 Project <zero5@users.noreply.invalid> '
+```
+
+两项检查都应成功。若环境变量覆盖了本地配置，先修正本次提交的身份。提交后、推送前检查待发布提交的作者和提交者以及暂存过的文档、日志、图片元数据和嵌套归档。不得把旧克隆的历史、备份或本机凭据推入分支、标签或补丁。旧工作区有未提交改动时只迁移经核查的文件差异。
+
 ## 领取、执行和额度检查
 
 1. 先看 [当前交接](HANDOFF.md) 和 [任务总表](TASKS.md)。运行 `git status -sb`、`git fetch origin`、`git log -3 --oneline`。保护工作区中他人的修改，确认分支和基线。离线时记录未同步状态。
