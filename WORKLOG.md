@@ -41,3 +41,13 @@
 - 遗留　第 09 区出生点等待 20 秒，守卫最右 x=1033.13，超过声明右端 71.13 px，已登记 AI04。
 - 额度　未知，平台无可信余额读数，推送核验后暂停。
 - 下一步　AI04 检查 prototype/scripts/factory_guard.gd 的随带位移与巡逻转向，保持玩家随带速度并消除越界告警。
+
+## 2026-12-17T10:47:10Z | OPS05 | Codex | 已完成
+- 开始时间　2026-12-17T10:42:51Z
+- 基线　main adad4d8，先以 a77cb8b 登记 Claude 已开始的 AI04，再实施 OPS05。
+- 改动　按依赖与优先级选任务，用唯一请求和 Git 快进约束处理并发，支持只读代领与退回。完整领取提交用作核验凭据。
+- 文件　tools/agent_task.py、tools/tests/test_agent_task.py、AGENT_QUEUE.md、AGENTS.md、README.md、ROADMAP.md、TASKS.md、HANDOFF.md 和 WORKLOG.md。
+- 验证　python3 -B -m unittest discover -s tools/tests -v 共 8 项通过。独立克隆争抢、同名拒绝、过期凭据、拒绝写入、入口冲突均已覆盖。远端 list 确认 AI04 在执行。仅改协作工具与文档，未重跑 Godot。
+- 遗留　只读 Agent 仍需协调者代领。此机制要求所有人遵循同一个分配流程，不能阻止手工改表或重复转发同一凭据。
+- 额度　未知，未获得可信账号读数，核验推送后暂停。
+- 下一步　从 tools/agent_task.py 查询最新候选。当前 QA02 优先，先查看 prototype/tests/repair_lab_test.gd 的跳跃输入。
