@@ -1,106 +1,101 @@
 extends RefCounted
 
-# Read only the supplied factory bank 0. No generated textures are exported.
-const ROOT := "res://assets_local/rmz3_world/backgrounds/"
-const BANK := ROOT + "tilesets/factory/factory0"
-const STAGE := ROOT + "stages/repair_factory/"
-const SOURCES := [BANK+".png", BANK+".pal", STAGE+"screen.bin", STAGE+"metatile.bin", STAGE+"metatile_attr.bin"]
-# Room connections inferred from matching openings and ladder caps.
-const ROOMS := {
-	3: Vector2i(0,2), 4: Vector2i(1,2), 5: Vector2i(2,2),
-	6: Vector2i(2,1), 7: Vector2i(1,1), 8: Vector2i(1,0), 9: Vector2i(2,0),
-}
-const CELL := Vector2i(15,10)
-const SOLID := 1
+const Bank := preload("res://scripts/runtime/factory_bank.gd")
+const BossFrames := preload("res://scripts/runtime/hellbat_frames.gd")
+const SOURCES := Bank.SOURCES
 const CAP_SIDE := 0x8001
 const CAP := 0x800e
 const RUNG := 0x800f
+const PIT := 0x401
+const SPIKE := 17
+const WEST := 0x2001
+const EAST := 0x4001
+
+# Matrices are our traversal layout, not a recovered stage script.
+# Rows run top to bottom. Zero denotes unused space, never a warp destination.
+const ZONES := [
+	["装卸廊", [[0,8,9],[0,7,6],[3,4,5]], Vector2(32,448), Vector2(692,144)],
+	["冲压段", [[0,0,13],[10,11,12]], Vector2(48,224), Vector2(688,80)],
+	["回流管道", [[14,16,18],[15,17,19]], Vector2(48,112), Vector2(694,96)],
+	["冷却槽", [[20,21,22,23,24],[0,0,0,0,25]], Vector2(32,96), Vector2(1150,304)],
+	["隔离闸", [[26]], Vector2(40,144), Vector2(202,144)],
+	["封锁室", [[27]], Vector2(40,144), Vector2(202,144)],
+	["维修闸", [[28]], Vector2(40,144), Vector2(202,144)],
+	["垂直装配线", [[33],[32],[31],[30],[29]], Vector2(40,784), Vector2(212,96)],
+	["传送带", [[34,35,36,37,38]], Vector2(54,128), Vector2(1160,128)],
+	["回收井", [[39],[40],[41],[42]], Vector2(190,144), Vector2(42,592)],
+	["运载台", [[43,44,45],[0,0,46],[0,0,47]], Vector2(42,112), Vector2(688,432)],
+	["检修口", [[48]], Vector2(36,112), Vector2(202,0)],
+	["泄压室", [[49],[50]], Vector2(46,112), Vector2(202,304)],
+	["主控闸", [[51]], Vector2(42,144), Vector2(202,144)],
+	["主控室", [[52,53]], Vector2(38,144), Vector2.ZERO],
+]
+
+var data := Bank.new()
 var grid := {}
 var image: Image
+var size: Vector2i
+var belts: Array[Rect2] = []
+var hazards: Array[Rect2] = []
 
 static func available() -> bool:
-	for path in SOURCES:
-		if not FileAccess.file_exists(path):
-			return false
+	for path in SOURCES + BossFrames.sources():
+		if not FileAccess.file_exists(path): return false
 	return true
 
-func decode() -> bool:
-	if not available():
-		return false
-	var screens := FileAccess.get_file_as_bytes(STAGE+"screen.bin")
-	var tiles := FileAccess.get_file_as_bytes(STAGE+"metatile.bin")
-	var attrs := FileAccess.get_file_as_bytes(STAGE+"metatile_attr.bin")
-	var sheet := Image.new()
-	if sheet.load_png_from_buffer(FileAccess.get_file_as_bytes(BANK+".png")) != OK:
-		return false
-	var lines := FileAccess.get_file_as_string(BANK+".pal").strip_edges().split("\n")
-	if sheet == null or sheet.get_size() != Vector2i(256,128) or lines.size() < 115 or screens.size() < 3000:
-		return false
-	var colors: Array[Color] = []
-	for i in 112:
-		var rgb := lines[i+3].strip_edges().split(" ",false)
-		if rgb.size() != 3:
-			return false
-		colors.append(Color8(int(rgb[0]),int(rgb[1]),int(rgb[2])))
-	# Tile zero is transparent. The grayscale PNG encodes indices in reverse.
-	var inverse := sheet.get_pixel(0,0).r > 0.5
-	image = Image.create(720,480,false,Image.FORMAT_RGBA8)
+func decode(zone := 0) -> bool:
+	if data.screens.is_empty() and not data.read(): return false
+	var rows: Array = ZONES[zone][1]
+	size = Vector2i(rows[0].size()*240,rows.size()*160)
+	image = Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
 	image.fill(Color.TRANSPARENT)
 	grid.clear()
-	for room: int in ROOMS:
-		for n in 150:
-			var pos: Vector2i = ROOMS[room]*CELL + Vector2i(n%15,n/15)
-			var id := screens.decode_u16((room*150+n)*2)
-			if id*8+8 > tiles.size() or id*2+2 > attrs.size():
+	belts.clear()
+	hazards.clear()
+	for y in rows.size():
+		for x in rows[y].size():
+			var room: int = rows[y][x]
+			if room == 0: continue
+			var bank := 4 if room >= 51 else 3 if room in [26,27,28,30] else 1
+			if not data.stamp(room,bank,Vector2i(x*15,y*10),image,grid):
+				push_error("Unknown factory block in room %d" % room)
 				return false
-			var attr := attrs.decode_u16(id*2)
-			if attr not in [0,SOLID,CAP_SIDE,CAP,RUNG]:
-				return false
-			grid[pos] = attr
-			for q in 4:
-				var entry := tiles.decode_u16(id*8+q*2)
-				var index := entry & 1023
-				var palette := (entry >> 12)-2
-				if index >= 512 or palette < 0 or palette >= 7:
-					return false
-				var src := Vector2i(index%32,index/32)*8
-				var dst := pos*16 + Vector2i(q%2,q/2)*8
-				for y in 8:
-					for x in 8:
-						var u := 7-x if entry & 1024 else x
-						var v := 7-y if entry & 2048 else y
-						var pixel := roundi(sheet.get_pixel(src.x+u,src.y+v).r*15)
-						if inverse: pixel = 15-pixel
-						if pixel:
-							image.set_pixel(dst.x+x,dst.y+y,colors[palette*16+pixel])
 	return true
 
 func build(stage: Node2D) -> void:
-	# Merge horizontal runs to avoid seams under the player.
-	for y in 30:
+	for y in size.y/16:
 		var x := 0
-		while x < 45:
+		while x < size.x/16:
 			var attr: int = grid.get(Vector2i(x,y),0)
 			if attr == CAP:
 				var length := 1
-				while grid.get(Vector2i(x,y+length)) == RUNG:
-					length += 1
+				while grid.get(Vector2i(x,y+length)) == RUNG: length += 1
 				var ladder := ClimbLadder.new()
 				ladder.position = Vector2(x*16+8,y*16)
 				ladder.height = length*16
 				ladder.visible = false
 				stage.add_child(ladder)
-			if attr == SOLID:
+			if attr in [1,WEST,EAST,PIT,SPIKE]:
 				var first := x
-				while grid.get(Vector2i(x,y)) == SOLID:
-					x += 1
-				solid(stage,Rect2(first*16,y*16,(x-first)*16,16))
+				while grid.get(Vector2i(x,y)) == attr: x += 1
+				var rect := Rect2(first*16,y*16,(x-first)*16,16)
+				if attr == PIT or attr == SPIKE:
+					hazards.append(rect)
+				else:
+					var floor_body := solid(stage,rect,attr in [WEST,EAST])
+					if attr == WEST or attr == EAST:
+						floor_body.constant_linear_velocity.x = 36 if attr == EAST else -36
+						belts.append(rect)
 				continue
 			if attr == CAP or attr == CAP_SIDE:
 				solid(stage,Rect2(x*16,y*16,16,4),true)
 			x += 1
+	# Downward shafts with no matching lower screen have an explicit boundary.
+	solid(stage,Rect2(-16,0,16,size.y))
+	solid(stage,Rect2(size.x,0,16,size.y))
+	solid(stage,Rect2(0,-16,size.x,16))
 
-static func solid(stage: Node2D, rect: Rect2, one_way := false) -> void:
+static func solid(stage: Node2D, rect: Rect2, one_way := false) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.position = rect.get_center()
 	var shape := RectangleShape2D.new()
@@ -111,3 +106,4 @@ static func solid(stage: Node2D, rect: Rect2, one_way := false) -> void:
 	if one_way: body.add_to_group("one_way_platform")
 	body.add_child(col)
 	stage.add_child(body)
+	return body

@@ -14,8 +14,8 @@ var _has_save := false
 
 func _ready() -> void:
 	if preload("res://scripts/runtime/factory_map.gd").available():
-		MENU_ITEMS.insert(6,"修理工厂 · 训练")
-		MENU_DESCRIPTIONS.insert(6,"七屏地形练习，跳起按上抓住梯子")
+		MENU_ITEMS.insert(6,"修理工厂 · 突入")
+		MENU_DESCRIPTIONS.insert(6,"穿越十五个区域，挑战地狱蝙蝠")
 		MENU_SCENES.append("res://scenes/repair_lab.tscn")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = false
