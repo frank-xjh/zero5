@@ -51,3 +51,13 @@
 - 遗留　只读 Agent 仍需协调者代领。此机制要求所有人遵循同一个分配流程，不能阻止手工改表或重复转发同一凭据。
 - 额度　未知，未获得可信账号读数，核验推送后暂停。
 - 下一步　从 tools/agent_task.py 查询最新候选。当前 QA02 优先，先查看 prototype/tests/repair_lab_test.gd 的跳跃输入。
+
+## 2026-12-17T10:55:03Z | QA02 | Codex | 已完成
+- 开始时间　2026-12-17T10:48:12Z
+- 基线　agent/Codex-QA02-71fae832 的 71fae83
+- 改动　复用原工厂连续通关输入，按物理帧记录离开支撑前的镜头和首次接触平台，检查 24 px 落点、30 px 净空与表面。单列梯口、传送带及下落，量出看清平台后离触地还有几帧。
+- 文件　prototype/tests/repair_lab_test.gd 接入 factory_jump_audit.gd，prototype/FACTORY_JUMP_AUDIT.md 记录逐跳结果和反例，prototype/RUNTIME_AND_LAYOUT.md、ROADMAP.md、TASKS.md、HANDOFF.md 和本日志同步后续复测位置。
+- 验证　Godot 4.7 下 bash tools/cloud_smoke.sh 通过 10 项，bash tools/run_foundation_tests.sh 通过 34 项。连续通过 15 区并验证掉坑恢复，33 次跳上平台全部通过，10 次进梯、18 次下落另记。7 个边界样例通过。隔离副本将镜头水平跟随目标左移 90 px 后报告 22 次失败并退出 1。
+- 遗留　只测现有通关路线。LV01 核实 09 区 j210 仅搭上 3.01 px 时的起跳容错，LV02 复测 5 次离开时看不全落点的下落，10 区第三次下穿仅余 9 帧。未改正式玩法或重建发行包。
+- 额度　未知，平台无可信额度读数，核验推送后暂停。
+- 下一步　按远端队列领取，建议 QA03 从 prototype/scripts/repair_lab.gd 的重试路径入手，隔离存档，逐区核对角色、敌人、弹体和生命是否恢复。

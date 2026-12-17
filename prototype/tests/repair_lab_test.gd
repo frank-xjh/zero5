@@ -28,11 +28,14 @@ func run():
 		push_error("Factory entry or private sprite mismatch")
 		quit(1)
 		return
+	var audit := preload("res://tests/factory_jump_audit.gd").new()
+	physics_frame.connect(audit.observe.bind(self))
 	for z in ROUTE.size():
 		var p = current_scene.player
 		var fire = p.action_for_weapon("buster")
 		var report = str(z)+" "+str(p.position)
 		for step in ROUTE[z].split(" "):
+			audit.step = step
 			var key = step[0]
 			var n = step.to_int()
 			var moving = key not in ["d","s","w","u","v"]
@@ -62,6 +65,10 @@ func run():
 			push_error("Route failed at zone %s" % z)
 			quit(1)
 			return
+	physics_frame.disconnect(audit.observe)
+	if not audit.finish(ROUTE):
+		quit(1)
+		return
 	print("REPAIR LAB 15 zones cleared")
 	# Separate checkpoint case after the uninterrupted run.
 	reload_current_scene()
