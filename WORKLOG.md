@@ -31,3 +31,13 @@
 - 遗留　检查范围限于仓库可见内容，第三方复制与外部缓存需另行处理。
 - 额度　未知，未取得账号额度读数，核验远端后暂停。
 - 下一步　QA01 从 prototype/tests/layout_test.gd 着手，验证工厂守卫射击高度及密度。
+
+## 2026-12-17T10:31:54Z | QA01 | Codex | 已完成
+- 开始时间　2026-12-17T10:26:33Z
+- 基线　main b790864
+- 改动　两个子 Agent 分别实现密度扫描、独立核对实弹及传送带漂移。整合后逐区扫描守卫，区分同帧人数与巡逻包络，实际按键验证站射与跑射。未调整玩法。
+- 文件　prototype/tests/factory_layout_test.gd、factory_density.gd 与对应 UID，快速检查和基础测试脚本，prototype/FACTORY_LAYOUT_AUDIT.md、RUNTIME_AND_LAYOUT.md、AGENTS.md、CLOUD_START.md、ROADMAP.md、TASKS.md、HANDOFF.md 和本日志。
+- 验证　bash tools/cloud_smoke.sh 十项通过，隔离存档运行 bash tools/run_foundation_tests.sh 34 项通过。工厂 200 个巡逻位置、16 次实弹命中、2280 帧、94 项断言通过、1 条警告。独立 500 组随机窗口与逐像素穷举一致。临时副本下移守卫和三敌堆叠均被拒绝。未重建包。
+- 遗留　第 09 区出生点等待 20 秒，守卫最右 x=1033.13，超过声明右端 71.13 px，已登记 AI04。
+- 额度　未知，平台无可信余额读数，推送核验后暂停。
+- 下一步　AI04 检查 prototype/scripts/factory_guard.gd 的随带位移与巡逻转向，保持玩家随带速度并消除越界告警。
