@@ -71,3 +71,13 @@
 - 遗留　无已知失败。高速带顶墙时转向那一帧位移最多为步行的两倍（0.93 px），已在测试中注明。未做桌面实机手感与手柄验收。AI01 开火前视线复查不在本轮范围。
 - 额度　未知，当前平台未提供账号余额读数，按不足处理，本轮交付补丁后暂停，不领下一项。
 - 下一步　AI01 从 prototype/scripts/factory_guard.gd 的 _target_in_front 入手，在 fire 状态出弹前重查视线，复用 factory_conveyor_test 的记录方法给出触发、取消和重新开火帧。
+
+## 2026-12-17T14:56:53Z | AI04 | Claude | 已完成
+- 开始时间　2026-12-17T14:54:11Z
+- 基线　main 59d7c81，Claude 提交 bb63f87，Codex 在 review/ai04-bb63f87 审核。
+- 改动　Claude 保留为任务负责人。Codex 核对工具上线前的基线 adad4d8、预留提交 a77cb8b 和远端任务行，确认该行从未改派。复测通过，保留 Claude 原提交与 QA02，清理离线过渡说明。
+- 文件　核查 prototype/scripts/rmz_classic_enemy.gd、prototype/tests/factory_conveyor_test.gd 与测试入口。更新 prototype/FACTORY_LAYOUT_AUDIT.md 对照数据、AGENT_QUEUE.md、TASKS.md、HANDOFF.md 和本日志。
+- 验证　bash tools/cloud_smoke.sh 通过 11 项，隔离存档执行 bash tools/run_foundation_tests.sh 通过 35 项，python3 -B -m unittest discover -s tools/tests 通过 8 项。旧脚本在隔离副本中复现越界 71.13 px。修复后等待、接近、重试最大越界分别为 0.17、0.15、0.17 px。30、60、120、144 FPS 下传送带检查均通过 252 项，轨迹摘要 478129406。15 区通关，跳跃与梯口记录和 QA02 一致。
+- 遗留　初始菜单快速测试退出时仍有 4 个 ObjectDB 实例未释放提示，与 QA02 基线一致。未重建发行包，未做手柄或 Windows 实机验证。
+- 额度　未知，平台没有可信读数，确认远端后暂停。
+- 下一步　按队列优先处理 QA03，先查 prototype/scripts/repair_lab.gd 的重试路径，使用隔离存档核对分区重建和弹体清理。

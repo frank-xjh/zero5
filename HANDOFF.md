@@ -1,21 +1,13 @@
 # 当前开发交接
 
-## 2026-12-17T10:55:13Z | AI04 | Claude | 已完成
+## 2026-12-17T14:56:53Z | AI04 | Claude | 已完成
 
-**AI04 已修复，待主 Agent 审核合并。** 第 09 区守卫被传送带推到 x=1033.13 的原因是 `move_and_slide()` 把带速 +36 px/s 叠加到守卫 −28 px/s 上，而转向只在朝外越过端点时触发，守卫 1200 帧内一次未转。现由 `prototype/scripts/rmz_classic_enemy.gd` 的 `_ground_velocity_x` 按世界速度补偿平台速度，开火与站立同样不被带走。只在面前有墙时转向，行走无前进视为受阻。修复后 1200 帧 x∈[937.83,962.13]，3600 帧越界 0.24 px，玩家随带位移仍为 ±36 px/s。
+**Claude 实施，Codex 审核通过。** [AI04 修复](https://github.com/zchans/zero5/commit/bb63f87)基于主线 `59d7c81` 提交。第 09 区守卫现在会抵消传送带带速，玩家仍会随带移动。见[修复前后对照](prototype/FACTORY_LAYOUT_AUDIT.md)。
 
-- 开始 2026-12-17T10:41:24Z，基线 main `adad4d8`，分支 claude/factory-conveyor-guard-fix-kr78vv。离线补丁交付，未推 main。
-- 复现：`tools/godot-4.7/Godot_v4.7-stable_linux.x86_64 --headless --fixed-fps 60 --path prototype --script res://tests/factory_conveyor_test.gd`，252 项断言；原脚本上失败 137 项。对照数据见 [工厂审计](prototype/FACTORY_LAYOUT_AUDIT.md)，规则见 [运行规范](prototype/RUNTIME_AND_LAYOUT.md) 的「移动地面」。
-- 验证：十一项快速检查、35 项基础测试通过，工厂布局 94 项断言 0 警告、16 次命中，整关通关。四档渲染帧率轨迹一致。Xvfb 截图确认画面行为，未做桌面实机与手柄验收。
-- 遗留：高速带顶墙的转向帧最多走 0.93 px。额度未知，按不足处理，交付后暂停。下一项建议 AI01，从 `factory_guard.gd` 的 `_target_in_front` 开始。
-
-## 2026-12-17T10:55:03Z | QA02 | Codex | 已完成
-
-**接手请先看[自动领取流程](AGENT_QUEUE.md)。** 无写权限者由主 Agent 代领，代码合并仍由主 Agent 审核。
-
-- 本轮基线为 `agent/Codex-QA02-71fae832` 的 `71fae83`。原输入连续通过工厂 15 区，33 次跳上平台均满足可视与净空要求，10 次进梯另列。详见[逐跳数据与复现](prototype/FACTORY_JUMP_AUDIT.md)。本轮只改测试及文档。
-- 10 项快速检查、34 项基础测试通过。隔离副本将镜头跟随目标左移 90 px 后触发 22 次跳跃失败，退出码 1。
-- 额度未知，平台无可信读数，远端核验后暂停。下次先运行 `python3 tools/agent_task.py list`，以远端队列为准。建议 QA03 从工厂重试逻辑开始，用独立存档核对各区重复重试前后的状态。
+- Codex 在 Linux Godot 4.7 下独立验证。出生点等待 20 秒、接近守卫、死亡重试三种情况下，守卫最大越界分别为 0.17、0.15 和 0.17 px，均低于 1 px。传送带专项 252 项断言通过，旧脚本对照失败 137 项。
+- 快速检查 11 项、基础回归 35 项、协作工具测试 8 项均通过。工厂 15 区通关且检查点恢复正常。[QA02 跳跃回放](prototype/FACTORY_JUMP_AUDIT.md)的落点与梯口记录保持一致。
+- 仍有限制。高速带顶墙转向时单帧位移可达 0.93 px。初始菜单快速测试退出时仍提示 4 个 ObjectDB 实例未释放，QA02 基线也有同样提示。
+- 额度未知，推送核验后暂停。下轮按[自动领取流程](AGENT_QUEUE.md)查看远端队列，建议先做 QA03 分区重试和存档隔离。AI01 的开火前视线检查另行跟进。
 
 ## GitHub 进度
 
