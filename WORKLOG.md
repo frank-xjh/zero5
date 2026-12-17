@@ -61,3 +61,13 @@
 - 遗留　只测现有通关路线。LV01 核实 09 区 j210 仅搭上 3.01 px 时的起跳容错，LV02 复测 5 次离开时看不全落点的下落，10 区第三次下穿仅余 9 帧。未改正式玩法或重建发行包。
 - 额度　未知，平台无可信额度读数，核验推送后暂停。
 - 下一步　按远端队列领取，建议 QA03 从 prototype/scripts/repair_lab.gd 的重试路径入手，隔离存档，逐区核对角色、敌人、弹体和生命是否恢复。
+
+## 2026-12-17T10:55:13Z | AI04 | Claude | 已完成
+- 开始时间　2026-12-17T10:41:24Z
+- 基线　main adad4d8（adad4d8e16ae37e698817de18e60e886686488c4），工作分支 claude/factory-conveyor-guard-fix-kr78vv，离线补丁交付，由主 Agent 审核合并
+- 改动　复现第 09 区守卫越界并确认根因：move_and_slide() 把传送带 +36 px/s 叠加到守卫 −28 px/s 上，世界速度 +8 px/s，而原转向条件只在朝外越过端点时触发，1200 帧内 0 次转向，最终滑到带尾 x=1033.13。比较了关闭平台随带、平台速度补偿、世界坐标位置控制三种方案，选择补偿：RmzClassicEnemy 把行走、瞄准和站立速度视为世界速度，接地时减去上一帧平台速度，Godot 本帧随带也取同一平台，二者正好抵消，保留竖直随带能力且不需按区号特判。测试高速带顶墙时又发现两处转向缺陷，一并修正：只在面前有墙时转向，行走一帧无前进视为受阻。新增 hold_against_conveyors 开关，默认开启。未改玩家、关卡、带速和测试阈值。
+- 文件　prototype/scripts/rmz_classic_enemy.gd 修复；prototype/tests/factory_conveyor_test.gd 与 .uid 新增 252 项断言；tools/cloud_smoke.sh、tools/run_foundation_tests.sh 登记新测试；prototype/FACTORY_LAYOUT_AUDIT.md 追加修复前后对照；prototype/RUNTIME_AND_LAYOUT.md 新增移动地面规则；AGENTS.md、CLOUD_START.md 快速测试计数改为十一项；TASKS.md、HANDOFF.md 和本日志。
+- 验证　修复前 cloud_smoke 十项通过，factory_layout_test 1 条 Z09 警告 excess=71.13。修复后 bash tools/cloud_smoke.sh 十一项通过，工厂布局 94 项断言 0 警告、16 次实弹命中；隔离 XDG_DATA_HOME 运行 bash tools/run_foundation_tests.sh 35 项通过，repair_lab_test 15 区通关并恢复检查点。factory_conveyor_test 252 项通过，第 09 区 1200 帧 x∈[937.83,962.13]、3600 帧越界 0.24 px、23/69 次转向、开火滑移 0；原脚本上同测试失败 137 项。30、60、120、144 FPS 轨迹摘要均为 478129406。Xvfb 图形模式截取 0、600、1200 帧，修复前守卫停在带尾坑边，修复后在出生点附近往返；截图含私有素材，未入库。
+- 遗留　无已知失败。高速带顶墙时转向那一帧位移最多为步行的两倍（0.93 px），已在测试中注明。未做桌面实机手感与手柄验收。AI01 开火前视线复查不在本轮范围。
+- 额度　未知，当前平台未提供账号余额读数，按不足处理，本轮交付补丁后暂停，不领下一项。
+- 下一步　AI01 从 prototype/scripts/factory_guard.gd 的 _target_in_front 入手，在 fire 状态出弹前重查视线，复用 factory_conveyor_test 的记录方法给出触发、取消和重新开火帧。

@@ -17,11 +17,17 @@ const ACTOR_IDS := [&"pantheon_hunter", &"mettaur", &"batring"]
 const MAX_HP := [6, 4, 5]
 const BODY_SIZES := [Vector2(18, 30), Vector2(18, 16), Vector2(22, 18)]
 const CONTACT_SIZES := [Vector2(20, 31), Vector2(20, 17), Vector2(24, 20)]
+const HUNTER_WALK_SPEED := 28.0
 
 @export var kind := Kind.PANTHEON_HUNTER
 @export var initial_direction := -1
 @export var patrol_distance := 42.0
 @export_range(1, 16, 1) var contact_damage := 2
+## Walking and standing speeds are world-space intents. move_and_slide() adds
+## the floor's constant_linear_velocity (conveyor belts) on top of velocity, so
+## grounded walkers subtract it to hold their patrol. Disable for an enemy that
+## should deliberately ride a moving floor.
+@export var hold_against_conveyors := true
 
 var hp := 1
 var direction := -1
@@ -120,8 +126,9 @@ func force_defeat() -> void:
 
 func _update_hunter(delta: float) -> void:
 	velocity.y = minf(velocity.y + 900.0 * delta, 420.0)
+	var walking := false
 	if state == &"fire":
-		velocity.x = 0.0
+		velocity.x = _ground_velocity_x(0.0)
 		if state_ticks == 20:
 			_spawn_projectile(Vector2(float(direction) * 120.0, 0), Vector2(float(direction) * 13.0, -21.0))
 		if state_ticks <= 0:
@@ -138,15 +145,24 @@ func _update_hunter(delta: float) -> void:
 		_floor_probe.force_raycast_update()
 		if is_on_floor() and not _floor_probe.is_colliding():
 			_turn()
-		velocity.x = float(direction) * 28.0
+		velocity.x = _ground_velocity_x(float(direction) * HUNTER_WALK_SPEED)
+		walking = true
+	var start_x := global_position.x
 	move_and_slide()
-	if is_on_wall():
+	# Only a wall ahead reverses the walk. A belt can leave us touching a wall
+	# behind us after an edge or endpoint turn; flipping back would face the wall.
+	if is_on_wall() and get_wall_normal().x * float(direction) < 0.0:
+		_turn()
+	elif walking and hold_against_conveyors and is_on_floor() and (global_position.x - start_x) * float(direction) <= 0.0:
+		# A belt that pushes us into a wall is stopped during move_and_slide()'s
+		# separate platform step, which does not report is_on_wall(). No forward
+		# progress while walking means the way ahead is blocked, so turn as well.
 		_turn()
 
 
 func _update_mettaur(delta: float) -> void:
 	velocity.y = minf(velocity.y + 900.0 * delta, 420.0)
-	velocity.x = 0.0
+	velocity.x = _ground_velocity_x(0.0)
 	move_and_slide()
 	if state == &"hidden":
 		if state_ticks <= 0 and _target_distance() <= 112.0:
@@ -258,6 +274,18 @@ func _target_in_front(max_x: float, max_y: float) -> bool:
 		return false
 	var offset := target.global_position - global_position
 	return absf(offset.x) <= max_x and absf(offset.y) <= max_y and signf(offset.x) == float(direction)
+
+
+# Horizontal body velocity that yields `world_speed` after move_and_slide()
+# carries us with the floor. get_platform_velocity() and is_on_floor() describe
+# the contact found by the previous physics tick, which is also the platform
+# move_and_slide() carries us with this tick, so the two cancel even on the tick
+# that steps onto or off a belt. Patrol turns still use the world-space offset,
+# so a blocked carry (a belt pushing into a wall) cannot accumulate either.
+func _ground_velocity_x(world_speed: float) -> float:
+	if hold_against_conveyors and is_on_floor():
+		return world_speed - get_platform_velocity().x
+	return world_speed
 
 
 func _turn() -> void:
