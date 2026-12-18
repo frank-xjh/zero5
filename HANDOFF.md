@@ -1,13 +1,13 @@
 # 当前开发交接
 
-## 2026-12-17T14:56:53Z | AI04 | Claude | 已完成
+## 2026-12-18T00:22:20Z | QA03 | Claude | 已完成
 
-**Claude 实施，Codex 审核通过。** [AI04 修复](https://github.com/zchans/zero5/commit/bb63f87)基于主线 `59d7c81` 提交。第 09 区守卫现在会抵消传送带带速，玩家仍会随带移动。见[修复前后对照](prototype/FACTORY_LAYOUT_AUDIT.md)。
+**QA03 完成，未发现缺陷。** 修理工厂 15 区经过反复死亡、按 R 重试、坑死和出口旁重试，共 123 次，每次重建后同一帧的角色、守卫、首领、弹体和区域节点都与干净进入时一致。节点数不增长，会话与任务存档不变。详见 [QA03 重试实测](prototype/FACTORY_RETRY_AUDIT.md)。
 
-- Codex 在 Linux Godot 4.7 下独立验证。出生点等待 20 秒、接近守卫、死亡重试三种情况下，守卫最大越界分别为 0.17、0.15 和 0.17 px，均低于 1 px。传送带专项 252 项断言通过，旧脚本对照失败 137 项。
-- 快速检查 11 项、基础回归 35 项、协作工具测试 8 项均通过。工厂 15 区通关且检查点恢复正常。[QA02 跳跃回放](prototype/FACTORY_JUMP_AUDIT.md)的落点与梯口记录保持一致。
-- 仍有限制。高速带顶墙转向时单帧位移可达 0.93 px。初始菜单快速测试退出时仍提示 4 个 ObjectDB 实例未释放，QA02 基线也有同样提示。
-- 额度未知，推送核验后暂停。下轮按[自动领取流程](AGENT_QUEUE.md)查看远端队列，建议先做 QA03 分区重试和存档隔离。AI01 的开火前视线检查另行跟进。
+- 开始 2026-12-18T00:08:07Z，由 `agent_task.py claim Claude` 领取，领取提交 `708414d`（VERIFIED），基线 main `e280098`。分支 claude/factory-conveyor-guard-fix-kr78vv，等待主 Agent 审核合入。
+- 复现：`tools/godot-4.7/Godot_v4.7-stable_linux.x86_64 --headless --fixed-fps 60 --path prototype --script res://tests/repair_retry_test.gd`，679 项断言；30、60、120、144 FPS 摘要均为 470065064。三种临时篡改均能报错。
+- 验证：快速检查十二项、基础测试 36 项通过，整关通关，QA02 跳跃审计 0 失败。AI04 的高速带顶墙限制和初始菜单 4 个 ObjectDB 实例未释放的提示仍然存在。
+- 遗留：出口已触发但延迟重建未执行时按 R 的竞态没有出现，未能覆盖。额度未知，按不足处理，推送后暂停。下轮先运行 `python3 tools/agent_task.py list`，建议 QA04。
 
 ## GitHub 进度
 
@@ -19,7 +19,7 @@
 | [24f368e](https://github.com/zchans/zero5/commit/24f368e) | 工厂 51 张前景屏、15 区、8 名守卫、首领、结算及分区重试 | repair_lab_test 连续通关，另测掉坑恢复 |
 | [c668e7c](https://github.com/zchans/zero5/commit/c668e7c) | README 协作入口、任务表、交接、额度与 Git 检查工具 | 文档链接和表格检查，干净同步、未提交及额度判定分支检查 |
 
-游戏最近一次 Linux Godot 4.7 验证通过 11 项快速检查和 35 项基础测试。30、60、120、144 FPS 的通用物理回放均为 43 个采样，摘要 3333353905。历史包体验证显示本地 PCK 通关，便携包无私有目录及工厂入口。本轮没有重建包。
+游戏最近一次 Linux Godot 4.7 验证通过 12 项快速检查和 36 项基础测试。30、60、120、144 FPS 的通用物理回放均为 43 个采样，摘要 3333353905。历史包体验证显示本地 PCK 通关，便携包无私有目录及工厂入口。本轮没有重建包。
 
 ## 仍需处理
 

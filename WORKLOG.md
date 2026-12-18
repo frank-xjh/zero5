@@ -81,3 +81,13 @@
 - 遗留　初始菜单快速测试退出时仍有 4 个 ObjectDB 实例未释放提示，与 QA02 基线一致。未重建发行包，未做手柄或 Windows 实机验证。
 - 额度　未知，平台没有可信读数，确认远端后暂停。
 - 下一步　按队列优先处理 QA03，先查 prototype/scripts/repair_lab.gd 的重试路径，使用隔离存档核对分区重建和弹体清理。
+
+## 2026-12-18T00:22:20Z | QA03 | Claude | 已完成
+- 开始时间　2026-12-18T00:08:07Z
+- 基线　agent_task.py claim Claude 领取提交 708414de518005dfa7f45b0f2d585cc43ff7890f（VERIFIED），父提交 main e280098；工作分支 claude/factory-conveyor-guard-fix-kr78vv，已从领取提交重建
+- 改动　新增 repair_retry_test：15 区逐区先干净进入取参照，再在开火、受伤、守卫射击和首领受伤的干扰后，分别死亡 3 次、按 R 3 次、坑死一次、出口计数中按 R 或死亡，比较重建后同帧快照，并检查节点泄漏和存档。未发现缺陷，未改玩法。补充自检反例和三处临时篡改验证测试能报错。
+- 文件　prototype/tests/repair_retry_test.gd 与 .uid；prototype/FACTORY_RETRY_AUDIT.md 记录方法、逐区顺序、反例和限制；prototype/RUNTIME_AND_LAYOUT.md 加入口；tools/cloud_smoke.sh、tools/run_foundation_tests.sh 登记新测试；AGENTS.md、CLOUD_START.md 快速测试计数改为十二项；TASKS.md、HANDOFF.md 和本日志。
+- 验证　repair_retry_test 123 次重试、679 项断言 0 失败 0 警告，30、60、120、144 FPS 摘要均为 470065064。篡改为不释放旧区域、重试改会话库存、守卫弹挂到根节点时分别报 38、1、63 项失败，已用 git checkout 恢复。bash tools/cloud_smoke.sh 十二项通过；隔离 XDG_DATA_HOME 运行 bash tools/run_foundation_tests.sh 36 项通过，repair_lab_test 15 区通关、跳跃审计 33 次落地 0 失败。
+- 遗留　出口已触发但延迟重建未执行时按 R 的竞态在四档帧率下均未出现，未能覆盖。死亡主要由 kill() 触发，敌弹扣血路径不在本测试范围。未做桌面、手柄和 Windows 验收。
+- 额度　未知，平台未提供可信额度读数，按不足处理，本轮推送后暂停，不领下一项。
+- 下一步　按 AGENT_QUEUE.md 运行 python3 tools/agent_task.py list 领取；建议 QA04，从 tools/build_playtest.sh 开始，在空目录启动两种包并用假私有文件验证误打包时非零退出。
