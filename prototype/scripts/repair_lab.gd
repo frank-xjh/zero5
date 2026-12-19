@@ -1,6 +1,7 @@
 extends Node2D
 
 const Map := preload("res://scripts/runtime/factory_map.gd")
+const Passage := preload("res://scripts/runtime/factory_passage.gd")
 const UI := preload("res://scripts/ui_style.gd")
 const Hellbat := preload("res://scripts/factory_hellbat.gd")
 const PADS := {
@@ -24,6 +25,7 @@ var player: FeelPlayer
 var boss: Hellbat
 var world: Node2D
 var machinery: Node2D
+var passage: Passage
 var belt_ticks := 0
 var clear := false
 var hud := Control.new()
@@ -48,7 +50,8 @@ func _ready() -> void:
 	add_child(view)
 	_enter(0)
 
-func _enter(index: int) -> void:
+func _enter(index: int, from_x := -1.0) -> void:
+	camera.offset = Vector2.ZERO
 	zone = index
 	layer = 2
 	gate_ticks = 0
@@ -64,6 +67,10 @@ func _enter(index: int) -> void:
 	scenery.centered = false
 	world.add_child(scenery)
 	map.build(world)
+	passage = Passage.new()
+	passage.setup(zone, Map.ZONES[zone], map.size.x, from_x)
+	world.add_child(passage)
+	camera.offset.x = passage.camera_shift()
 	machinery = Node2D.new()
 	machinery.draw.connect(_draw_machinery.bind(scenery.texture))
 	world.add_child(machinery)
@@ -116,19 +123,25 @@ func _invalid_data() -> void:
 	get_tree().change_scene_to_file.call_deferred("res://scenes/initial_menu.tscn")
 
 func _retry() -> void:
+	gate_ticks = 0
 	retries += 1
 	_enter.call_deferred(zone)
 
 func _locked() -> bool:
-	return zone == 5 and get_tree().get_first_node_in_group("enemy") != null
+	return passage.outgoing == Passage.Kind.LOCK and get_tree().get_first_node_in_group("enemy") != null
 
 func _physics_process(_delta: float) -> void:
 	if clear: return
 	elapsed += 1
 	belt_ticks += 1
 	if elapsed % 3 == 0 and zone == 12: machinery.queue_redraw()
-	if player.death_ticks: return
 	var feet := player.position+Vector2(0,15)
+	var panning := passage.arrival > 0 and passage.pan_distance > 0
+	passage.update_gate(feet, _locked())
+	if panning: camera.offset.x = passage.camera_shift()
+	if player.death_ticks:
+		gate_ticks = 0
+		return
 	for rect in map.hazards:
 		if rect.has_point(feet):
 			player.kill()
@@ -144,12 +157,16 @@ func _physics_process(_delta: float) -> void:
 		player.position = Vector2(40,289)
 		player.velocity = Vector2.ZERO
 		return
-	var goal: Vector2 = Map.ZONES[zone][3]
-	var reached := absf(feet.x-goal.x)<16 and absf(feet.y-goal.y)<6 and player.is_on_floor()
-	if zone == 11: reached = player.ladder != null and feet.y < 52
-	if reached and not _locked(): gate_ticks += 1
-	else: gate_ticks = 0
-	if gate_ticks == 8: _enter.call_deferred(zone+1)
+	gate_ticks = gate_ticks + 1 if passage.reached(player) else 0
+	if gate_ticks == Passage.HOLD:
+		_cross.call_deferred(world.get_instance_id())
+
+func _cross(source_id: int) -> void:
+	# A retry can invalidate a queued crossing during the same physics tick.
+	if source_id != world.get_instance_id() or gate_ticks != Passage.HOLD: return
+	if player.death_ticks or passage.opening != Passage.OPEN or passage.locked: return
+	var screen_x := player.position.x - camera.get_screen_center_position().x + 120
+	_enter(zone+1, screen_x)
 
 func _present() -> void:
 	if not player: return
@@ -183,13 +200,27 @@ func _draw_machinery(atlas: Texture2D) -> void:
 	for belt in map.belts:
 		belt.draw(machinery, atlas)
 	if zone == 12:
-		machinery.draw_rect(Rect2(184,157,40,3),UI.ACCENT)
+		# Both mouths of the internal drop use the same illuminated rim.
+		for rim in [Vector2(184,157), Vector2(20,301)]:
+			machinery.draw_rect(Rect2(rim,Vector2(40,3)),UI.ACCENT)
+			for dx in [0,36]:
+				machinery.draw_rect(Rect2(rim+Vector2(dx,-6),Vector2(4,6)),UI.EDGE)
+				machinery.draw_rect(Rect2(rim+Vector2(dx,-6),Vector2(4,2)),UI.ACCENT)
 		for i in 3:
 			var point := Vector2(202,126+i*8+(elapsed/4)%8)
 			machinery.draw_line(point-Vector2(5,4),point,UI.ACCENT,2)
 			machinery.draw_line(point+Vector2(5,-4),point,UI.ACCENT,2)
 
 func _tip() -> String:
+	if passage.near_exit:
+		if _locked(): return "击破守卫开门"
+		var next: String = Map.ZONES[zone+1][0]
+		match passage.outgoing:
+			Passage.Kind.LADDER: return "上行至" + next
+			Passage.Kind.DROP: return "下行至" + next
+			Passage.Kind.BEND: return "向左进" + next
+			Passage.Kind.BOSS: return "首领门 · " + next
+			_: return "通往" + next
 	match zone:
 		0:
 			if layer > 0 and absf(player.position.x - (680 if layer == 2 else 280)) < 70: return "跳起按上抓梯"
@@ -201,20 +232,15 @@ func _tip() -> String:
 		5: if _locked(): return "击破守卫解锁"
 		7,11: return "跳起按上抓梯"
 		8: return "跳过尖刺"
-		9: return "下＋跳 穿过传送带"
+		9:
+			if player.position.y > 528: return "向左进通道"
+			return "下＋跳 穿过传送带"
 		12: if player.position.y < 160: return "右侧传送至下层"
 		14: return "地狱蝙蝠"
 	return "向右前进"
 
 func _draw_hud() -> void:
 	if not player: return
-	var origin := camera.position-Vector2(120,80)
-	if not boss:
-		var marker: Vector2 = Map.ZONES[zone][3]-origin-Vector2(0,35)
-		if zone == 11: marker.y = 20
-		var color := Color("ff8050") if _locked() else UI.ACCENT
-		hud.draw_rect(Rect2(marker,Vector2(2,35)),color)
-		hud.draw_colored_polygon(PackedVector2Array([marker,marker+Vector2(13,5),marker+Vector2(0,10)]),color)
 	hud.draw_rect(Rect2(0,0,240,16),Color("091527ed"))
 	UI.text(hud,"%02d/15 %s" % [zone+1,Map.ZONES[zone][0]],Vector2(5,12),9,UI.ACCENT)
 	UI.text(hud,_tip(),Vector2(100,12),9)

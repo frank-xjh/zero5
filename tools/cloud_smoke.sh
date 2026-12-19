@@ -23,8 +23,8 @@ for test in initial_menu_test input_chords_test clearance_test layout_test skywa
     echo "PASS $test"
 done
 
-# Physics order, Z01 shots, Z15 attack windows and belt phases must be render-independent.
-for test in runtime_order_test factory_guard_fire_test factory_boss_window_test factory_machinery_test; do
+# Physics order, shots, boss windows, belt phases and room transitions must be render-independent.
+for test in runtime_order_test factory_guard_fire_test factory_boss_window_test factory_machinery_test factory_passage_test; do
     reference=""
     for fps in 30 60 120 144; do
         log="$temp/$test-$fps.log"
@@ -35,6 +35,7 @@ for test in runtime_order_test factory_guard_fire_test factory_boss_window_test 
             factory_guard_fire_test) trace=$(grep '^GUARD RESULT ' "$log") ;;
             factory_boss_window_test) trace=$(grep '^BOSS RESULT ' "$log") ;;
             factory_machinery_test) trace=$(grep '^BELT RESULT ' "$log") ;;
+            factory_passage_test) trace=$(grep '^PASSAGE RESULT ' "$log") ;;
         esac
         echo "$fps FPS $trace"
         if [[ -n "$reference" && "$trace" != "$reference" ]]; then echo "$test replay mismatch"; cat "$log"; exit 1; fi

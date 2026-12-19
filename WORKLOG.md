@@ -141,3 +141,13 @@
 - 遗留　图形专项使用软件渲染，实际设备性能留给 AN03。图形测试主动停止音乐后退出正常，初始菜单仍有历史对象释放提示，未处理 AUD01。未重建 Windows 包。
 - 额度　未知，平台无可信余额读数，按不足处理，推送核验后暂停。
 - 下一步　队列优先 AI03，参考 prototype/FACTORY_BOSS_WINDOWS.md 测首领跨周期和结算。地图动画 AN02 可独立从 prototype/scripts/repair_lab.gd 的背景绘制与泄压口提示开始。
+
+## 2026-12-19T18:33:43Z | LV04 | Codex | 已完成
+- 开始时间　2026-12-19T18:22:37Z
+- 基线　agent/Codex-LV04-8ee87988 的 8ee8798，用户要求把房间递进和连接纳入设计。
+- 改动　为 14 处连接设置成对门牌、卷闸、守卫封锁、井口、左转和首领门。过门后横向跟进镜头，重试清除偏移，旧房间的延迟请求失效。保留原区序、出生点、守卫与通关输入。
+- 文件　prototype/scripts/runtime/factory_passage.gd 管理两端样式与条件，prototype/scripts/repair_lab.gd 接入切区。prototype/tests/factory_passage_test.gd 加入两套测试脚本。prototype/FACTORY_PASSAGES.md 记录路线与验收，更新运行说明、路线图与任务记录。
+- 验证　bash tools/cloud_smoke.sh 通过 16 项，四档连接测试各 378 项，摘要 803665365。15 区通关、123 次重试共 679 项检查通过。bash tools/run_foundation_tests.sh 通过 40 项，python3 -B -m unittest discover -s tools/tests 通过 9 项。bash tools/build_playtest.sh check 验证本地和便携两包，拒绝三种反例。Linux 下录制两段 60 FPS 实机回放，抽帧核对门牌、封锁和首领入口。未在 Windows 真机测试。
+- 遗留　单向分区重建，原始连接证据待 LV03。重试快照因新增房间节点变更为 294109461。旧房间回调有保护，QA03 的同帧真实按键竞态仍待复现。
+- 额度　未知，平台未提供可信剩余额度读数，按不足处理，推送核验后暂停。
+- 下一步　AI03 从 prototype/FACTORY_BOSS_WINDOWS.md 核对跨半血攻击时点，为重试与击败后清场补回放。AN02 从 prototype/scripts/repair_lab.gd 的 _draw_machinery 检查装配线和泄压口绘制顺序，确保不遮挡通道与梯口。
