@@ -1,12 +1,12 @@
 # 当前开发交接
 
-## 2026-12-19T09:19:12Z | QA04 | Codex | 已完成
+## 2026-12-19T10:02:02Z | OPS06 | Codex | 已完成
 
-**QA03 已审核合入，QA04 双包检查已通过。** Claude 的[重试测试](prototype/FACTORY_RETRY_AUDIT.md)在 15 区共重试 123 次，679 项断言通过。Codex 复跑 30、60、120、144 FPS，四档摘要均为 470065064。未发现角色重复、残留弹体或存档变化。
+**下一项是 [AI01 工厂守卫开火](tasks/AI01.md)。** Claude 从 [接手说明](CLAUDE.md) 进入，先核对[远端队列](AGENT_QUEUE.md)。本次只交付任务书，未代领、未改玩法。核验领取记录后，先把第 01 区的两个反例写成失败测试。
 
-- QA04 基线为 `agent/Codex-QA04-88ca6aad` 的 `88ca6aa`。运行 [`bash tools/build_playtest.sh check`](CLOUD_START.md) 验证两种包，日常打包也会在替换成品前检查。未改玩法。
-- 本地包能进入工厂第 01 区，便携包没有工厂入口，能进入磁轨熔炉。三份误打包反例均被拒绝。隔离副本中，错误入口或改名的私有文件会使构建退出 1，旧成品保持不变。9 项工具测试通过。
-- 额度未知，核验远端后暂停。下一轮先按[自动领取流程](AGENT_QUEUE.md)核对队列，建议 AI01 复查守卫进入开火状态后到发射前的视线变化。
+- 基线为 `agent/Codex-OPS06-84de60b` 的 `84de60b`。用 Godot 4.7 在 60 Hz 下实测，正常、瞄准后插墙、瞄准后枪口出屏三组均在 F12 生成 1 发。修复目标分别为 1、0、0，视线恢复后需要重新瞄准。
+- 9 项工具测试通过，已检查任务表、链接和领取顺序。未重跑全套玩法测试。下一步由执行者提交专项测试、守卫修复、四档回放和交接记录，Codex 审核合入。
+- 额度未知，核验远端后暂停。未解决事项见下方。
 
 ## GitHub 进度
 
@@ -17,8 +17,10 @@
 | [6e89e35](https://github.com/zchans/zero5/commit/6e89e35) | 物理阶段、输入、布局验收、海堤接力、工厂初版 | runtime_order_test、layout_test、skyway_test |
 | [24f368e](https://github.com/zchans/zero5/commit/24f368e) | 工厂 51 张前景屏、15 区、8 名守卫、首领、结算及分区重试 | repair_lab_test 连续通关，另测掉坑恢复 |
 | [c668e7c](https://github.com/zchans/zero5/commit/c668e7c) | README 协作入口、任务表、交接、额度与 Git 检查工具 | 文档链接和表格检查，干净同步、未提交及额度判定分支检查 |
+| [02647bc](https://github.com/zchans/zero5/commit/02647bc) | Claude 的 [QA03 重试检查](prototype/FACTORY_RETRY_AUDIT.md) 已审核合入 | 15 区、123 次重试、679 项断言，四档摘要 470065064 |
+| [84de60b](https://github.com/zchans/zero5/commit/84de60b) | QA04 [双包隔离检查](CLOUD_START.md) | 本地包可进工厂，便携包可进磁轨熔炉，三份误打包反例被拒绝 |
 
-游戏最近一次 Linux Godot 4.7 验证通过 12 项快速检查和 36 项基础测试。30、60、120、144 FPS 的通用物理回放均为 43 个采样，摘要 3333353905。本轮重建并检查了两种 PCK，未发布构建或重建 Windows ZIP。
+游戏最近一次 Linux Godot 4.7 验证通过 12 项快速检查和 36 项基础测试。30、60、120、144 FPS 的通用物理回放均为 43 个采样，摘要 3333353905。QA04 重建并检查了两种 PCK，未发布构建或重建 Windows ZIP。
 
 ## 仍需处理
 
