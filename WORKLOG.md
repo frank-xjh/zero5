@@ -191,3 +191,13 @@
 - 遗留　开门帧端头比关门帧左移 5 px，属动作表数据，未改。卷轴速度、触门位置和控制交还时点仍为项目参数。
 - 额度　未知，平台未提供可信剩余额度读数，按不足处理，推送核验后暂停。
 - 下一步　LV03 从 prototype/scripts/runtime/factory_map.gd 核对 03–19 屏开口和梯口，同时确认六处门两侧拼缝来源。
+
+## 2026-12-19T20:35:51Z | ART03 | Claude | 已完成
+- 开始时间　2026-12-19T20:24:20Z
+- 基线　claude/factory-conveyor-guard-fix-kr78vv 的 32f2ff6，接续同一领取凭据 9bc4a3bb93dd3175df62c1448dbfb40e634039ea。开始时间未单独取，按上一轮提交时间记。
+- 改动　用户单独查看门的动画后仍判断不对。逐帧拆解动作表发现所有部件都在枢轴左侧，导出的只是门的左半边，游戏一直只画了半扇门。现在把左半边和它以枢轴为轴的镜像一起画，枢轴移到拼缝上，关门时整扇门 32 px，正好填满两侧 16 px 门框合成的墙柱，上下端头与门框顶盖吻合。
+- 文件　prototype/scripts/runtime/factory_passage.gd 的 _seam_door 画两半并去掉拼缝偏移。tests/factory_door_layout_test.gd 改查整扇门以拼缝为中心对称、关门帧占满墙柱，新增只画半扇门的反例。更新 prototype/FACTORY_PASSAGES.md 和三份记录。
+- 验证　bash tools/cloud_smoke.sh 通过 17 项，bash tools/run_foundation_tests.sh 通过 41 项，python3 -B -m unittest discover -s tools/tests 通过 9 项。门扇布局测试 60 FPS 1,170 帧 4,315 项，30 FPS 588 帧 2,191 项，120、144 FPS 各 1,176 帧 4,339 项，均无失败；半扇门反例在全部 17 帧都被拒绝。连接测试四档摘要仍为 32925047。重试测试 697 项，摘要 730675356。原路线走完 15 区。Linux 截图逐阶段复核六处门，并录制 05→06 过门动画，截图含私有素材未提交。未测 Windows。
+- 遗留　门的右半边由镜像补出，没有单独的原始数据。卷轴速度、触门位置和控制交还时点仍为项目参数。
+- 额度　未知，平台未提供可信剩余额度读数，按不足处理，推送核验后暂停。
+- 下一步　LV03 从 prototype/scripts/runtime/factory_map.gd 核对 03–19 屏开口和梯口，同时确认六处门两侧拼缝来源。

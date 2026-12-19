@@ -1,8 +1,9 @@
 extends SceneTree
 
 # One door per seam. The exit of one map and the entry of the next are the same
-# leaf: its pivot sits 8 px past the seam on the shared floor line, both maps
-# draw it there, and only one of them draws it at a time. Every drawn pose
+# door: its pivot sits on the seam at the shared floor line, the exported left
+# half is drawn with its mirror, and the shut door fills the 32 px wall column.
+# Both maps draw it there, and only one of them draws it at a time. Every drawn pose
 # follows the source track tick by tick.
 const Map := preload("res://scripts/runtime/factory_map.gd")
 const Passage := preload("res://scripts/runtime/factory_passage.gd")
@@ -37,27 +38,31 @@ func _opaque(frame: int) -> Array:
 	return out
 
 # Returns the broken rules for a leaf drawn with this pivot at this seam.
-func _faults(frame: int, pivot: Vector2i, seam: Vector2i, mirrored := false) -> Array:
+func _faults(frame: int, pivot: Vector2i, seam: Vector2i, halves := 2, mirrored := false) -> Array:
 	var faults := []
 	if pivot != seam + Vector2i(Passage.leaf_offset(), 0): faults.append("pivot %s off seam %s" % [pivot, seam])
 	var low := 1 << 20
 	var high := -(1 << 20)
 	for at: Vector2i in pixels[frame]:
-		var x := pivot.x - at.x - 1 if mirrored else pivot.x + at.x
-		low = mini(low, x)
-		high = maxi(high, x)
-	# The shut leaf and its caps fill the middle of the 32 px housing.
-	if frame == art.tracks[0][0] and (low < seam.x - Passage.HOUSING or high >= seam.x + Passage.HOUSING):
-		faults.append("shut leaf outside the housing (%d..%d)" % [low, high])
-	if not pixels[frame].is_empty() and (high < seam.x - Passage.HOUSING or low >= seam.x + Passage.HOUSING):
-		faults.append("leaf not in the seam")
+		var xs := [pivot.x - at.x - 1 if mirrored else pivot.x + at.x]
+		if halves == 2: xs.append(pivot.x - at.x - 1 if not mirrored else pivot.x + at.x)
+		for x: int in xs:
+			low = mini(low, x)
+			high = maxi(high, x)
+	if pixels[frame].is_empty(): return faults
+	# A whole door is symmetric about the seam.
+	if low + high != 2*seam.x - 1: faults.append("door not centred on the seam (%d..%d)" % [low, high])
+	# The shut door spans the full 32 px wall column, half in each map.
+	if frame == art.tracks[0][0] and (low != seam.x - Passage.HOUSING or high != seam.x + Passage.HOUSING - 1):
+		faults.append("shut door does not fill the wall column (%d..%d)" % [low, high])
 	return faults
 
 func _verify(record: Dictionary, expected: int, seam: Vector2i, label: String) -> void:
 	drawn_frames += 1
 	_check(record.frame == expected, "%s drew frame %d, track says %d" % [label, record.frame, expected])
 	_check(record.seam == seam, "%s drawn at seam %s, expected %s" % [label, record.seam, seam])
-	for fault in _faults(record.frame, record.pivot, seam):
+	_check(record.get("halves", 1) == 2, "%s drew half a door" % label)
+	for fault in _faults(record.frame, record.pivot, seam, record.get("halves", 1)):
 		_check(false, "%s frame %d: %s" % [label, record.frame, fault])
 	trace = (trace*31 + record.frame*977 + record.pivot.x*7 + record.pivot.y) % 1000000007
 
@@ -69,12 +74,17 @@ func _static() -> void:
 	var bad := 0
 	var shut: int = art.tracks[0][0]
 	# The former exit leaf stood 38 px inside the room, beside a drawn frame.
-	if not _faults(shut, Vector2i(202+16, 144), seam).is_empty(): bad += 1
+	if not _faults(shut, Vector2i(202+16, 144), seam, 1).is_empty(): bad += 1
 	# The former entry leaf was a second, mirrored copy 32 px left of the spawn.
-	if not _faults(shut, Vector2i(40-32, 144), Vector2i(0, 144), true).is_empty(): bad += 1
-	# A leaf lifted off the shared floor line.
+	if not _faults(shut, Vector2i(40-32, 144), Vector2i(0, 144), 1, true).is_empty(): bad += 1
+	# A door lifted off the shared floor line.
 	if not _faults(shut, seam + Vector2i(Passage.leaf_offset(), -12), seam).is_empty(): bad += 1
-	_check(bad == 3, "counter-examples: %d of 3 rejected" % bad)
+	# Only the exported half, 8 px past the seam (commits 3f48285 and 32f2ff6).
+	if not _faults(shut, seam, seam, 1).is_empty(): bad += 1
+	var half_open := 0
+	for frame in art.frames.size():
+		if not _faults(frame, seam, seam, 1).is_empty(): half_open += 1
+	_check(bad == 4 and half_open == art.frames.size(), "counter-examples: %d of 4, half door rejected in %d of %d frames" % [bad, half_open, art.frames.size()])
 	# The hall corridor still stops inside its jamb on both sides.
 	for side in [1, -1]:
 		var post: int = 100 - side*13

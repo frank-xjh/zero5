@@ -37,7 +37,6 @@ var near_exit := false
 # this map's right edge and the next map's left edge. One door per seam. The
 # stage keeps it shut until touched, opens it with the game paused, scrolls
 # into the next map and closes it there.
-const SEAM_HALF := 8
 # Each map ends in one solid 16 px housing tile at the seam; the closed door
 # assembly spans both tiles.
 const HOUSING := 16
@@ -141,8 +140,8 @@ func _draw() -> void:
 		Kind.SHUTTER, Kind.LOCK, Kind.BOSS: if show_exit: _seam_door(false)
 		_: _hall(goal, -1 if outgoing == Kind.BEND else 1, outgoing, index+2, false)
 
-# The leaf is the original object: its pivot sits on the floor line, 8 px
-# past the seam, and its caps reach into the housing of both maps.
+# The door is the original object: its pivot sits on the seam at the floor
+# line, so the two halves fill the 32 px wall column of both maps.
 func _seam_door(entry: bool) -> void:
 	var track := 0
 	var tick := 0
@@ -156,9 +155,15 @@ func _seam_door(entry: bool) -> void:
 		tick = opening-1
 	var seam := entry_seam() if entry else exit_seam()
 	var pivot := Vector2i(int(seam.x) + leaf_offset(), int(seam.y))
-	draw_texture(art.pose(track,tick), Vector2(pivot - Door.PIVOT))
+	# The export holds the left half of the door, everything left of the pivot.
+	# The right half is the same pose mirrored about the pivot.
+	var pose := art.pose(track,tick)
+	draw_texture(pose, Vector2(pivot - Door.PIVOT))
+	draw_set_transform(Vector2(pivot), 0, Vector2(-1,1))
+	draw_texture(pose, -Vector2(Door.PIVOT))
+	draw_set_transform(Vector2.ZERO)
 	drawn[entry] = {"frame": art.tracks[track][clampi(tick,0,art.tracks[track].size()-1)],
-			"pivot": pivot, "seam": Vector2i(seam)}
+			"pivot": pivot, "seam": Vector2i(seam), "halves": 2}
 	if not entry and locked:
 		var x := int(seam.x) - 24
 		var y := int(seam.y)
@@ -167,7 +172,7 @@ func _seam_door(entry: bool) -> void:
 		_box(x,y-22,1,3,DARK)
 
 static func leaf_offset() -> int:
-	return SEAM_HALF
+	return 0
 
 func _box(x: int, y: int, w: int, h: int, color: Color) -> void:
 	draw_rect(Rect2(x,y,w,h), color)
