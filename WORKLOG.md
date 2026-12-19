@@ -161,3 +161,13 @@
 - 遗留　现有二维门序列 4 需要缺失的第二张图集，未使用。门型分配、触发框、原版区域切换标记的精确时点缺少事件证据。普通通道保留原项目逻辑。
 - 额度　未知，平台未提供可信剩余额度读数，按不足处理，核对推送后暂停。
 - 下一步　LV03 从 prototype/scripts/runtime/factory_map.gd 核对 03–19 屏开口和梯口，逐条记录来源及冲突，再检查剩余屏和六处门的放置依据。
+
+## 2026-12-19T19:49:25Z | ART03 | Claude | 已完成
+- 开始时间　2026-12-19T19:38:24Z
+- 基线　claude/factory-conveyor-guard-fix-kr78vv 的 9bc4a3b，Codex 停止后经用户确认退回 ART03，Claude 领取并核验，凭据 9bc4a3bb93dd3175df62c1448dbfb40e634039ea。
+- 改动　逐帧截取六处门的开关门过程并拼出 16 帧门扇。门扇上下端头各有 12 px 超出 64 px 门框，伸出门牌、压住地面图块，现只画门框开口内的行。入口通道盒比立柱多伸 16 px 盖住地形，改为止于立柱。门扇左右镜像与门牌层次复核无误，未改。角色在门前一侧绘制，保持。动作表、触发和时序未动。
+- 文件　prototype/scripts/runtime/factory_passage.gd 截取开口内门扇、共享门扇与通道几何并记录绘制帧，factory_door_frames.gd 公开画布尺寸。新增 prototype/tests/factory_door_layout_test.gd，登记到 tools/cloud_smoke.sh 和 tools/run_foundation_tests.sh。更新 prototype/FACTORY_PASSAGES.md、AGENTS.md、CLOUD_START.md 和三份记录。
+- 验证　bash tools/cloud_smoke.sh 通过 17 项，bash tools/run_foundation_tests.sh 通过 41 项，python3 -B -m unittest discover -s tools/tests 通过 9 项。门扇布局测试 30 FPS 2,197 项，60、120、144 FPS 各 2,605 项，均无失败，60 FPS 逐帧读到 978 帧。连接测试四档摘要仍为 775608290。端头外露、入口通道过长和入口不镜像三种回退分别报 1,988、564、504 项失败。Linux 截图逐区复核六处门，截图含私有素材，未提交。未测 Windows。
+- 遗留　低于 60 FPS 渲染时部分门动作帧不显示，属于渲染抽帧，测试只检查已绘制帧。普通通道与门牌位置未对照原始事件。
+- 额度　未知，平台未提供可信剩余额度读数，按不足处理，推送核验后暂停。
+- 下一步　LV03 从 prototype/scripts/runtime/factory_map.gd 核对 03–19 屏开口和梯口，逐条记录来源及冲突。

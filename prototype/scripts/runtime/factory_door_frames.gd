@@ -3,6 +3,7 @@ extends RefCounted
 const ROOT := "res://assets_local/rmz3_world/actors/static/door_2d/blue/"
 const SOURCES := [ROOT+"metasprite.json", ROOT+"sequence.json", ROOT+"sheet.png"]
 const PIVOT := Vector2i(24,80)
+const SIZE := Vector2i(40,96)
 const OPEN := 2
 const CLOSE := 3
 var frames: Array[Texture2D] = []
@@ -26,7 +27,7 @@ func read() -> bool:
 	frames.clear()
 	tracks.clear()
 	if not preload("res://scripts/runtime/factory_frames.gd").compose(
-			poses.data.slice(0,16), [sheet], Vector2i(40,96), PIVOT, frames): return false
+			poses.data.slice(0,16), [sheet], SIZE, PIVOT, frames): return false
 	for sequence in commands.data.slice(0,4):
 		var track := PackedByteArray()
 		if sequence.is_empty() or sequence.back().duration != 255: return false

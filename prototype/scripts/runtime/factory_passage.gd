@@ -33,6 +33,8 @@ var locked := false
 var arrival := 0
 var pan_distance := 0.0
 var near_exit := false
+# Last drawn frame of each door, keyed by entry. Read by the door layout test.
+var drawn := {}
 var _barrier: StaticBody2D
 
 func setup(zone: int, data: Array, room_width: int, from_x: float, frames: Door) -> void:
@@ -150,9 +152,11 @@ func _hall(feet: Vector2, side: int, kind: int, number: int, entry: bool) -> voi
 	var height := 64 if heavy else 38
 	var x := int(feet.x)
 	var y := int(feet.y)
+	var center := x + (side * 16 if entry else 0)
 	# The short corridor extends behind the camera while it catches up on entry.
-	var left := (-192 if camera_shift() != 0 and entry else 0) if side < 0 else x-15
-	var right := x+15 if side < 0 else width
+	# Its room-side edge stops at the jamb, as at the exit.
+	var left := (-192 if camera_shift() != 0 and entry else 0) if side < 0 else room_edge(center, side)
+	var right := room_edge(center, side) if side < 0 else width
 	var span := right-left
 	var top := y-height
 	if left < 0:
@@ -167,7 +171,6 @@ func _hall(feet: Vector2, side: int, kind: int, number: int, entry: bool) -> voi
 		_box(i,y-6,4,2,color)
 	_box(left,y-2,span,2,STEEL)
 	_box(left,y-2,span,1,EDGE)
-	var center := x + (side * 16 if entry else 0)
 	var post := center - side*13
 	_box(post-3,top-2,7,height+2,DARK)
 	_box(post-2,top,5,height,STEEL)
@@ -175,17 +178,29 @@ func _hall(feet: Vector2, side: int, kind: int, number: int, entry: bool) -> voi
 	_box(post-1,top+9,2,8,color)
 	_box(post-1,y-8,2,4,color)
 	if heavy:
-		var pose := art.pose(0,0)
+		var track := 0
+		var tick := 0
 		if entry and arrival > 0:
-			pose = art.pose(1,0)
+			track = 1
 		elif entry and closing > 0:
-			pose = art.pose(Door.CLOSE,art.tracks[Door.CLOSE].size()-closing)
+			track = Door.CLOSE
+			tick = art.tracks[Door.CLOSE].size()-closing
 		elif not entry and opening > 0:
-			pose = art.pose(Door.OPEN,opening-1)
+			track = Door.OPEN
+			tick = opening-1
+		var pose := art.pose(track,tick)
 		# This export stores the left face. Mirror it at the destination.
-		draw_set_transform(Vector2(x-32 if entry else x+16,y),0,Vector2(-1 if entry else 1,1))
-		draw_texture(pose,-Vector2(Door.PIVOT))
+		draw_set_transform(Vector2(leaf_pivot_x(center, entry),y),0,Vector2(-1 if entry else 1,1))
+		# The caps reach 12 px into the ceiling and the floor. Those rows stay
+		# behind the header and the floor tiles, so only the opening is drawn.
+		var rows := leaf_rows(height)
+		draw_texture_rect_region(pose, Rect2(-Door.PIVOT.x, rows.x, Door.SIZE.x, rows.y-rows.x),
+				Rect2(0, Door.PIVOT.y+rows.x, Door.SIZE.x, rows.y-rows.x))
 		draw_set_transform(Vector2.ZERO)
+		drawn[entry] = {"frame": art.tracks[track][clampi(tick,0,art.tracks[track].size()-1)],
+				"pivot": Vector2i(leaf_pivot_x(center, entry), y), "mirror": entry, "rows": rows,
+				"center": center, "top": top, "floor": y, "post": post, "side": side,
+				"room_edge": room_edge(center, side)}
 	_box(center-16,top-4,33,9,DARK)
 	_box(center-15,top-3,31,2,EDGE)
 	_box(center-15,top-1,31,4,RAIL)
@@ -201,6 +216,19 @@ func _hall(feet: Vector2, side: int, kind: int, number: int, entry: bool) -> voi
 		for i in 2:
 			for dy in range(-3,4):
 				_box(x + dir*(4+i*6-absi(dy)),y-19+dy,2,1,color)
+
+# Door leaf geometry, shared by the drawing and its test. The pivot sits on the
+# floor line, 16 px from the frame center toward the corridor.
+static func leaf_pivot_x(center: int, entry: bool) -> int:
+	return center - 16 if entry else center + 16
+
+# The corridor box ends on the room side inside the jamb at both ends.
+static func room_edge(center: int, side: int) -> int:
+	return center - side*15
+
+# Rows of the leaf drawn above the pivot: from the frame top to the floor line.
+static func leaf_rows(height: int) -> Vector2i:
+	return Vector2i(-height, 0)
 
 func _hatch(at: Vector2, direction: int, number: int) -> void:
 	var x := int(at.x)
