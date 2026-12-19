@@ -121,3 +121,13 @@
 - 遗留　初始菜单退出仍有历史对象释放提示。本轮无界面验证，未实机试玩或重建分发包。未更改打包规则、工厂入口或素材。
 - 额度　未知，平台无可信剩余额度读数，按不足处理，推送核验后暂停。
 - 下一步　AI02 从 prototype/scripts/factory_hellbat.gd 记录半血前后攻击与收招时机，验证冲刺后能近战反击，并预留整关回归成本。
+
+## 2026-12-19T17:45:22Z | AI02 | Codex | 已完成
+- 开始时间　2026-12-19T17:38:51Z
+- 基线　agent/Codex-AI02-81897fb9 的 81897fb，按远端队列领取 AI02。
+- 改动　首领射击前预告真实弹道，低血量追加散射提前至 F114。冲刺时伤害判定收至下部，收招后有 42 帧接触保护。按用户安排登记 AN01–03，实测 15 段传送带位置与物理速度，整理地图动画任务书。本轮未改地图动画。
+- 文件　prototype/scripts/factory_hellbat.gd、prototype/tests/factory_boss_window_test.gd 和 UID、prototype/FACTORY_BOSS_WINDOWS.md、prototype/RUNTIME_AND_LAYOUT.md、tools/cloud_smoke.sh、tools/run_foundation_tests.sh、AGENTS.md、CLOUD_START.md、tasks/AN01.md、ROADMAP.md、TASKS.md、HANDOFF.md 及本日志。
+- 验证　同一组操作在基线首轮结束时玩家分别剩 13 和 11 HP，调整后均剩 16 HP，F236 近战命中。bash tools/cloud_smoke.sh 通过 14 项，四档各 14 组首领回放、13069 项检查、摘要 966643034。隔离存档运行 bash tools/run_foundation_tests.sh 通过 38 项。python3 -B -m unittest discover -s tools/tests 通过 9 项。地图测量覆盖 15 区，查到 9 段向右、6 段向左。
+- 遗留　首领预警的实机可读性待确认，AI03 补跨周期与重试。地图带纹与滚轮由 AN01 实施。初始菜单退出仍有历史对象释放提示。
+- 额度　未知，平台无可信剩余额度读数，按不足处理，推送核验后暂停。
+- 下一步　AN01 按 tasks/AN01.md 从第 09 区两种长度的地面入手，先实测每 5 帧平移 3 px，再检查反向带、下穿和整关回归。

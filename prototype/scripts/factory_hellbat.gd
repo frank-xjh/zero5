@@ -2,6 +2,18 @@ extends CharacterBody2D
 
 const Frames := preload("res://scripts/runtime/hellbat_frames.gd")
 const MAX_HP := 36
+const FIRST_LOCK := 66
+const FIRST_SHOT := 94
+const SECOND_LOCK := 96
+const SECOND_SHOT := 114
+const DASH_WARNING := 144
+const DASH_START := 180
+const RECOVERY := 216
+const CONTACT_RESUMES := 258
+const CYCLE := 276
+const SPREAD := [-0.34, 0.0, 0.34]
+const WARNING := Color("ffaf48")
+const OPENING := Color("63e6ca")
 var art := Frames.new()
 var player: FeelPlayer
 var hp := MAX_HP
@@ -11,6 +23,9 @@ var start_x := 216.0
 var facing := -1
 var track := 4
 var frame := 0
+var shot_tick := 0
+var aim := Vector2.ZERO
+var _contact_shape: CollisionShape2D
 
 func _ready() -> void:
 	process_physics_priority = FrameSnapshot.Phase.ENEMY
@@ -27,11 +42,18 @@ func _ready() -> void:
 	touch.collision_layer = 16
 	touch.collision_mask = 0
 	touch.set_meta("contact",3)
-	touch.add_child(body.duplicate())
+	# Wings remain vulnerable to attacks. Only the low core deals dash damage.
+	_contact_shape = CollisionShape2D.new()
+	_contact_shape.shape = shape.duplicate()
+	_contact_shape.position = body.position
+	touch.add_child(_contact_shape)
 	add_child(touch)
 
+func recovering() -> bool:
+	return tick >= RECOVERY and tick < CONTACT_RESUMES
+
 func can_touch() -> bool:
-	return hp > 0 and tick > 30
+	return hp > 0 and tick > 30 and not recovering()
 
 func take_damage(amount: int, _source: Vector2, _kind: String) -> void:
 	if flash or not hp: return
@@ -45,34 +67,45 @@ func _physics_process(_delta: float) -> void:
 	tick += 1
 	track = 4
 	frame = tick % 50
-	if tick < 66:
-		position.y = 141 - 26*sin(tick*PI/66)
-	elif tick < 144:
+	if tick < FIRST_LOCK:
+		position.y = 141 - 26*sin(tick*PI/FIRST_LOCK)
+	elif tick < DASH_WARNING:
 		track = 8
-		frame = tick-66
-		if tick == 94 or (tick == 124 and hp <= MAX_HP/2):
+		frame = tick - FIRST_LOCK
+		# Crossing half health late cannot introduce an unannounced volley.
+		if tick == FIRST_LOCK or (tick == SECOND_LOCK and hp <= MAX_HP / 2):
+			shot_tick = FIRST_SHOT if tick == FIRST_LOCK else SECOND_SHOT
+			aim = (position + _muzzle()).direction_to(player.position)
+		if tick == shot_tick:
 			_volley()
-	elif tick < 180:
+			shot_tick = 0
+	elif tick < DASH_START:
 		track = 9
-		frame = tick-144
-	elif tick < 216:
+		frame = tick - DASH_WARNING
+	elif tick < RECOVERY:
+		if tick == DASH_START:
+			_contact_shape.shape.size = Vector2(30, 30)
+			_contact_shape.position.y = -17
 		track = 19
-		frame = tick-180
-		position.x = lerpf(start_x,272-start_x,frame/35.0)
-	elif tick == 216:
+		frame = tick - DASH_START
+		position.x = lerpf(start_x, 272 - start_x, frame / float(RECOVERY - DASH_START - 1))
+	elif tick == RECOVERY:
+		_contact_shape.shape.size = Vector2(30, 56)
+		_contact_shape.position.y = -30
 		start_x = position.x
 		facing *= -1
-	elif tick >= 276:
+	elif tick >= CYCLE:
 		tick = 0
 	queue_redraw()
 
+func _muzzle() -> Vector2:
+	return Vector2(facing * 18, -30)
+
 func _volley() -> void:
-	var origin := position+Vector2(facing*18,-38)
-	var aim := origin.direction_to(player.position)
-	for angle in [-0.34,0.0,0.34]:
+	for angle in SPREAD:
 		var shot := ScrapProjectile.new()
-		shot.position = origin
-		shot.velocity = aim.rotated(angle)*104
+		shot.position = position + _muzzle()
+		shot.velocity = aim.rotated(angle) * 104
 		shot.projectile_gravity = 0
 		get_parent().add_child(shot)
 		shot.collision_mask = 1
@@ -80,7 +113,22 @@ func _volley() -> void:
 func _draw() -> void:
 	if hp == 0: return
 	draw_set_transform(Vector2.ZERO,0,Vector2(-facing,1))
-	if track == 9:
-		for i in 14:
-			draw_rect(Rect2(-12*i,-16,6,2),Color("ffaf48"))
 	draw_texture(art.pose(track,frame),-Vector2(Frames.PIVOT),Color(2,2,2) if flash > 3 else Color.WHITE)
+	draw_set_transform(Vector2.ZERO)
+	if shot_tick:
+		# Converging sparks show the actual three firing directions, in world space.
+		var radius := 12 + (shot_tick - tick) * 0.5
+		for angle in SPREAD:
+			var at := (_muzzle() + aim.rotated(angle) * radius).round()
+			draw_rect(Rect2(at - Vector2(2,2), Vector2(5,5)), Color("381f36"))
+			draw_rect(Rect2(at - Vector2.ONE, Vector2(3,3)), WARNING)
+			draw_rect(Rect2(at, Vector2.ONE), Color.WHITE)
+	elif track == 9:
+		for i in 14:
+			var x := facing * (12 * i + frame % 12)
+			draw_rect(Rect2(x,-16,6,2), WARNING)
+	elif recovering():
+		# The contracting bar ends on the last safe tick.
+		var width := ceili(28.0 * (CONTACT_RESUMES - tick) / (CONTACT_RESUMES - RECOVERY))
+		draw_rect(Rect2(-14,-3,28,3), Color("102136"))
+		draw_rect(Rect2(-14,-3,width,2), OPENING)

@@ -23,18 +23,18 @@ for test in initial_menu_test input_chords_test clearance_test layout_test skywa
     echo "PASS $test"
 done
 
-# Both the physics order and the Z01 shot sequence must be render-independent.
-for test in runtime_order_test factory_guard_fire_test; do
+# Physics order, Z01 shots and Z15 attack windows must be render-independent.
+for test in runtime_order_test factory_guard_fire_test factory_boss_window_test; do
     reference=""
     for fps in 30 60 120 144; do
         log="$temp/$test-$fps.log"
         timeout 30 "$godot" --headless --fixed-fps "$fps" --path prototype --script "res://tests/$test.gd" > "$log" 2>&1 || { cat "$log"; exit 1; }
         if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$log"; then cat "$log"; exit 1; fi
-        if [[ "$test" == runtime_order_test ]]; then
-            trace=$(grep '^RUNTIME trace=' "$log")
-        else
-            trace=$(grep '^GUARD RESULT ' "$log")
-        fi
+        case "$test" in
+            runtime_order_test) trace=$(grep '^RUNTIME trace=' "$log") ;;
+            factory_guard_fire_test) trace=$(grep '^GUARD RESULT ' "$log") ;;
+            factory_boss_window_test) trace=$(grep '^BOSS RESULT ' "$log") ;;
+        esac
         echo "$fps FPS $trace"
         if [[ -n "$reference" && "$trace" != "$reference" ]]; then echo "$test replay mismatch"; cat "$log"; exit 1; fi
         reference=$trace

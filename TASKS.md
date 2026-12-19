@@ -19,8 +19,11 @@
 | QA04 | P0 | 已完成 | Codex | 包体隔离自动检查 | ../tools/build_playtest.sh | DEV04 | 两种包在空目录启动，私有资源误入便携包时返回失败 | 小 | 2026-12-19T09:19:12Z |
 | AI04 | P0 | 已完成 | Claude | 第 09 区传送带守卫越界 | scripts/rmz_classic_enemy.gd、tests/factory_conveyor_test.gd | QA01 | 出生点等待 20 秒、接近和重试后均不越界超过 1 px，玩家随带运动及通关正常 | 中 | 2026-12-17T14:56:53Z |
 | AI01 | P1 | 已完成 | Codex | 守卫开火前重查视线 | scripts/factory_guard.gd [任务书](tasks/AI01.md)、scripts/rmz_classic_enemy.gd | QA01 | 遮挡或离屏取消射击，站姿可反击 | 中 | 2026-12-19T10:13:28Z |
-| AI02 | P1 | 进行中 | Codex | 首领攻击预警和恢复窗口 | scripts/factory_hellbat.gd | DEV03 | 半血前后均可闪避，冲刺结束能近战反击 | 中 | — |
+| AI02 | P1 | 已完成 | Codex | 首领攻击预警和恢复窗口 | scripts/factory_hellbat.gd | DEV03 | 半血前后均可闪避，冲刺结束能近战反击 | 中 | 2026-12-19T17:45:22Z |
+| AN01 | P1 | 待领取 | — | 地图动画一 · 传送带带面与滚轮 | scripts/repair_lab.gd 中 _draw_machinery [任务书](tasks/AN01.md)、scripts/runtime/factory_map.gd | AI04 | 双向带面按地面速度滚动，端点不越界，跨帧率一致，站立随带与下穿通过 | 中 | — |
 | AI03 | P1 | 待领取 | — | 首领两阶段回归 | tests/repair_lab_test.gd | AI02 | 覆盖散射、冲刺、重试及击败后停止伤害 | 中 | — |
+| AN02 | P1 | 待领取 | — | 地图动画二 · 工厂背景机械与泄压口 | scripts/repair_lab.gd 中 _draw 和 _draw_machinery | AN01 | 08 区装配线和 13 区泄压口各完成一个循环，保留落点、危险物、敌弹和 HUD 可读性 | 中 | — |
+| AN03 | P1 | 待领取 | — | 地图动画回归与性能复核 | tests/factory_machinery_test.gd | AN02 | 四档帧率、暂停、重试及切区复测，记录动画前后帧耗时和节点数，15 区原回放通过 | 中 | — |
 | LV01 | P1 | 待领取 | — | 低顶和尖刺容错 | scripts/repair_lab.gd 中 PADS | QA02 | 每处高风险跳跃至少验证早、中、晚三个起跳点 | 中 | — |
 | LV02 | P1 | 待领取 | — | 装配线和回收井镜头 | scripts/repair_lab.gd 中 _present | QA02 | 上下梯不突跳，下落可见下一落点 | 中 | — |
 | LV03 | P1 | 待领取 | — | 验证原始房间连接 | scripts/runtime/factory_map.gd | DEV03 | 逐个记录连接证据，区分确定、推断和改编 | 大 | — |
@@ -37,7 +40,7 @@
 
 - **测试 AI** 在 AI02 验收后做 AI03，检查首领两阶段攻击与重试。
 - **关卡 AI** 按 [QA02 风险清单](prototype/FACTORY_JUMP_AUDIT.md)做 LV01，先复测 09 区第一跳。
-- **战斗 AI** 做 AI02，限定首领脚本，保留原回放作对照。
+- **地图动画 AI** 按 [动画计划](ROADMAP.md#地图背景动画)先做 AN01，随后补 AN02。AN03 复核视觉与性能。
 - **美术检查 AI** 做 ART01，记录编号和坐标，私有截图只在授权环境保存。
 - **工程 AI** 在有 Windows 实机的环境做 OPS02，对照源码版与快照版的启动入口。
 - **性能 AI** 做 PERF01，先用外部测试脚本采样，不与关卡 AI 同改场景控制器。
