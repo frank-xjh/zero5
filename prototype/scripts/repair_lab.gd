@@ -47,6 +47,8 @@ var scroll_to := Vector2.ZERO
 var walk_from := Vector2.ZERO
 var walk_to := Vector2.ZERO
 var old_world: Node2D
+# The other half of each door's wall column, cut from the neighbouring map.
+var seam_strips := {}
 var music := AudioStreamPlayer.new()
 
 @onready var camera: Camera2D = $Camera2D
@@ -92,6 +94,10 @@ func _enter(index: int, from_x := -1.0, keep_old := false) -> void:
 	scenery.texture = ImageTexture.create_from_image(map.image)
 	scenery.centered = false
 	world.add_child(scenery)
+	# A door's wall column is split between two maps. Show the neighbour's
+	# half beside this map so the whole door stands in view.
+	if zone > 0 and Passage.is_door(Passage.LINKS[zone-1]): _add_seam_strip(zone-1, true)
+	if zone < Passage.LINKS.size() and Passage.is_door(Passage.LINKS[zone]): _add_seam_strip(zone+1, false)
 	map.build(world)
 	passage = Passage.new()
 	passage.setup(zone, Map.ZONES[zone], map.size.x, from_x, door_art)
@@ -140,8 +146,7 @@ func _enter(index: int, from_x := -1.0, keep_old := false) -> void:
 		music.stream = preload("res://assets/foundry/overload.ogg") if boss else preload("res://assets/foundry/shift.ogg")
 		music.stream.loop = true
 		if DisplayServer.get_name() != "headless": music.play()
-	camera.limit_right = 336 if boss else map.size.x
-	camera.limit_bottom = map.size.y
+	_room_limits()
 	camera.position = player.position
 	_present()
 	queue_redraw()
@@ -221,6 +226,7 @@ func _door_step() -> void:
 			if door_tick == scroll_ticks:
 				door_phase = Door2D.CLOSE
 				door_tick = 0
+				_room_limits()
 				player.door_walk = false
 				passage.entry_open = false
 				passage.closing = passage.art.tracks[Passage.Door.CLOSE].size()
@@ -259,11 +265,12 @@ func _scroll(source_id: int) -> void:
 	walk_to = Vector2(Map.ZONES[zone][2].x, walk_from.y)
 	player.position = walk_from
 	player.door_walk = true
-	camera.limit_left = mini(0, int(shift.x))
+	# Target first, with the new room's own limits; then open the view to both maps.
+	scroll_to = _camera_target(Vector2(walk_to.x, Map.ZONES[zone][2].y - 15))
+	camera.limit_left = mini(camera.limit_left, int(shift.x))
 	camera.limit_top = mini(0, int(shift.y))
 	camera.limit_bottom = maxi(map.size.y, int(shift.y) + left_size.y)
 	scroll_from = (from_camera + shift).round()
-	scroll_to = _camera_target(Vector2(walk_to.x, Map.ZONES[zone][2].y - 15))
 	camera.position = scroll_from
 	scroll_ticks = maxi(1, ceili(scroll_from.distance_to(scroll_to) / SCROLL_SPEED))
 	door_phase = Door2D.SCROLL
@@ -289,9 +296,7 @@ func _finish_door() -> void:
 	if old_world:
 		old_world.queue_free()
 		old_world = null
-	camera.limit_left = 0
-	camera.limit_top = 0
-	camera.limit_bottom = map.size.y
+	_room_limits()
 	door_phase = Door2D.NONE
 	_hold(world, false)
 	player.end_door_2d()
@@ -305,7 +310,36 @@ func _cross(source_id: int) -> void:
 	_enter(zone+1, screen_x)
 
 func _camera_target(pos: Vector2) -> Vector2:
-	return Vector2(clampf(pos.x,120,camera.limit_right-120),clampf(pos.y,80,map.size.y-80)).round()
+	return Vector2(clampf(pos.x,camera.limit_left+120,camera.limit_right-120),clampf(pos.y,80,map.size.y-80)).round()
+
+# The view reaches the far edge of a door's wall column on either side.
+func _room_limits() -> void:
+	camera.limit_left = -Passage.HOUSING if passage.is_door(passage.incoming) else 0
+	camera.limit_top = 0
+	camera.limit_right = 336 if boss else map.size.x + (Passage.HOUSING if passage.is_door(passage.outgoing) else 0)
+	camera.limit_bottom = map.size.y
+
+func _add_seam_strip(other: int, before: bool) -> void:
+	var key := Vector2i(other, int(before))
+	if not seam_strips.has(key):
+		var neighbour := Map.new()
+		neighbour.data = map.data
+		if not neighbour.decode(other): return
+		var x := neighbour.size.x - Passage.HOUSING if before else 0
+		seam_strips[key] = ImageTexture.create_from_image(
+				neighbour.image.get_region(Rect2i(x, 0, Passage.HOUSING, neighbour.size.y)))
+	var strip := Sprite2D.new()
+	strip.texture = seam_strips[key]
+	strip.centered = false
+	var here: Array = Map.ZONES[zone]
+	var there: Array = Map.ZONES[other]
+	# Both maps meet on the door's floor line: this map's spawn or exit,
+	# the neighbour's exit or spawn.
+	if before:
+		strip.position = Vector2(-Passage.HOUSING, here[2].y - there[3].y)
+	else:
+		strip.position = Vector2(map.size.x, here[3].y - there[2].y)
+	world.add_child(strip)
 
 func _present() -> void:
 	if not player: return

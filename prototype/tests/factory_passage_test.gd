@@ -69,7 +69,7 @@ func _door_crossing(z: int) -> void:
 		await physics_frame
 		scrolled += 1
 		var cam: Vector2 = stage.camera.position
-		_check(cam.x >= cam_last.x and cam.x - cam_last.x <= stage.SCROLL_SPEED + 1, "camera reversal or jump")
+		_check(cam.x >= cam_last.x and cam.x - cam_last.x <= stage.SCROLL_SPEED + 1, "camera reversal or jump %s -> %s at %d" % [cam_last, cam, scrolled])
 		_check(b.position.x >= x_last, "player walked back")
 		cam_last = cam
 		x_last = b.position.x
@@ -84,7 +84,7 @@ func _door_crossing(z: int) -> void:
 	_check(stage.door_phase == Phase.NONE and entry.closing == 0 and not b.door_2d, "entry did not close")
 	await process_frame
 	_check(not is_instance_valid(a_world) and stage.old_world == null, "left map not freed")
-	_check(stage.world.process_mode == Node.PROCESS_MODE_INHERIT and stage.camera.limit_left == 0, "room not resumed")
+	_check(stage.world.process_mode == Node.PROCESS_MODE_INHERIT and stage.camera.limit_left == -Passage.HOUSING, "room not resumed")
 	Input.action_press("move_right")
 	for i in 8: await physics_frame
 	Input.action_release("move_right")
@@ -212,7 +212,7 @@ func _cancel() -> void:
 		_check(stage.zone == 5 and is_instance_valid(left), "phase %d not reached" % phase)
 		await _press_retry()
 		_check(stage.zone == 5 and stage.door_phase == Phase.NONE and stage.old_world == null and not is_instance_valid(left), "retry kept the left map")
-		_check(stage.camera.limit_left == 0 and stage.camera.limit_top == 0 and not stage.player.door_2d, "retry kept the crossing")
+		_check(stage.camera.limit_left == -Passage.HOUSING and stage.camera.limit_top == 0 and not stage.player.door_2d, "retry kept the crossing")
 	var stale: int = stage.world.get_instance_id()
 	stage._enter(4)
 	stage._scroll(stale)

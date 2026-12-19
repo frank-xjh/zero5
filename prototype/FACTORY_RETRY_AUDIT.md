@@ -67,4 +67,4 @@ bash tools/cloud_smoke.sh
 tools/godot-4.7/Godot_v4.7-stable_linux.x86_64 --headless --fixed-fps 60 --path prototype --script res://tests/repair_retry_test.gd
 ```
 
-LV05 的正常输出为 `REPAIR RETRY zones=15 retries=123 checks=697 warnings=0 failures=0 digest=294109461`。
+ART03 的正常输出为 `REPAIR RETRY zones=15 retries=123 checks=697 warnings=0 failures=0 digest=730675356`。二维门改为两图拼接、镜头可看到整根门柱后，快照里的镜头边界随之改变，LV05 的摘要 294109461 不再适用。

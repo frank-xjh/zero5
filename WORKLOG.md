@@ -181,3 +181,13 @@
 - 遗留　卷轴速度每帧 4 px、触门位置和控制交还时点为项目参数，未与原作实测对照。门链接改成拼接后，六处门两侧地图的拼缝对齐依赖 ZONES 出口与出生点的地面高度。
 - 额度　未知，平台未提供可信剩余额度读数，按不足处理，推送核验后暂停。
 - 下一步　LV03 从 prototype/scripts/runtime/factory_map.gd 核对 03–19 屏开口和梯口，同时确认六处门两侧拼缝来源。
+
+## 2026-12-19T20:24:14Z | ART03 | Claude | 已完成
+- 开始时间　2026-12-19T20:13:05Z
+- 基线　claude/factory-conveyor-guard-fix-kr78vv 的 3f48285，接续同一领取凭据 9bc4a3bb93dd3175df62c1448dbfb40e634039ea。开始时间未单独取，按上一轮推送核验时间记。
+- 改动　用户指出门应该是完整的，但每张图里都缺一块，门的左侧也没对齐。原因是每张地图只含门柱的一半，镜头又停在地图边缘，前一间只看到门的左半，后一间只看到右半。现在从相邻地图截取 16 px 的另一半门柱，按共同地面线贴在本图边缘外，镜头在有门的一侧放宽 16 px，两边都能看到整根门柱和整扇门。卷轴目标按新房间边界先算好，进入关门阶段即恢复本房间边界。
+- 文件　prototype/scripts/repair_lab.gd 新增 _add_seam_strip 与 _room_limits，镜头目标同时受左右边界限制。tests/factory_passage_test.gd 改查放宽后的左界。更新 prototype/FACTORY_PASSAGES.md、FACTORY_RETRY_AUDIT.md 和三份记录。
+- 验证　bash tools/cloud_smoke.sh 通过 17 项，bash tools/run_foundation_tests.sh 通过 41 项，python3 -B -m unittest discover -s tools/tests 通过 9 项。连接测试四档各 2,354 项，摘要 32925047。门扇布局测试四档通过，60 FPS 1,176 帧 3,163 项。重试测试 30、60、120、144 FPS 各 697 项，摘要均为 730675356。原路线走完 15 区。Linux 截图检查六处门的出入两侧，整根门柱和门扇都在画面内，截图含私有素材未提交。未测 Windows。
+- 遗留　开门帧端头比关门帧左移 5 px，属动作表数据，未改。卷轴速度、触门位置和控制交还时点仍为项目参数。
+- 额度　未知，平台未提供可信剩余额度读数，按不足处理，推送核验后暂停。
+- 下一步　LV03 从 prototype/scripts/runtime/factory_map.gd 核对 03–19 屏开口和梯口，同时确认六处门两侧拼缝来源。
