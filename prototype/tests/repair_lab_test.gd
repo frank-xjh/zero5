@@ -5,15 +5,15 @@ const ROUTE := [
 "f680 u112 638 j558 398 j318 280 u112 318 j402 558 j642 690",
 "130 w15 j208 230 j304 j382 398 j472 648 u122 526 j540 j606 688",
 "205 j280 330 j348 j420 f608 j636 j694",
-"96 j176 j256 288 j368 j448 480 j560 j640 f940 1128 d110 1150",
-"202","f202","202",
+"96 j176 j256 288 j368 j448 480 j560 j640 f940 1128 d110 1177",
+"217","f217","217",
 "200 u130 152 u200 88 u120 212",
 "130 j210 340 j420 545 j625 648 j712 828 j888 f1035 j1090 1160",
 "w20 v42 v42 v42 v42 42",
 "128 j208 j272 j336 j416 f680 d110 520 d115 688",
 "46 j112 j200 u100",
-"190 w12 f202",
-"202","f130 s660"
+"190 w12 f217",
+"217","f130 s660"
 ]
 func _init():
 	run.call_deferred()
@@ -59,8 +59,8 @@ func run():
 				return
 			report+=" "+step+"="+str(p.position.round())
 			if moving and absf(n-p.position.x)>34:break
-		# Let committed door animations finish before the next input sequence.
-		for i in 90:
+		# A door crossing pauses the room: open, scroll, close.
+		for i in 260:
 			if not current_scene.player.door_2d: break
 			await physics_frame
 		for i in 14: await physics_frame

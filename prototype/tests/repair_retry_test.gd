@@ -7,6 +7,7 @@ extends SceneTree
 # hazard, then compares a snapshot taken a fixed number of ticks after the
 # rebuild with one taken the same number of ticks after a clean entry.
 const Factory := preload("res://scripts/runtime/factory_map.gd")
+const Passage := preload("res://scripts/runtime/factory_passage.gd")
 const SETTLE := 6
 const DEATHS := 3
 const MANUAL := 3
@@ -99,10 +100,16 @@ func _zone(zone: int) -> void:
 		await _exit_cases(zone, label, goal)
 
 # Exit still advances, and a retry queued while the exit is pending is reported.
+# Where the player stands to use the exit: on the goal, or against a seam door.
+func _exit_spot(goal: Vector2) -> Vector2:
+	if Passage.is_door(stage.passage.outgoing):
+		return Vector2(stage.passage.touch_x(), goal.y - 15)
+	return goal - Vector2(0, 15)
+
 func _exit_cases(zone: int, label: String, goal: Vector2) -> void:
 	var before: int = stage.retries
 	var p: FeelPlayer = stage.player
-	p.global_position = goal - Vector2(0, 15)
+	p.global_position = _exit_spot(goal)
 	if stage._locked():
 		# Locked encounter: standing on the exit does nothing until the guard falls.
 		for i in 40: await physics_frame
@@ -118,11 +125,12 @@ func _exit_cases(zone: int, label: String, goal: Vector2) -> void:
 		if stage._locked(): g.force_defeat()
 	for i in 20: await physics_frame
 	p = stage.player
-	p.global_position = goal - Vector2(0, 15)
+	p.global_position = _exit_spot(goal)
 	var old_world: Node = stage.world
 	var pending := false
-	var is_door := preload("res://scripts/runtime/factory_passage.gd").is_door(stage.passage.outgoing)
-	var threshold: int = stage.passage.open_ticks() if is_door else 8
+	var is_door := Passage.is_door(stage.passage.outgoing)
+	# A door queues the scroll on its last opening tick; R lands on that tick.
+	var threshold: int = stage.passage.open_ticks() - 1 if is_door else 8
 	for i in threshold + 32:
 		await physics_frame
 		if stage.gate_ticks >= threshold and stage.world == old_world:
@@ -140,7 +148,7 @@ func _exit_cases(zone: int, label: String, goal: Vector2) -> void:
 	_check(players == 1 and get_nodes_in_group("enemy").size() == stage.PATROLS.get(stage.zone, []).size(), "%s pending exit race left %d players" % [label, players])
 	var outcome := "advanced" if stage.zone == zone + 1 else "returned to zone %d" % (stage.zone + 1)
 	if is_door:
-		_check(stage.zone == zone and stage.retries == before+1 and not stage.player.door_2d,
+		_check(stage.zone == zone and stage.retries == before+1 and not stage.player.door_2d and stage.old_world == null,
 				"%s retry failed to cancel a queued door change" % label)
 	elif stage.zone != zone + 1:
 		warnings += 1
@@ -210,7 +218,7 @@ func _disturb(zone: int, at_exit: bool, goal: Vector2) -> int:
 	if p.death_ticks == 0 and p.hp > 1:
 		p.take_damage(1, p.global_position + Vector2(8, 0), "contact")
 	if at_exit:
-		p.global_position = goal - Vector2(0, 15)
+		p.global_position = _exit_spot(goal)
 		p.velocity = Vector2.ZERO
 		for i in 40:
 			await physics_frame

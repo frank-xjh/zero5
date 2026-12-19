@@ -11,6 +11,85 @@ var stage: Node
 var checks := 0
 var failures := 0
 var trace := 0
+const DOORS := [3,4,5,6,12,13]
+const Phase := preload("res://scripts/repair_lab.gd").Door2D
+
+# One door per seam: touch pauses the room, the leaf opens for 68 ticks, the
+# camera scrolls into the next map while the player walks to its spawn, the
+# leaf closes for 74 ticks, then control returns.
+func _door_crossing(z: int) -> void:
+	stage._enter(z)
+	for i in 4: await physics_frame
+	var a_world: Node2D = stage.world
+	var door: Passage = stage.passage
+	var p: FeelPlayer = stage.player
+	_check(door.outgoing == ROUTE[z] and door.exit_seam() == Vector2(stage.map.size.x, Map.ZONES[z][3].y), "door not on the seam")
+	if z == 5:
+		p.position = Vector2(door.touch_x() - 4, door.goal.y - 15)
+		Input.action_press("move_right")
+		for i in 12: await physics_frame
+		Input.action_release("move_right")
+		_check(door.locked and stage.door_phase == Phase.NONE and door.opening == 0, "guard bypass")
+		get_first_node_in_group("enemy").force_defeat()
+		for i in 4: await physics_frame
+	p.position = Vector2(door.touch_x() - 12, door.goal.y - 15)
+	Input.action_press("move_right")
+	var waited := 0
+	while stage.door_phase == Phase.NONE and waited < 60:
+		await physics_frame
+		waited += 1
+	Input.action_release("move_right")
+	_check(stage.door_phase == Phase.OPEN and door.opening == 1, "touch did not open the door")
+	_check(p.position.x >= door.touch_x() and a_world.process_mode == Node.PROCESS_MODE_DISABLED, "room not paused at touch")
+	var held := p.position
+	var gait := p.run_gait_tick
+	var opened := 1
+	trace = (trace*31 + door.art.tracks[2][0]) % 1000000007
+	# The scroll starts right after the frame that shows the 68th pose.
+	while stage.zone == z and opened < 80:
+		await physics_frame
+		opened += 1
+		_check(door.opening == opened, "motion skipped or repeated")
+		_check(p.position == held and p.run_gait_tick == gait and p.velocity == Vector2.ZERO, "player moved while paused")
+		trace = (trace*31 + door.art.tracks[2][door.opening-1]) % 1000000007
+	_check(opened == 68, "wrong opening duration %d" % opened)
+	_check(stage.zone == z+1 and stage.door_phase == Phase.SCROLL, "did not scroll into the next map")
+	if stage.zone != z+1: return
+	var entry: Passage = stage.passage
+	var b: FeelPlayer = stage.player
+	_check(stage.old_world == a_world and is_instance_valid(a_world) and not p.visible, "left map not kept beside the seam")
+	_check(a_world.position + door.exit_seam() == entry.entry_seam(), "the two maps do not share one seam")
+	_check(not door.show_exit and entry.entry_open and entry.incoming == ROUTE[z], "more than one door at the seam")
+	_check(stage.world.process_mode == Node.PROCESS_MODE_DISABLED and b.door_2d and b.door_walk, "next map not paused")
+	_check(b.position == held + a_world.position and b.run_gait_tick == gait, "player jumped at the seam")
+	var cam_last: Vector2 = stage.camera.position
+	var x_last := b.position.x
+	var scrolled := 0
+	while stage.door_phase == Phase.SCROLL and scrolled < 200:
+		await physics_frame
+		scrolled += 1
+		var cam: Vector2 = stage.camera.position
+		_check(cam.x >= cam_last.x and cam.x - cam_last.x <= stage.SCROLL_SPEED + 1, "camera reversal or jump")
+		_check(b.position.x >= x_last, "player walked back")
+		cam_last = cam
+		x_last = b.position.x
+		trace = (trace*31 + roundi(cam.x) + 256) % 1000000007
+	_check(scrolled == stage.scroll_ticks and b.position.x == Map.ZONES[z+1][2].x, "player did not reach the spawn")
+	_check(cam_last == stage._camera_target(b.position), "camera did not settle on the next map")
+	_check(entry.closing == 74 and not entry.entry_open and not b.door_walk, "wrong closing track")
+	for tick in 74:
+		_check(entry.closing == 74-tick and stage.door_phase == Phase.CLOSE and b.interaction_locked, "closing timer")
+		trace = (trace*31 + entry.art.tracks[3][tick]) % 1000000007
+		await physics_frame
+	_check(stage.door_phase == Phase.NONE and entry.closing == 0 and not b.door_2d, "entry did not close")
+	await process_frame
+	_check(not is_instance_valid(a_world) and stage.old_world == null, "left map not freed")
+	_check(stage.world.process_mode == Node.PROCESS_MODE_INHERIT and stage.camera.limit_left == 0, "room not resumed")
+	Input.action_press("move_right")
+	for i in 8: await physics_frame
+	Input.action_release("move_right")
+	_check(b.position.x > Map.ZONES[z+1][2].x, "controls stayed locked")
+	print("LINK Z%02d -> Z%02d type=%s scroll=%d" % [z+1,z+2,Kind.keys()[ROUTE[z]],scrolled])
 
 func _init() -> void:
 	_run.call_deferred()
@@ -22,6 +101,9 @@ func _check(ok: bool, message: String) -> void:
 	push_error("Z%02d gate=%d %s" % [stage.zone+1,stage.gate_ticks,message])
 
 func _crossing(z: int) -> void:
+	if z in DOORS:
+		await _door_crossing(z)
+		return
 	stage._enter(z)
 	for i in 4: await physics_frame
 	var old = stage.world
@@ -41,12 +123,7 @@ func _crossing(z: int) -> void:
 	else:
 		p.position = goal - Vector2(0,15)
 		if z == 8: Input.action_press("move_down")
-	if z == 5:
-		for i in 12: await physics_frame
-		_check(door.locked and door.opening == 0 and stage.gate_ticks == 0, "guard bypass")
-		_check(door.get_child_count() == 1, "missing shutter barrier")
-		get_first_node_in_group("enemy").force_defeat()
-	var heavy := z in [3,4,5,6,12,13]
+	var heavy := false
 	var climbed := false
 	var opening_frames := 0
 	var pending := 0
@@ -102,11 +179,11 @@ func _cancel() -> void:
 	var door: Passage = stage.passage
 	p.position = door.goal - Vector2(40,15)
 	for i in 10: await physics_frame
-	_check(door.opening == 0 and stage.gate_ticks == 0, "proximity opened a 2D door")
+	_check(door.opening == 0 and stage.door_phase == Phase.NONE, "proximity opened a 2D door")
 	p.position = Vector2(100,129)
 	for i in 10: await physics_frame
-	_check(stage.zone == 4 and stage.gate_ticks == 0 and door.opening == 0, "retreat triggered door")
-	p.position = door.goal - Vector2(8,15)
+	_check(stage.zone == 4 and door.opening == 0, "retreat triggered door")
+	p.position = Vector2(door.touch_x(), 129)
 	p._start_dash()
 	p._capture_afterimage()
 	p._start_saber_attack()
@@ -115,39 +192,61 @@ func _cancel() -> void:
 	for action in ["move_left","jump","dash","main_attack"]: Input.action_press(action)
 	for i in 5: await physics_frame
 	for action in ["move_left","jump","dash","main_attack"]: Input.action_release(action)
-	_check(stage.gate_ticks == 5 and p.door_2d and p.state == "run", "ground passage not armed")
+	_check(stage.door_phase == Phase.OPEN and p.door_2d and p.state == "run", "ground passage not armed")
 	_check(p.position == start and p.velocity == Vector2.ZERO and p._body_shape.size == Vector2(15,30), "door posture")
 	_check(p.afterimage_count() == 0 and p.attack_data.is_empty() and p.dash_ticks == 0 and not p.buster_pending, "attack or dash survived")
-	p.kill()
-	await physics_frame
-	_check(stage.gate_ticks == 0 and stage.zone == 4, "death left an armed exit")
+	# Retry while the leaf opens stays in this room.
+	await _press_retry()
+	_check(stage.zone == 4 and stage.door_phase == Phase.NONE and stage.passage.opening == 0, "retry while opening left the room")
+	_check(stage.world.process_mode == Node.PROCESS_MODE_INHERIT and not stage.player.door_2d, "retry left the room paused")
+	# Retry while scrolling or closing restarts the next room and frees the first.
+	for phase in [Phase.SCROLL, Phase.CLOSE]:
+		stage._enter(4)
+		for i in 3: await physics_frame
+		stage.player.position = Vector2(stage.passage.touch_x(), 129)
+		var guard := 0
+		while stage.door_phase != phase and guard < 300:
+			await physics_frame
+			guard += 1
+		var left: Node2D = stage.old_world
+		_check(stage.zone == 5 and is_instance_valid(left), "phase %d not reached" % phase)
+		await _press_retry()
+		_check(stage.zone == 5 and stage.door_phase == Phase.NONE and stage.old_world == null and not is_instance_valid(left), "retry kept the left map")
+		_check(stage.camera.limit_left == 0 and stage.camera.limit_top == 0 and not stage.player.door_2d, "retry kept the crossing")
 	var stale: int = stage.world.get_instance_id()
 	stage._enter(4)
+	stage._scroll(stale)
 	stage._cross(stale)
 	_check(stage.zone == 4 and stage.camera.offset == Vector2.ZERO, "obsolete passage switched room")
-	stage._enter(6,202.0)
+	stage._enter(1,202.0)
 	for i in 3: await physics_frame
+	await _press_retry()
+	_check(stage.zone == 1 and stage.passage.arrival == 0 and stage.camera.offset == Vector2.ZERO, "retry carried camera offset")
+
+func _press_retry() -> void:
 	Input.action_press("reset_lab")
 	await physics_frame
 	Input.action_release("reset_lab")
 	for i in 4: await physics_frame
-	_check(stage.zone == 6 and stage.passage.arrival == 0 and stage.camera.offset == Vector2.ZERO, "retry carried camera offset")
 
 func _airborne() -> void:
 	stage._enter(4)
 	for i in 4: await physics_frame
 	var p: FeelPlayer = stage.player
+	var door: Passage = stage.passage
 	p.position = Vector2(150,129)
 	Input.action_press("jump")
 	for i in 5: await physics_frame
 	Input.action_release("jump")
 	_check(not p.is_on_floor(), "air setup")
-	p.position = Vector2(198,105)
+	p.position = Vector2(door.touch_x(),105)
 	await physics_frame
-	_check(p.state == "fall" and p.door_airborne and p.velocity == Vector2.ZERO, "airborne entry")
-	for i in 68: await physics_frame
-	_check(stage.zone == 5 and stage.player.door_airborne and stage.player.position.y == 105, "height lost")
-	for i in Passage.PAN: await physics_frame
+	_check(stage.door_phase == Phase.OPEN and p.state == "fall" and p.door_airborne and p.velocity == Vector2.ZERO, "airborne entry")
+	var y := p.position.y
+	while stage.door_phase != Phase.CLOSE: await physics_frame
+	_check(stage.zone == 5 and stage.player.door_airborne and stage.player.position.y == y, "height lost")
+	while stage.door_phase != Phase.NONE: await physics_frame
+	await physics_frame
 	_check(not stage.player.door_2d and stage.player.velocity.y > 0 and stage.player.state == "fall", "fall did not resume")
 	Input.action_press("move_right")
 	for i in 8: await physics_frame

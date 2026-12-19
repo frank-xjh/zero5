@@ -35,6 +35,18 @@ var zone := 0
 var elapsed := 0
 var retries := 0
 var gate_ticks := 0
+# Door crossing: the game pauses, the leaf opens, the camera scrolls into the
+# next map while the player walks through, the leaf closes, control returns.
+enum Door2D { NONE, OPEN, SCROLL, CLOSE }
+const SCROLL_SPEED := 4.0
+var door_phase := Door2D.NONE
+var door_tick := 0
+var scroll_ticks := 0
+var scroll_from := Vector2.ZERO
+var scroll_to := Vector2.ZERO
+var walk_from := Vector2.ZERO
+var walk_to := Vector2.ZERO
+var old_world: Node2D
 var music := AudioStreamPlayer.new()
 
 @onready var camera: Camera2D = $Camera2D
@@ -54,13 +66,23 @@ func _ready() -> void:
 		return
 	_enter(0)
 
-func _enter(index: int, from_x := -1.0, air_height := -1.0) -> void:
+func _enter(index: int, from_x := -1.0, keep_old := false) -> void:
 	camera.offset = Vector2.ZERO
+	camera.limit_left = 0
+	camera.limit_top = 0
 	zone = index
 	layer = 2
 	gate_ticks = 0
 	belt_ticks = 0
-	if world: world.free()
+	door_phase = Door2D.NONE
+	door_tick = 0
+	if old_world:
+		old_world.free()
+		old_world = null
+	if keep_old:
+		old_world = world
+	elif world:
+		world.free()
 	world = Node2D.new()
 	add_child(world)
 	if not map.decode(zone):
@@ -96,8 +118,8 @@ func _enter(index: int, from_x := -1.0, air_height := -1.0) -> void:
 	player.suppress_menu_close_inputs_until_released()
 	player.respawned.connect(_retry)
 	if from_x >= 0 and Passage.is_door(passage.incoming):
-		if air_height >= 0: player.position.y -= air_height
-		player.begin_door_2d(air_height >= 0)
+		# _scroll places the player in the seam and walks it in.
+		passage.entry_open = true
 	for feet in PATROLS.get(zone,[]):
 		var guard := preload("res://scripts/factory_guard.gd").new()
 		guard.position = feet
@@ -140,6 +162,9 @@ func _locked() -> bool:
 func _physics_process(_delta: float) -> void:
 	if clear: return
 	elapsed += 1
+	if door_phase != Door2D.NONE:
+		_door_step()
+		return
 	belt_ticks += 1
 	if elapsed % 3 == 0 and zone == 12: machinery.queue_redraw()
 	var feet := player.position+Vector2(0,15)
@@ -168,30 +193,119 @@ func _physics_process(_delta: float) -> void:
 		player.velocity = Vector2.ZERO
 		return
 	if Passage.is_door(passage.outgoing):
-		if passage.arrival > 0: return
-		if passage.opening == 0:
-			if not passage.reached(player): return
+		if passage.reached(player):
+			# Touching the leaf pauses the room. Only the player keeps processing,
+			# for its door pose and the retry key.
 			player.begin_door_2d(not player.is_on_floor())
-		if passage.opening < passage.open_ticks():
-			passage.advance_opening()
-			gate_ticks = passage.opening
-		else:
-			_cross.call_deferred(world.get_instance_id())
+			_hold(world, true)
+			door_phase = Door2D.OPEN
+			_door_step()
 		return
 	gate_ticks = gate_ticks + 1 if passage.reached(player) else 0
 	if gate_ticks == Passage.HOLD:
 		_cross.call_deferred(world.get_instance_id())
 
+func _door_step() -> void:
+	match door_phase:
+		Door2D.OPEN:
+			if passage.opening < passage.open_ticks():
+				passage.advance_opening()
+			gate_ticks = passage.opening
+			if passage.opening == passage.open_ticks():
+				_scroll.call_deferred(world.get_instance_id())
+		Door2D.SCROLL:
+			door_tick += 1
+			var t := float(door_tick) / scroll_ticks
+			player.position = walk_from.lerp(walk_to, t)
+			camera.position = scroll_from.lerp(scroll_to, t).round()
+			if door_tick == scroll_ticks:
+				door_phase = Door2D.CLOSE
+				door_tick = 0
+				player.door_walk = false
+				passage.entry_open = false
+				passage.closing = passage.art.tracks[Passage.Door.CLOSE].size()
+				passage.queue_redraw()
+		Door2D.CLOSE:
+			passage.closing -= 1
+			passage.queue_redraw()
+			if passage.closing == 0:
+				_finish_door()
+
+# The next map is built at the origin; the map being left moves to its far
+# side of the seam, so both share one door while the camera crosses it.
+func _scroll(source_id: int) -> void:
+	if source_id != world.get_instance_id() or door_phase != Door2D.OPEN: return
+	var left_world := world
+	var left_passage := passage
+	var left_player := player
+	var left_size := map.size
+	var from_player := player.position
+	var from_camera := camera.get_screen_center_position()
+	var airborne := player.door_airborne
+	# Next-map coordinates of the map being left: its exit seam meets x = 0
+	# on the next map's entry floor.
+	var shift := Vector2(0, Map.ZONES[zone+1][2].y) - left_passage.exit_seam()
+	_enter(zone+1, from_player.x - from_camera.x + 120, true)
+	left_world.position = shift
+	left_player.visible = false
+	left_passage.show_exit = false
+	left_passage.queue_redraw()
+	player.begin_door_2d(airborne)
+	player.facing = 1
+	# Same pose on both sides of the seam.
+	player.run_gait_tick = left_player.run_gait_tick
+	_hold(world, true)
+	walk_from = from_player + shift
+	walk_to = Vector2(Map.ZONES[zone][2].x, walk_from.y)
+	player.position = walk_from
+	player.door_walk = true
+	camera.limit_left = mini(0, int(shift.x))
+	camera.limit_top = mini(0, int(shift.y))
+	camera.limit_bottom = maxi(map.size.y, int(shift.y) + left_size.y)
+	scroll_from = (from_camera + shift).round()
+	scroll_to = _camera_target(Vector2(walk_to.x, Map.ZONES[zone][2].y - 15))
+	camera.position = scroll_from
+	scroll_ticks = maxi(1, ceili(scroll_from.distance_to(scroll_to) / SCROLL_SPEED))
+	door_phase = Door2D.SCROLL
+	door_tick = 0
+
+# Pause a map while a door is crossed. Many actors pick their own process mode,
+# so each is held and restored; only the player keeps running for its pose
+# and the retry key.
+func _hold(root: Node, held: bool) -> void:
+	if root == player:
+		root.process_mode = Node.PROCESS_MODE_PAUSABLE if held else Node.PROCESS_MODE_INHERIT
+		return
+	if held and not root.has_meta(&"door_mode"):
+		root.set_meta(&"door_mode", root.process_mode)
+		root.process_mode = Node.PROCESS_MODE_DISABLED
+	elif not held and root.has_meta(&"door_mode"):
+		root.process_mode = root.get_meta(&"door_mode")
+		root.remove_meta(&"door_mode")
+	for child in root.get_children():
+		_hold(child, held)
+
+func _finish_door() -> void:
+	if old_world:
+		old_world.queue_free()
+		old_world = null
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_bottom = map.size.y
+	door_phase = Door2D.NONE
+	_hold(world, false)
+	player.end_door_2d()
+	gate_ticks = 0
+
 func _cross(source_id: int) -> void:
 	# A retry can invalidate a queued crossing during the same physics tick.
 	if source_id != world.get_instance_id() or player.death_ticks or passage.locked: return
-	var height := -1.0
-	if Passage.is_door(passage.outgoing):
-		if not player.door_2d or gate_ticks != passage.open_ticks(): return
-		if player.door_airborne: height = maxf(0,passage.goal.y-player.position.y-15)
-	elif gate_ticks != Passage.HOLD: return
+	if Passage.is_door(passage.outgoing) or gate_ticks != Passage.HOLD: return
 	var screen_x := player.position.x - camera.get_screen_center_position().x + 120
-	_enter(zone+1, screen_x, height)
+	_enter(zone+1, screen_x)
+
+func _camera_target(pos: Vector2) -> Vector2:
+	return Vector2(clampf(pos.x,120,camera.limit_right-120),clampf(pos.y,80,map.size.y-80)).round()
 
 func _present() -> void:
 	if not player: return
@@ -205,7 +319,8 @@ func _present() -> void:
 			y = clampf(pos.y,top-64,top+96)
 		pos.y = move_toward(camera.position.y,y,6) if absf(camera.position.y-y)<200 else y
 		if layer != 2: pos.x = maxf(pos.x,360)
-	camera.position = Vector2(clampf(pos.x,120,camera.limit_right-120),clampf(pos.y,80,map.size.y-80)).round()
+	if door_phase != Door2D.SCROLL:
+		camera.position = _camera_target(pos)
 	if not map.belts.is_empty():
 		var view := Rect2(camera.get_screen_center_position() - Vector2(120,80), Vector2(240,160))
 		for belt in map.belts:

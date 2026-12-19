@@ -22,6 +22,9 @@ var jump_dash_window := 0
 var interaction_locked := false
 var door_2d := false
 var door_airborne := false
+# The stage walks the player through an open door. Otherwise the pose holds
+# while the game is paused for the door.
+var door_walk := false
 var _drop_platforms: Array[PhysicsBody2D] = []
 var _drop_ticks := 0
 const MOTIONS := preload("res://scripts/rmz_zero_motion_library.gd")
@@ -216,6 +219,7 @@ func begin_door_2d(airborne: bool) -> void:
 func end_door_2d() -> void:
 	interaction_locked = false
 	door_2d = false
+	door_walk = false
 	state = "fall" if door_airborne else "idle"
 	door_airborne = false
 	suppress_menu_close_inputs_until_released()
@@ -227,7 +231,7 @@ func _step_player(delta: float) -> void:
 		if _inputs.held(&"reset_lab") or _inputs.pressed(&"reset_lab"):
 			respawn()
 			return
-		if not door_airborne: run_gait_tick += 1
+		if door_walk and not door_airborne: run_gait_tick += 1
 		queue_redraw()
 		return
 	_sample_horizontal_input()
@@ -1115,6 +1119,7 @@ func respawn() -> void:
 	interaction_locked = false
 	door_2d = false
 	door_airborne = false
+	door_walk = false
 	jump_dash_window = 0
 	jump_buffer_ticks = 0
 	coyote_ticks = 0

@@ -171,3 +171,13 @@
 - 遗留　低于 60 FPS 渲染时部分门动作帧不显示，属于渲染抽帧，测试只检查已绘制帧。普通通道与门牌位置未对照原始事件。
 - 额度　未知，平台未提供可信剩余额度读数，按不足处理，推送核验后暂停。
 - 下一步　LV03 从 prototype/scripts/runtime/factory_map.gd 核对 03–19 屏开口和梯口，逐条记录来源及冲突。
+
+## 2026-12-19T20:10:51Z | ART03 | Claude | 已完成
+- 开始时间　2026-12-19T19:49:25Z
+- 基线　claude/factory-conveyor-guard-fix-kr78vv 的 44ce53a，接续同一领取凭据 9bc4a3bb93dd3175df62c1448dbfb40e634039ea。开始时间未单独取，按上一轮结束时间记。
+- 改动　纠正上一条记录。用户指出过门方式本身不对：地图是拼接的，一道门夹在两张地图中间，每次只有一扇；触门时游戏暂停，门完全打开后画面移向下一张地图，角色同时平移过去，到位后关门，最后恢复操作。核对地图后确认相邻两图拼缝处各有 16 px 实心门框，中间 64 px 门洞，原门扇枢轴放在拼缝右 8 px 的地面线上正好嵌入。据此改为单门拼接过场：触门暂停整个房间，开门 68 帧，下一张地图接在拼缝另一侧，镜头每帧 4 px 卷轴、角色同步走到出生点，关门 74 帧后释放前一张地图并交还操作。门链接不再绘制额外通道、门框、门牌和第二扇门，也不再使用 16 帧镜头跟进。普通通道不变，入口通道止于立柱的修正保留。守卫等节点自行设定处理模式，暂停时逐个保存和恢复。
+- 文件　prototype/scripts/repair_lab.gd 新增过门阶段、两图拼接与暂停，factory_passage.gd 改为拼缝门扇和实心门框，player.gd 区分暂停定格与卷轴行走。重写 tests/factory_passage_test.gd 与 tests/factory_door_layout_test.gd 的门部分，repair_lab_test.gd 把六处门的目标改到门框前，repair_retry_test.gd 改用门框位置并让 R 落在最后开门帧。更新 prototype/FACTORY_PASSAGES.md、FACTORY_RETRY_AUDIT.md、CLOUD_START.md 和三份记录。
+- 验证　bash tools/cloud_smoke.sh 通过 17 项，bash tools/run_foundation_tests.sh 通过 41 项，python3 -B -m unittest discover -s tools/tests 通过 9 项。连接测试四档各 2,450 项，摘要 132248197。门扇布局测试 60 FPS 1,218 帧 3,289 项，30、120、144 FPS 均通过。重试测试 697 项，摘要 294109461。原路线走完 15 区。门扇偏离拼缝、出现第二扇门、两图留缝、房间未暂停四种回退均被测试报出。Linux 截图逐阶段复核 05→06、07→08 过门，截图含私有素材未提交。未测 Windows。
+- 遗留　卷轴速度每帧 4 px、触门位置和控制交还时点为项目参数，未与原作实测对照。门链接改成拼接后，六处门两侧地图的拼缝对齐依赖 ZONES 出口与出生点的地面高度。
+- 额度　未知，平台未提供可信剩余额度读数，按不足处理，推送核验后暂停。
+- 下一步　LV03 从 prototype/scripts/runtime/factory_map.gd 核对 03–19 屏开口和梯口，同时确认六处门两侧拼缝来源。

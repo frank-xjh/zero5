@@ -33,9 +33,20 @@ var locked := false
 var arrival := 0
 var pan_distance := 0.0
 var near_exit := false
+# A door hangs in the seam between two maps: its housing is split between
+# this map's right edge and the next map's left edge. One door per seam. The
+# stage keeps it shut until touched, opens it with the game paused, scrolls
+# into the next map and closes it there.
+const SEAM_HALF := 8
+# Each map ends in one solid 16 px housing tile at the seam; the closed door
+# assembly spans both tiles.
+const HOUSING := 16
+# The entry leaf stays fully open while the stage scrolls into the room.
+var entry_open := false
+# The map being left stops drawing its exit once the next map owns the seam.
+var show_exit := true
 # Last drawn frame of each door, keyed by entry. Read by the door layout test.
 var drawn := {}
-var _barrier: StaticBody2D
 
 func setup(zone: int, data: Array, room_width: int, from_x: float, frames: Door) -> void:
 	art = frames
@@ -46,20 +57,30 @@ func setup(zone: int, data: Array, room_width: int, from_x: float, frames: Door)
 	if zone > 0: incoming = LINKS[zone-1]
 	if zone < LINKS.size(): outgoing = LINKS[zone]
 	locked = outgoing == Kind.LOCK
-	if locked:
-		# Behind the sensor, outside the guard's patrol and the firing lane.
-		_barrier = StaticBody2D.new()
-		_barrier.position = goal + Vector2(12,-20)
-		var shape := CollisionShape2D.new()
-		shape.shape = RectangleShape2D.new()
-		shape.shape.size = Vector2(4,40)
-		_barrier.add_child(shape)
-		add_child(_barrier)
-	if from_x >= 0:
+	# A shut leaf is solid. It is also the lock of the guarded room.
+	if is_door(incoming): _add_leaf_body(entry_seam())
+	if is_door(outgoing): _add_leaf_body(exit_seam())
+	if from_x >= 0 and incoming == Kind.HALL:
 		arrival = PAN
-		if is_door(incoming): closing = art.tracks[Door.CLOSE].size()
-		if incoming in [Kind.HALL, Kind.SHUTTER, Kind.LOCK, Kind.BOSS]:
-			pan_distance = clampf(from_x - spawn.x, 0.0, 192.0)
+		pan_distance = clampf(from_x - spawn.x, 0.0, 192.0)
+	elif from_x >= 0 and not is_door(incoming):
+		arrival = PAN
+
+func _add_leaf_body(seam: Vector2) -> void:
+	var body := StaticBody2D.new()
+	body.position = seam + Vector2(0,-32)
+	var shape := CollisionShape2D.new()
+	shape.shape = RectangleShape2D.new()
+	shape.shape.size = Vector2(HOUSING*2,64)
+	body.add_child(shape)
+	add_child(body)
+
+# Floor point of the seam on each side, in this map's coordinates.
+func entry_seam() -> Vector2:
+	return Vector2(0, spawn.y)
+
+func exit_seam() -> Vector2:
+	return Vector2(width, goal.y)
 
 static func is_door(kind: int) -> bool:
 	return kind in [Kind.SHUTTER, Kind.LOCK, Kind.BOSS]
@@ -74,6 +95,10 @@ func advance_opening() -> void:
 func camera_shift() -> float:
 	return -roundf(pan_distance * smoothstep(0.0, PAN, arrival))
 
+# Player x at which the body (half width 7.5) meets the door housing.
+func touch_x() -> float:
+	return width - HOUSING - 8.5
+
 func update_gate(feet: Vector2, sealed: bool) -> void:
 	if arrival > 0:
 		arrival -= 1
@@ -84,9 +109,6 @@ func update_gate(feet: Vector2, sealed: bool) -> void:
 	if outgoing < 0: return
 	if locked != sealed:
 		locked = sealed
-		if not locked and _barrier:
-			_barrier.queue_free()
-			_barrier = null
 		queue_redraw()
 	near_exit = absf(feet.x - goal.x) <= 60 and absf(feet.y - goal.y) <= 52
 
@@ -94,8 +116,10 @@ func reached(player: FeelPlayer) -> bool:
 	if outgoing < 0 or locked or player.death_ticks: return false
 	var feet := player.position + Vector2(0,15)
 	if is_door(outgoing):
-		# The 64 px opening also accepts an airborne player. Never detach a ladder.
-		return player.ladder == null and player.hurt_ticks == 0 and absf(feet.x-goal.x) < 12 \
+		# Touching the shut door, on the floor or in the air within the 64 px
+		# opening. The body is 15 px wide. Never detach a ladder.
+		return player.ladder == null and player.hurt_ticks == 0 \
+				and player.position.x >= touch_x() \
 				and feet.y >= goal.y-48 and feet.y < goal.y+6
 	if outgoing == Kind.LADDER:
 		return player.ladder != null and absf(feet.x - goal.x) < 16 and feet.y < 52
@@ -108,12 +132,42 @@ func _draw() -> void:
 		match incoming:
 			Kind.DROP: _hatch(Vector2(spawn.x,20), 1, index+1)
 			Kind.LADDER: _hatch(spawn, -1, index+1)
+			Kind.SHUTTER, Kind.LOCK, Kind.BOSS: _seam_door(true)
 			_: _hall(spawn, -1, incoming, index+1, true)
 	if outgoing < 0: return
 	match outgoing:
 		Kind.LADDER: _hatch(Vector2(goal.x,20), -1, index+2)
 		Kind.DROP: _hatch(goal, 1, index+2)
+		Kind.SHUTTER, Kind.LOCK, Kind.BOSS: if show_exit: _seam_door(false)
 		_: _hall(goal, -1 if outgoing == Kind.BEND else 1, outgoing, index+2, false)
+
+# The leaf is the original object: its pivot sits on the floor line, 8 px
+# past the seam, and its caps reach into the housing of both maps.
+func _seam_door(entry: bool) -> void:
+	var track := 0
+	var tick := 0
+	if entry and entry_open:
+		track = 1
+	elif entry and closing > 0:
+		track = Door.CLOSE
+		tick = art.tracks[Door.CLOSE].size()-closing
+	elif not entry and opening > 0:
+		track = Door.OPEN
+		tick = opening-1
+	var seam := entry_seam() if entry else exit_seam()
+	var pivot := Vector2i(int(seam.x) + leaf_offset(), int(seam.y))
+	draw_texture(art.pose(track,tick), Vector2(pivot - Door.PIVOT))
+	drawn[entry] = {"frame": art.tracks[track][clampi(tick,0,art.tracks[track].size()-1)],
+			"pivot": pivot, "seam": Vector2i(seam)}
+	if not entry and locked:
+		var x := int(seam.x) - 24
+		var y := int(seam.y)
+		_box(x-4,y-24,9,7,RED)
+		draw_rect(Rect2(x-3,y-29,7,7),RED,false,2)
+		_box(x,y-22,1,3,DARK)
+
+static func leaf_offset() -> int:
+	return SEAM_HALF
 
 func _box(x: int, y: int, w: int, h: int, color: Color) -> void:
 	draw_rect(Rect2(x,y,w,h), color)
@@ -177,30 +231,6 @@ func _hall(feet: Vector2, side: int, kind: int, number: int, entry: bool) -> voi
 	_box(post-1,top+1,3,height-3,RAIL)
 	_box(post-1,top+9,2,8,color)
 	_box(post-1,y-8,2,4,color)
-	if heavy:
-		var track := 0
-		var tick := 0
-		if entry and arrival > 0:
-			track = 1
-		elif entry and closing > 0:
-			track = Door.CLOSE
-			tick = art.tracks[Door.CLOSE].size()-closing
-		elif not entry and opening > 0:
-			track = Door.OPEN
-			tick = opening-1
-		var pose := art.pose(track,tick)
-		# This export stores the left face. Mirror it at the destination.
-		draw_set_transform(Vector2(leaf_pivot_x(center, entry),y),0,Vector2(-1 if entry else 1,1))
-		# The caps reach 12 px into the ceiling and the floor. Those rows stay
-		# behind the header and the floor tiles, so only the opening is drawn.
-		var rows := leaf_rows(height)
-		draw_texture_rect_region(pose, Rect2(-Door.PIVOT.x, rows.x, Door.SIZE.x, rows.y-rows.x),
-				Rect2(0, Door.PIVOT.y+rows.x, Door.SIZE.x, rows.y-rows.x))
-		draw_set_transform(Vector2.ZERO)
-		drawn[entry] = {"frame": art.tracks[track][clampi(tick,0,art.tracks[track].size()-1)],
-				"pivot": Vector2i(leaf_pivot_x(center, entry), y), "mirror": entry, "rows": rows,
-				"center": center, "top": top, "floor": y, "post": post, "side": side,
-				"room_edge": room_edge(center, side)}
 	_box(center-16,top-4,33,9,DARK)
 	_box(center-15,top-3,31,2,EDGE)
 	_box(center-15,top-1,31,4,RAIL)
@@ -217,18 +247,9 @@ func _hall(feet: Vector2, side: int, kind: int, number: int, entry: bool) -> voi
 			for dy in range(-3,4):
 				_box(x + dir*(4+i*6-absi(dy)),y-19+dy,2,1,color)
 
-# Door leaf geometry, shared by the drawing and its test. The pivot sits on the
-# floor line, 16 px from the frame center toward the corridor.
-static func leaf_pivot_x(center: int, entry: bool) -> int:
-	return center - 16 if entry else center + 16
-
 # The corridor box ends on the room side inside the jamb at both ends.
 static func room_edge(center: int, side: int) -> int:
 	return center - side*15
-
-# Rows of the leaf drawn above the pivot: from the frame top to the floor line.
-static func leaf_rows(height: int) -> Vector2i:
-	return Vector2i(-height, 0)
 
 func _hatch(at: Vector2, direction: int, number: int) -> void:
 	var x := int(at.x)
