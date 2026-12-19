@@ -15,7 +15,7 @@
 | QA01 | P0 | 已完成 | Codex | 工厂守卫高度与密度测试 | scripts/repair_lab.gd 中 PATROLS | DEV03 | 对每个巡逻区间检查站姿射线和 240 px 窗口，故意下移或堆叠能报区号 | 中 | 2026-12-17T10:31:54Z |
 | QA02 | P0 | 已完成 | Codex | 工厂跑跳可视范围 | tests/repair_lab_test.gd | DEV03 | 记录每次起跳可见落点和净空，特殊梯口单列 | 中 | 2026-12-17T10:55:03Z |
 | QA03 | P0 | 已完成 | Claude | 复活与关卡切换压力测试 | scenes/repair_lab.tscn | DEV03 | 各区重复死亡和手动重试，无重复角色、残留弹体或存档变化 | 中 | 2026-12-18T00:22:20Z |
-| QA04 | P0 | 待领取 | — | 包体隔离自动检查 | ../tools/build_playtest.sh | DEV04 | 两种包在空目录启动，私有资源误入便携包时返回失败 | 小 | — |
+| QA04 | P0 | 进行中 | Codex | 包体隔离自动检查 | ../tools/build_playtest.sh | DEV04 | 两种包在空目录启动，私有资源误入便携包时返回失败 | 小 | — |
 | AI04 | P0 | 已完成 | Claude | 第 09 区传送带守卫越界 | scripts/rmz_classic_enemy.gd、tests/factory_conveyor_test.gd | QA01 | 出生点等待 20 秒、接近和重试后均不越界超过 1 px，玩家随带运动及通关正常 | 中 | 2026-12-17T14:56:53Z |
 | AI01 | P1 | 待领取 | — | 守卫开火前重查视线 | scripts/factory_guard.gd | QA01 | 遮挡或离屏取消射击，站姿可反击 | 中 | — |
 | AI02 | P1 | 待领取 | — | 首领攻击预警和恢复窗口 | scripts/factory_hellbat.gd | DEV03 | 半血前后均可闪避，冲刺结束能近战反击 | 中 | — |
