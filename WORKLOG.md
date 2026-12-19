@@ -91,3 +91,13 @@
 - 遗留　出口已触发但延迟重建未执行时按 R 的竞态在四档帧率下均未出现，未能覆盖。死亡主要由 kill() 触发，敌弹扣血路径不在本测试范围。未做桌面、手柄和 Windows 验收。
 - 额度　未知，平台未提供可信额度读数，按不足处理，本轮推送后暂停，不领下一项。
 - 下一步　按 AGENT_QUEUE.md 运行 python3 tools/agent_task.py list 领取；建议 QA04，从 tools/build_playtest.sh 开始，在空目录启动两种包并用假私有文件验证误打包时非零退出。
+
+## 2026-12-19T09:19:12Z | QA04 | Codex | 已完成
+- 开始时间　2026-12-19T09:14:46Z
+- 基线　agent/Codex-QA04-88ca6aad 的 88ca6aa，已包含 Claude 的 QA03 提交 02647bc。
+- 改动　核验并合入 Claude 的 QA03。QA04 在替换成品前从空目录启动 PCK，核对菜单、角色素材、私有目录、导入来源及改名副本。新增 check 模式，重新打包三份带假文件的临时反例，验证拒绝原因。未改游戏或上传包体。
+- 文件　tools/build_playtest.sh、tools/check_playtest_pack.gd、tools/private_asset_hashes.py、tools/tests/make_pack_fixture.gd、tools/tests/test_private_asset_hashes.py。更新 CLOUD_START.md、AGENTS.md、prototype/README.md、ROADMAP.md、TASKS.md、HANDOFF.md 及本日志。
+- 验证　bash tools/build_playtest.sh 分别执行 local、portable 和 check，加载 2950 与 138 项运行文件。三份反例均被拦截，检查前后成品校验值相同。隔离副本强制显示工厂入口或混入改名文件均退出 1，原包逐字节不变。python3 -B -m unittest discover -s tools/tests 通过 9 项。本轮审核 QA03 时另跑快速检查 12 项、基础测试 36 项，均通过。重试测试四档帧率均为 123 次、679 项断言，摘要 470065064。
+- 遗留　未测 Windows 实机，未重建 ZIP。内容比对无法识别全部重编码或裁剪变体。QA03 未复现延迟切区前按 R 的竞态，初始菜单退出时仍有旧的对象释放提示。
+- 额度　未知，平台无可信额度读数，推送核验后暂停。
+- 下一步　按远端队列领取，建议 AI01 从 prototype/scripts/factory_guard.gd 的 _target_in_front 入手，覆盖瞄准期间遮挡与离屏后取消发射的情况。

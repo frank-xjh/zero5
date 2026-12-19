@@ -21,6 +21,26 @@ bash tools/run_foundation_tests.sh
 
 全量测试需要 ripgrep。低通道测试的起点已移出实体台阶，并增加了冲刺在屋顶下到期的中间断言。画面、音效和手柄需要桌面试玩验收。
 
+## QA04 本地包与便携包隔离检查
+
+先执行上面的快速测试，确保素材已恢复且 Godot 已导入项目。Linux 或 WSL 在仓库根目录运行以下命令。需要 Python 3、Bash 和 GNU coreutils。
+
+```bash
+bash tools/build_playtest.sh check
+```
+
+该命令临时构建两份 PCK，在不同的空工作目录中启动，使用隔离存档。检查结束后自动清理临时文件，保留 `build/` 下已有成品。检查失败时命令以非零状态退出。
+
+| 检查对象 | 通过条件 |
+| --- | --- |
+| local | 标题菜单能进入修理工厂第 01 区，地图解码成功，角色载入本地素材。 |
+| portable | 标题菜单没有工厂文字和入口，能进入磁轨熔炉，角色使用回退外观。包内没有私有目录、私有文件副本或缺少公开来源的导入产物。 |
+| 三份反例 | 分别向临时便携包加入假私有目录、无引用的导入贴图、改名的同内容文件。每份都必须因对应原因被拦截。 |
+
+单独执行 `bash tools/build_playtest.sh local` 或 `bash tools/build_playtest.sh portable` 时，同样先检查目标包，通过后才替换对应成品。Windows ZIP 打包命令也沿用便携包检查。上述验证覆盖 Linux 上的 PCK，Windows 可执行文件另需实机验收。
+
+[内容比对](tools/private_asset_hashes.py)只读取工作区两处 `assets_local/` 及其导入元数据指向的缓存，临时记录非空文件的 SHA-256。改名但内容完全相同的副本会被拦截。缺少源文件、经过重编码或裁剪的素材可能无法匹配，仍需人工核对[素材来源](prototype/ASSET_INVENTORY.md)。本地包和临时清单均不可提交。
+
 ## Windows x86-64
 
 在 PowerShell 运行 `py -3 tools/restore_project.py`，恢复引擎、素材和构建包。运行 `prototype\run_prototype_windows.bat` 重新导入并启动源码版。运行 `play_ferric_windows.bat` 只会启动快照中的预构建版本。Windows 引擎主程序和便携 PCK 与试玩 ZIP 中的文件完全相同，脚本会从 ZIP 恢复到原路径。

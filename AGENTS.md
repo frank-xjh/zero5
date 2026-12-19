@@ -16,6 +16,8 @@
 
 在 Linux x86-64 上运行 `bash tools/cloud_smoke.sh` 可以自动恢复、导入并执行十二项快速测试。完整测试、Windows 启动方式和已知问题见 [CLOUD_START.md](CLOUD_START.md)。
 
+改动打包脚本、素材导入或工厂入口后，运行 `bash tools/build_playtest.sh check` 验证两种 PCK 与三种误打包反例。详见 [QA04 操作说明](CLOUD_START.md)。
+
 私有快照包含本地测试素材和构建。对外分发时遵循 [素材清单](prototype/ASSET_INVENTORY.md)，不要把私有快照打入公开包。
 
 ## 公开仓库的提交身份

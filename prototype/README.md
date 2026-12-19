@@ -8,6 +8,7 @@
 
 - 从 WSL 工程根目录双击 `play_ferric_windows.bat`。新版显示 `[1/2]` 和 `[2/2]`，向 `%LOCALAPPDATA%\FerricPlaytest\fast` 增量复制引擎与预构建的 `Ferric-local.pck`，直接启动，跳过编辑器扫描。运行日志在该目录的 `game.log`，存档仍在 `%APPDATA%\FerricPlaytest`。无需清理旧的 runtime 目录。
 - **开发时**修改脚本和场景后，在 WSL 项目根目录运行 `./tools/build_playtest.sh local` 更新本地运行包。修改图片、音频或全局脚本类后先运行 `./prototype/run_prototype.sh --headless --import` 刷新导入缓存。BAT 只读取最近一次成功打包的内容。含私人素材的本地包仅供自用。
+- **包体检查**在仓库根目录运行 `bash tools/build_playtest.sh check`，验证两种构建的菜单、角色外观和私有资源隔离，不替换已有成品。详见[操作说明](../CLOUD_START.md)。
 - **便携包**解压 `build/Ferric_Playtest_Windows.zip` 后运行 `Ferric/Play.bat`。该版附带引擎和预构建的 `Ferric.pck`，不含私人参考素材，玩家显示为占位图。重建命令为 `python3 tools/package_ferric.py`。
 - Linux 图形会话从根目录运行 `./prototype/run_prototype.sh`。默认键位为 A/D 移动、空格跳跃、Shift 冲刺、J/I 攻击、W 爬梯、R 重试、Esc 暂停、F2 显示碰撞。暂停的「系统 → 跳跃宽限」可从经典切到增强，启用 3 帧离台宽限和 4 帧落地前缓存。角色的基本速度和满跳高度不变。
 
