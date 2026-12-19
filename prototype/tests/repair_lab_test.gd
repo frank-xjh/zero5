@@ -59,6 +59,10 @@ func run():
 				return
 			report+=" "+step+"="+str(p.position.round())
 			if moving and absf(n-p.position.x)>34:break
+		# Let committed door animations finish before the next input sequence.
+		for i in 90:
+			if not current_scene.player.door_2d: break
+			await physics_frame
 		for i in 14: await physics_frame
 		print(report)
 		if (z < 14 and current_scene.zone != z+1) or (z == 14 and not current_scene.clear) or current_scene.retries:

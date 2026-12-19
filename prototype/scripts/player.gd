@@ -20,6 +20,8 @@ var ladder_transition_ticks := 0
 var ladder_detach_ticks := 0
 var jump_dash_window := 0
 var interaction_locked := false
+var door_2d := false
+var door_airborne := false
 var _drop_platforms: Array[PhysicsBody2D] = []
 var _drop_ticks := 0
 const MOTIONS := preload("res://scripts/rmz_zero_motion_library.gd")
@@ -187,7 +189,47 @@ func _physics_process(delta: float) -> void:
 	_hitstop_presses.clear()
 
 
+# Door 2D owns movement until the stage finishes its area change.
+# Run/fall are animation choices, separate from the locked control state.
+func begin_door_2d(airborne: bool) -> void:
+	door_2d = true
+	door_airborne = airborne
+	interaction_locked = true
+	_hitstop_presses.clear()
+	jump_buffer_ticks = 0
+	jump_dash_window = 0
+	_cut_jump_next_tick = false
+	_clear_wall_visual()
+	dash_ticks = 0
+	_moved_as_ground_dash_this_tick = false
+	dash_jump_trail_active = false
+	afterimages.clear()
+	_trail_sample_cooldown = 0
+	_set_dash_shape(false)
+	_apply_collision_pose()
+	cancel_weapon_state_for_equipment_change()
+	velocity = Vector2.ZERO
+	state = "fall" if airborne else "run"
+	queue_redraw()
+
+
+func end_door_2d() -> void:
+	interaction_locked = false
+	door_2d = false
+	state = "fall" if door_airborne else "idle"
+	door_airborne = false
+	suppress_menu_close_inputs_until_released()
+
+
 func _step_player(delta: float) -> void:
+	if door_2d:
+		# The project retry key remains available while gameplay input is locked.
+		if _inputs.held(&"reset_lab") or _inputs.pressed(&"reset_lab"):
+			respawn()
+			return
+		if not door_airborne: run_gait_tick += 1
+		queue_redraw()
+		return
 	_sample_horizontal_input()
 	_tick_environment()
 	if interaction_locked:
@@ -1071,6 +1113,8 @@ func respawn() -> void:
 	_detach_ladder()
 	_restore_drop_collisions()
 	interaction_locked = false
+	door_2d = false
+	door_airborne = false
 	jump_dash_window = 0
 	jump_buffer_ticks = 0
 	coyote_ticks = 0
@@ -1614,6 +1658,7 @@ func heal(amount: int) -> int:
 func kill() -> void:
 	if death_ticks > 0:
 		return
+	if door_2d: end_door_2d()
 	_sound("death")
 	hp = 0
 	death_ticks = 45

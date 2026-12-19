@@ -3,7 +3,7 @@ extends RefCounted
 const Belt := preload("res://scripts/runtime/factory_belt.gd")
 const Bank := preload("res://scripts/runtime/factory_bank.gd")
 const BossFrames := preload("res://scripts/runtime/hellbat_frames.gd")
-const SOURCES := Bank.SOURCES
+const SOURCES := Bank.SOURCES + preload("res://scripts/runtime/factory_door_frames.gd").SOURCES
 const CAP_SIDE := 0x8001
 const CAP := 0x800e
 const RUNG := 0x800f

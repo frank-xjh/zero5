@@ -22,13 +22,13 @@
 | AI02 | P1 | 已完成 | Codex | 首领攻击预警和恢复窗口 | scripts/factory_hellbat.gd | DEV03 | 半血前后均可闪避，冲刺结束能近战反击 | 中 | 2026-12-19T17:45:22Z |
 | AN01 | P1 | 已完成 | Codex | 地图动画一 · 传送带带面与滚轮 | scripts/repair_lab.gd 中 _draw_machinery [任务书](tasks/AN01.md)、scripts/runtime/factory_map.gd | AI04 | 双向带面按地面速度滚动，端点不越界，跨帧率一致，站立随带与下穿通过 | 中 | 2026-12-19T18:09:23Z |
 | LV04 | P1 | 已完成 | Codex | 房间递进与门、通道衔接 | scripts/repair_lab.gd、scripts/runtime/factory_passage.gd | DEV03、QA03 | 14 处出入口成对，封锁、梯井和首领门可辨，通关与重试通过 | 中 | 2026-12-19T18:33:43Z |
-| LV05 | P1 | 进行中 | Codex | 工厂二维门按原版动作与角色状态过门 | scripts/repair_lab.gd、scripts/runtime/factory_passage.gd、scripts/feel_player.gd | LV04 | 依据已有原版数据校验开关门时序、过门控制交还与重试，标记未核实项 | 中 | — |
+| LV05 | P1 | 已完成 | Codex | 工厂二维门按原版动作与角色状态过门 | scripts/repair_lab.gd、scripts/runtime/factory_passage.gd、scripts/player.gd | LV04 | 依据已有原版数据校验开关门时序、过门控制交还与重试，标记未核实项 | 中 | 2026-12-19T19:21:59Z |
+| LV03 | P1 | 待领取 | — | 验证原始房间连接 | scripts/runtime/factory_map.gd | DEV03 | 逐个记录连接证据，区分确定、推断和改编 | 大 | — |
 | AI03 | P1 | 待领取 | — | 首领两阶段回归 | tests/repair_lab_test.gd | AI02 | 覆盖散射、冲刺、重试及击败后停止伤害 | 中 | — |
 | AN02 | P1 | 待领取 | — | 地图动画二 · 工厂背景机械与泄压口 | scripts/repair_lab.gd 中 _draw 和 _draw_machinery | AN01 | 08 区装配线和 13 区泄压口各完成一个循环，保留落点、危险物、敌弹和 HUD 可读性 | 中 | — |
 | AN03 | P1 | 待领取 | — | 地图动画回归与性能复核 | tests/factory_machinery_test.gd | AN02 | 四档帧率、暂停、重试及切区复测，记录动画前后帧耗时和节点数，15 区原回放通过 | 中 | — |
 | LV01 | P1 | 待领取 | — | 低顶和尖刺容错 | scripts/repair_lab.gd 中 PADS | QA02 | 每处高风险跳跃至少验证早、中、晚三个起跳点 | 中 | — |
 | LV02 | P1 | 待领取 | — | 装配线和回收井镜头 | scripts/repair_lab.gd 中 _present | QA02 | 上下梯不突跳，下落可见下一落点 | 中 | — |
-| LV03 | P1 | 待领取 | — | 验证原始房间连接 | scripts/runtime/factory_map.gd | DEV03 | 逐个记录连接证据，区分确定、推断和改编 | 大 | — |
 | ART01 | P1 | 待领取 | — | 工厂图块和调色板抽查 | scripts/runtime/factory_bank.gd | DEV03 | 按编号检查 51 屏并列出错色或接缝坐标 | 中 | — |
 | ART02 | P1 | 待领取 | — | 角色透明边缘检查 | scripts/factory_guard.gd | DEV03 | 明暗背景对照，黑底消失且有效轮廓保留 | 小 | — |
 | UX01 | P1 | 待领取 | — | 提示适配按键重映射 | scripts/repair_lab.gd 中 _tip | DEV03 | 键盘和手柄提示符合绑定，240 像素内无遮挡 | 中 | — |
@@ -41,7 +41,7 @@
 ## 可直接分给其他 AI 的工作
 
 - **测试 AI** 在 AI02 验收后做 AI03，检查首领两阶段攻击与重试。
-- **关卡 AI** 按 [QA02 风险清单](prototype/FACTORY_JUMP_AUDIT.md)做 LV01，先复测 09 区第一跳。
+- **关卡 AI** 先做 LV03，依据[门与通道表](prototype/FACTORY_PASSAGES.md)核对原始连接。之后按 [QA02 风险清单](prototype/FACTORY_JUMP_AUDIT.md)做 LV01，先复测 09 区第一跳。
 - **地图动画 AI** 按 [动画计划](ROADMAP.md#地图背景动画)参考 [AN01 实测](prototype/FACTORY_MACHINERY.md) 做 AN02。AN03 复核视觉与性能。
 - **美术检查 AI** 做 ART01，记录编号和坐标，私有截图只在授权环境保存。
 - **工程 AI** 在有 Windows 实机的环境做 OPS02，对照源码版与快照版的启动入口。

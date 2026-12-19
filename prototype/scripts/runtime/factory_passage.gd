@@ -9,7 +9,9 @@ const LINKS := [
 ]
 const HOLD := 8
 const PAN := 16
-const OPEN := 8
+const Door := preload("res://scripts/runtime/factory_door_frames.gd")
+var art: Door
+var closing := 0
 const DARK := Color("101725")
 const DEEP := Color("192338")
 const RAIL := Color("38455c")
@@ -33,7 +35,8 @@ var pan_distance := 0.0
 var near_exit := false
 var _barrier: StaticBody2D
 
-func setup(zone: int, data: Array, room_width: int, from_x: float) -> void:
+func setup(zone: int, data: Array, room_width: int, from_x: float, frames: Door) -> void:
+	art = frames
 	index = zone
 	spawn = data[2]
 	goal = data[3]
@@ -52,8 +55,19 @@ func setup(zone: int, data: Array, room_width: int, from_x: float) -> void:
 		add_child(_barrier)
 	if from_x >= 0:
 		arrival = PAN
+		if is_door(incoming): closing = art.tracks[Door.CLOSE].size()
 		if incoming in [Kind.HALL, Kind.SHUTTER, Kind.LOCK, Kind.BOSS]:
 			pan_distance = clampf(from_x - spawn.x, 0.0, 192.0)
+
+static func is_door(kind: int) -> bool:
+	return kind in [Kind.SHUTTER, Kind.LOCK, Kind.BOSS]
+
+func open_ticks() -> int:
+	return art.tracks[Door.OPEN].size()
+
+func advance_opening() -> void:
+	opening += 1
+	queue_redraw()
 
 func camera_shift() -> float:
 	return -roundf(pan_distance * smoothstep(0.0, PAN, arrival))
@@ -61,6 +75,9 @@ func camera_shift() -> float:
 func update_gate(feet: Vector2, sealed: bool) -> void:
 	if arrival > 0:
 		arrival -= 1
+		queue_redraw()
+	elif closing > 0:
+		closing -= 1
 		queue_redraw()
 	if outgoing < 0: return
 	if locked != sealed:
@@ -70,14 +87,14 @@ func update_gate(feet: Vector2, sealed: bool) -> void:
 			_barrier = null
 		queue_redraw()
 	near_exit = absf(feet.x - goal.x) <= 60 and absf(feet.y - goal.y) <= 52
-	var next := move_toward(opening, OPEN if near_exit and not locked else 0, 1)
-	if next != opening:
-		opening = int(next)
-		queue_redraw()
 
 func reached(player: FeelPlayer) -> bool:
 	if outgoing < 0 or locked or player.death_ticks: return false
 	var feet := player.position + Vector2(0,15)
+	if is_door(outgoing):
+		# The 64 px opening also accepts an airborne player. Never detach a ladder.
+		return player.ladder == null and player.hurt_ticks == 0 and absf(feet.x-goal.x) < 12 \
+				and feet.y >= goal.y-48 and feet.y < goal.y+6
 	if outgoing == Kind.LADDER:
 		return player.ladder != null and absf(feet.x - goal.x) < 16 and feet.y < 52
 	if outgoing == Kind.DROP and player.ladder != null:
@@ -127,10 +144,10 @@ func _approach(left: int, top: int, floor_y: int, color: Color) -> void:
 	_box(left,floor_y+1,-left,1,STEEL)
 
 func _hall(feet: Vector2, side: int, kind: int, number: int, entry: bool) -> void:
-	var heavy := kind in [Kind.SHUTTER, Kind.LOCK, Kind.BOSS]
+	var heavy := is_door(kind)
 	var blocked := locked and not entry
 	var color := RED if blocked or kind == Kind.BOSS else AMBER if heavy else LIGHT
-	var height := 46 if heavy else 38
+	var height := 64 if heavy else 38
 	var x := int(feet.x)
 	var y := int(feet.y)
 	# The short corridor extends behind the camera while it catches up on entry.
@@ -158,15 +175,17 @@ func _hall(feet: Vector2, side: int, kind: int, number: int, entry: bool) -> voi
 	_box(post-1,top+9,2,8,color)
 	_box(post-1,y-8,2,4,color)
 	if heavy:
-		var lift := mini(OPEN, arrival) if entry else opening
-		var shutter_height := roundi((height-5) * (1.0 - float(lift) / OPEN))
-		if shutter_height > 0:
-			_box(center-10,top+4,21,shutter_height,DARK)
-			for row in range(0, shutter_height-2, 5):
-				_box(center-10,top+4+row,21,3,RAIL)
-				_box(center-10,top+4+row,21,1,STEEL)
-			for i in 5:
-				_box(center-10+4*i,top+3+shutter_height,2,2,color)
+		var pose := art.pose(0,0)
+		if entry and arrival > 0:
+			pose = art.pose(1,0)
+		elif entry and closing > 0:
+			pose = art.pose(Door.CLOSE,art.tracks[Door.CLOSE].size()-closing)
+		elif not entry and opening > 0:
+			pose = art.pose(Door.OPEN,opening-1)
+		# This export stores the left face. Mirror it at the destination.
+		draw_set_transform(Vector2(x-32 if entry else x+16,y),0,Vector2(-1 if entry else 1,1))
+		draw_texture(pose,-Vector2(Door.PIVOT))
+		draw_set_transform(Vector2.ZERO)
 	_box(center-16,top-4,33,9,DARK)
 	_box(center-15,top-3,31,2,EDGE)
 	_box(center-15,top-1,31,4,RAIL)
@@ -177,7 +196,7 @@ func _hall(feet: Vector2, side: int, kind: int, number: int, entry: bool) -> voi
 		_box(x-4,y-24,9,7,RED)
 		draw_rect(Rect2(x-3,y-29,7,7),RED,false,2)
 		_box(x,y-22,1,3,DARK)
-	elif not entry or arrival:
+	elif not heavy and (not entry or arrival):
 		var dir := 1 if entry else side
 		for i in 2:
 			for dy in range(-3,4):

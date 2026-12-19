@@ -26,6 +26,7 @@ var boss: Hellbat
 var world: Node2D
 var machinery: Node2D
 var passage: Passage
+var door_art := Passage.Door.new()
 var belt_ticks := 0
 var clear := false
 var hud := Control.new()
@@ -48,9 +49,12 @@ func _ready() -> void:
 	var view := preload("res://scripts/runtime/stage_view.gd").new()
 	view.present.connect(_present)
 	add_child(view)
+	if not door_art.read():
+		_invalid_data()
+		return
 	_enter(0)
 
-func _enter(index: int, from_x := -1.0) -> void:
+func _enter(index: int, from_x := -1.0, air_height := -1.0) -> void:
 	camera.offset = Vector2.ZERO
 	zone = index
 	layer = 2
@@ -68,7 +72,7 @@ func _enter(index: int, from_x := -1.0) -> void:
 	world.add_child(scenery)
 	map.build(world)
 	passage = Passage.new()
-	passage.setup(zone, Map.ZONES[zone], map.size.x, from_x)
+	passage.setup(zone, Map.ZONES[zone], map.size.x, from_x, door_art)
 	world.add_child(passage)
 	camera.offset.x = passage.camera_shift()
 	machinery = Node2D.new()
@@ -91,6 +95,9 @@ func _enter(index: int, from_x := -1.0) -> void:
 	player.add_child(preload("res://scripts/foundry_hurtbox.gd").new())
 	player.suppress_menu_close_inputs_until_released()
 	player.respawned.connect(_retry)
+	if from_x >= 0 and Passage.is_door(passage.incoming):
+		if air_height >= 0: player.position.y -= air_height
+		player.begin_door_2d(air_height >= 0)
 	for feet in PATROLS.get(zone,[]):
 		var guard := preload("res://scripts/factory_guard.gd").new()
 		guard.position = feet
@@ -139,7 +146,10 @@ func _physics_process(_delta: float) -> void:
 	var panning := passage.arrival > 0 and passage.pan_distance > 0
 	passage.update_gate(feet, _locked())
 	if panning: camera.offset.x = passage.camera_shift()
+	if player.door_2d and passage.opening == 0 and passage.arrival == 0:
+		player.end_door_2d()
 	if player.death_ticks:
+		passage.opening = 0
 		gate_ticks = 0
 		return
 	for rect in map.hazards:
@@ -157,16 +167,31 @@ func _physics_process(_delta: float) -> void:
 		player.position = Vector2(40,289)
 		player.velocity = Vector2.ZERO
 		return
+	if Passage.is_door(passage.outgoing):
+		if passage.arrival > 0: return
+		if passage.opening == 0:
+			if not passage.reached(player): return
+			player.begin_door_2d(not player.is_on_floor())
+		if passage.opening < passage.open_ticks():
+			passage.advance_opening()
+			gate_ticks = passage.opening
+		else:
+			_cross.call_deferred(world.get_instance_id())
+		return
 	gate_ticks = gate_ticks + 1 if passage.reached(player) else 0
 	if gate_ticks == Passage.HOLD:
 		_cross.call_deferred(world.get_instance_id())
 
 func _cross(source_id: int) -> void:
 	# A retry can invalidate a queued crossing during the same physics tick.
-	if source_id != world.get_instance_id() or gate_ticks != Passage.HOLD: return
-	if player.death_ticks or passage.opening != Passage.OPEN or passage.locked: return
+	if source_id != world.get_instance_id() or player.death_ticks or passage.locked: return
+	var height := -1.0
+	if Passage.is_door(passage.outgoing):
+		if not player.door_2d or gate_ticks != passage.open_ticks(): return
+		if player.door_airborne: height = maxf(0,passage.goal.y-player.position.y-15)
+	elif gate_ticks != Passage.HOLD: return
 	var screen_x := player.position.x - camera.get_screen_center_position().x + 120
-	_enter(zone+1, screen_x)
+	_enter(zone+1, screen_x, height)
 
 func _present() -> void:
 	if not player: return

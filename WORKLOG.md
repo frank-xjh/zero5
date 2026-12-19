@@ -151,3 +151,13 @@
 - 遗留　单向分区重建，原始连接证据待 LV03。重试快照因新增房间节点变更为 294109461。旧房间回调有保护，QA03 的同帧真实按键竞态仍待复现。
 - 额度　未知，平台未提供可信剩余额度读数，按不足处理，推送核验后暂停。
 - 下一步　AI03 从 prototype/FACTORY_BOSS_WINDOWS.md 核对跨半血攻击时点，为重试与击败后清场补回放。AN02 从 prototype/scripts/repair_lab.gd 的 _draw_machinery 检查装配线和泄压口绘制顺序，确保不遮挡通道与梯口。
+
+## 2026-12-19T19:21:59Z | LV05 | Codex | 已完成
+- 开始时间　2026-12-19T19:15:04Z
+- 基线　agent/Codex-LV05-8ed33ef4 的 8ed33ef。用户要求用原版机制处理房间衔接。
+- 改动　六处二维门使用原始蓝门图块、部件及动作表，触门后播放 68 帧开门，切区结束恢复控制并播放 74 帧关门。角色按地面或空中姿态等待，取消攻击、残影和速度。修正末帧重试先切到新区的问题，记录证据与项目适配边界。
+- 文件　prototype/scripts/runtime/factory_door_frames.gd 读取动作，factory_frames.gd 与 hellbat_frames.gd 共享图块拼装，factory_map.gd 声明本地资源，factory_passage.gd、repair_lab.gd 和 player.gd 实现门与角色切换。更新三项工厂测试、过门规则、重试报告、Agent 规范和排期。
+- 验证　bash tools/cloud_smoke.sh 通过 16 项，bash tools/run_foundation_tests.sh 通过 40 项，python3 -B -m unittest discover -s tools/tests 通过 9 项。30、60、120、144 FPS 的连接与重试测试每档 1,898 和 697 项，摘要 775608290 和 294109461。15 区通关，原路线保留，给过门增加等待。bash tools/build_playtest.sh check 验证两包并拒绝三份反例。Linux 录制 60 FPS 自动输入回放并抽帧检查。未测 Windows。
+- 遗留　现有二维门序列 4 需要缺失的第二张图集，未使用。门型分配、触发框、原版区域切换标记的精确时点缺少事件证据。普通通道保留原项目逻辑。
+- 额度　未知，平台未提供可信剩余额度读数，按不足处理，核对推送后暂停。
+- 下一步　LV03 从 prototype/scripts/runtime/factory_map.gd 核对 03–19 屏开口和梯口，逐条记录来源及冲突，再检查剩余屏和六处门的放置依据。

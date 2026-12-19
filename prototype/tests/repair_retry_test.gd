@@ -78,7 +78,8 @@ func _zone(zone: int) -> void:
 		disturbed = maxi(disturbed, await _disturb(zone, kind.begins_with("exit"), goal))
 		var trigger := await _trigger(kind, goal)
 		_check(trigger, "%s %s trigger never reached the player" % [label, kind])
-		var rebuilt := await _await_rebuild(old_world, 180)
+		# Door input can rebuild the world during the reset key frame itself.
+		var rebuilt := not is_instance_valid(old_world) or await _await_rebuild(old_world, 180)
 		_check(rebuilt, "%s %s did not rebuild the zone" % [label, kind])
 		if not rebuilt: return
 		_check(not is_instance_valid(old_world), "%s %s left the old zone alive" % [label, kind])
@@ -107,7 +108,7 @@ func _exit_cases(zone: int, label: String, goal: Vector2) -> void:
 		for i in 40: await physics_frame
 		_check(stage.zone == zone and stage.gate_ticks == 0, "%s locked exit opened early" % label)
 		for g in get_nodes_in_group("enemy"): g.force_defeat()
-	for i in 60:
+	for i in 60 + stage.passage.open_ticks():
 		await physics_frame
 		if stage.zone != zone: break
 	_check(stage.zone == zone + 1 and stage.retries == before, "%s exit did not advance once (zone %d retries +%d)" % [label, stage.zone, stage.retries - before])
@@ -120,12 +121,15 @@ func _exit_cases(zone: int, label: String, goal: Vector2) -> void:
 	p.global_position = goal - Vector2(0, 15)
 	var old_world: Node = stage.world
 	var pending := false
-	for i in 40:
+	var is_door := preload("res://scripts/runtime/factory_passage.gd").is_door(stage.passage.outgoing)
+	var threshold: int = stage.passage.open_ticks() if is_door else 8
+	for i in threshold + 32:
 		await physics_frame
-		if stage.gate_ticks >= 8 and stage.world == old_world:
+		if stage.gate_ticks >= threshold and stage.world == old_world:
 			pending = true
 			break
 		if stage.world != old_world: break
+	if is_door: _check(pending, "%s missing final opening tick" % label)
 	if not pending:
 		return
 	Input.action_press("reset_lab")
@@ -135,7 +139,10 @@ func _exit_cases(zone: int, label: String, goal: Vector2) -> void:
 	var players := get_nodes_in_group("player").size()
 	_check(players == 1 and get_nodes_in_group("enemy").size() == stage.PATROLS.get(stage.zone, []).size(), "%s pending exit race left %d players" % [label, players])
 	var outcome := "advanced" if stage.zone == zone + 1 else "returned to zone %d" % (stage.zone + 1)
-	if stage.zone != zone + 1:
+	if is_door:
+		_check(stage.zone == zone and stage.retries == before+1 and not stage.player.door_2d,
+				"%s retry failed to cancel a queued door change" % label)
+	elif stage.zone != zone + 1:
 		warnings += 1
 		print("WARNING %s exit fired, R pressed before the deferred rebuild: %s, retries +%d" % [label, outcome, stage.retries - before])
 	else:
