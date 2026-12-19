@@ -262,6 +262,11 @@ func _fire_on_belts() -> void:
 		var y := _next_lane()
 		_floor(Rect2(0, y, 480, 16), speed)
 		var origin := Vector2(240, y)
+		# The synthetic belt is far outside the real factory camera.
+		var lane_camera := Camera2D.new()
+		lane_camera.position = origin
+		lab.add_child(lane_camera)
+		lane_camera.make_current()
 		var g := _spawn_guard(lab, origin)
 		g.cooldown_ticks = 0
 		var aim := Node2D.new()
@@ -281,6 +286,7 @@ func _fire_on_belts() -> void:
 		_check(shots[0] >= 4 and s.fire_ticks >= 100, "T05 %.0f fired %d shots over %d ticks" % [speed, shots[0], s.fire_ticks])
 		_check(s.fire_drift <= 0.01, "T05 %.0f slid %.3f px per tick while firing" % [speed, s.fire_drift])
 		_check(s.excess <= TOLERANCE and s.first_out < 0, "T05 %.0f left its patrol by %.2f" % [speed, s.excess])
+		stage.camera.make_current()
 		_clear_lab()
 
 # --- extensibility: other walkers and the deliberate opt-out -----------------

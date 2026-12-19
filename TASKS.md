@@ -18,7 +18,7 @@
 | QA03 | P0 | 已完成 | Claude | 复活与关卡切换压力测试 | scenes/repair_lab.tscn | DEV03 | 各区重复死亡和手动重试，无重复角色、残留弹体或存档变化 | 中 | 2026-12-18T00:22:20Z |
 | QA04 | P0 | 已完成 | Codex | 包体隔离自动检查 | ../tools/build_playtest.sh | DEV04 | 两种包在空目录启动，私有资源误入便携包时返回失败 | 小 | 2026-12-19T09:19:12Z |
 | AI04 | P0 | 已完成 | Claude | 第 09 区传送带守卫越界 | scripts/rmz_classic_enemy.gd、tests/factory_conveyor_test.gd | QA01 | 出生点等待 20 秒、接近和重试后均不越界超过 1 px，玩家随带运动及通关正常 | 中 | 2026-12-17T14:56:53Z |
-| AI01 | P1 | 进行中 | Codex | 守卫开火前重查视线 | scripts/factory_guard.gd [任务书](tasks/AI01.md)、scripts/rmz_classic_enemy.gd | QA01 | 遮挡或离屏取消射击，站姿可反击 | 中 | — |
+| AI01 | P1 | 已完成 | Codex | 守卫开火前重查视线 | scripts/factory_guard.gd [任务书](tasks/AI01.md)、scripts/rmz_classic_enemy.gd | QA01 | 遮挡或离屏取消射击，站姿可反击 | 中 | 2026-12-19T10:13:28Z |
 | AI02 | P1 | 待领取 | — | 首领攻击预警和恢复窗口 | scripts/factory_hellbat.gd | DEV03 | 半血前后均可闪避，冲刺结束能近战反击 | 中 | — |
 | AI03 | P1 | 待领取 | — | 首领两阶段回归 | tests/repair_lab_test.gd | AI02 | 覆盖散射、冲刺、重试及击败后停止伤害 | 中 | — |
 | LV01 | P1 | 待领取 | — | 低顶和尖刺容错 | scripts/repair_lab.gd 中 PADS | QA02 | 每处高风险跳跃至少验证早、中、晚三个起跳点 | 中 | — |

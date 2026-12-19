@@ -18,6 +18,7 @@ const MAX_HP := [6, 4, 5]
 const BODY_SIZES := [Vector2(18, 30), Vector2(18, 16), Vector2(22, 18)]
 const CONTACT_SIZES := [Vector2(20, 31), Vector2(20, 17), Vector2(24, 20)]
 const HUNTER_WALK_SPEED := 28.0
+const HUNTER_SHOT_TICK := 20
 
 @export var kind := Kind.PANTHEON_HUNTER
 @export var initial_direction := -1
@@ -42,6 +43,9 @@ var cooldown_ticks := 0
 var origin := Vector2.ZERO
 var flight_velocity := Vector2.ZERO
 var target: Node2D
+
+# Other hunters commit to the attack as soon as they acquire the target.
+var require_continuous_aim := false
 
 var _motion: RmzSpriteMotion
 var _body_collision: CollisionShape2D
@@ -124,18 +128,26 @@ func force_defeat() -> void:
 	_begin_defeat()
 
 
+func _hunter_has_target() -> bool:
+	return _target_in_front(126.0, 42.0)
+
+
 func _update_hunter(delta: float) -> void:
 	velocity.y = minf(velocity.y + 900.0 * delta, 420.0)
 	var walking := false
 	if state == &"fire":
 		velocity.x = _ground_velocity_x(0.0)
-		if state_ticks == 20:
+		# Keep floor compensation on the cancellation tick. After launch the
+		# rest of the animation and its cooldown are unconditional.
+		if state_ticks >= HUNTER_SHOT_TICK and require_continuous_aim and not _hunter_has_target():
+			_set_state(&"patrol", 0, 9)
+		elif state_ticks == HUNTER_SHOT_TICK:
 			_spawn_projectile(Vector2(float(direction) * 120.0, 0), Vector2(float(direction) * 13.0, -21.0))
-		if state_ticks <= 0:
+		elif state_ticks <= 0:
 			cooldown_ticks = 75
 			_set_state(&"patrol", 0, 9)
 	else:
-		if _target_in_front(126.0, 42.0) and cooldown_ticks <= 0:
+		if cooldown_ticks <= 0 and _hunter_has_target():
 			_set_state(&"fire", 32, 0)
 			return
 		var offset := global_position.x - origin.x

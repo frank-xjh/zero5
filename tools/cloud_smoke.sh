@@ -23,15 +23,21 @@ for test in initial_menu_test input_chords_test clearance_test layout_test skywa
     echo "PASS $test"
 done
 
-# Exercise the same 60 Hz physics trace at different render rates.
-reference=""
-for fps in 30 60 120 144; do
-    log="$temp/order-$fps.log"
-    timeout 30 "$godot" --headless --fixed-fps "$fps" --path prototype --script res://tests/runtime_order_test.gd > "$log" 2>&1 || { cat "$log"; exit 1; }
-    if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$log"; then cat "$log"; exit 1; fi
-    trace=$(grep '^RUNTIME trace=' "$log")
-    echo "$fps FPS $trace"
-    if [[ -n "$reference" && "$trace" != "$reference" ]]; then echo 'Replay mismatch' >&2; exit 1; fi
-    reference=$trace
+# Both the physics order and the Z01 shot sequence must be render-independent.
+for test in runtime_order_test factory_guard_fire_test; do
+    reference=""
+    for fps in 30 60 120 144; do
+        log="$temp/$test-$fps.log"
+        timeout 30 "$godot" --headless --fixed-fps "$fps" --path prototype --script "res://tests/$test.gd" > "$log" 2>&1 || { cat "$log"; exit 1; }
+        if grep -Eq 'SCRIPT ERROR:|^ERROR:' "$log"; then cat "$log"; exit 1; fi
+        if [[ "$test" == runtime_order_test ]]; then
+            trace=$(grep '^RUNTIME trace=' "$log")
+        else
+            trace=$(grep '^GUARD RESULT ' "$log")
+        fi
+        echo "$fps FPS $trace"
+        if [[ -n "$reference" && "$trace" != "$reference" ]]; then echo "$test replay mismatch"; cat "$log"; exit 1; fi
+        reference=$trace
+    done
+    echo "PASS $test"
 done
-echo "PASS runtime_order_test"

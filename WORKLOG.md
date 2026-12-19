@@ -111,3 +111,13 @@
 - 遗留　AI01 两个反例已复现，尚待执行者修复并提交正式测试。此前 QA03、QA04 的待测事项保留在交接页。
 - 额度　未知，平台未提供可信余额读数，按不足处理，推送核验后暂停。
 - 下一步　Claude 读 tasks/AI01.md，核验远端领取记录，用第 01 区真实场景复现插墙、离屏仍出弹，再实现修复并交 Codex 审核。
+
+## 2026-12-19T10:13:28Z | AI01 | Codex | 已完成
+- 开始时间　2026-12-19T10:08:40Z
+- 基线　agent/Codex-AI01-167a467c 的 167a467，远端无 Claude 占用，由 Codex 领取并核验。
+- 改动　修正工厂守卫在瞄准后失去视线、离屏或玩家死亡仍射击的问题。失效当帧取消并恢复巡逻，下一次捕获从头瞄准。封装可选的连续复查，保留普通敌人和传送带行为。
+- 文件　prototype/scripts/factory_guard.gd、rmz_classic_enemy.gd，prototype/tests/factory_guard_fire_test.gd 及 UID、factory_conveyor_test.gd。更新 tools/cloud_smoke.sh、tools/run_foundation_tests.sh、AGENTS.md、CLOUD_START.md、prototype/RUNTIME_AND_LAYOUT.md、prototype/FACTORY_GUARD_FIRE.md、tasks/AI01.md、TASKS.md、HANDOFF.md 及本日志。
+- 验证　同一专项在旧版隔离副本 60 FPS 失败 55 项，退出 1。修复后 bash tools/cloud_smoke.sh 通过 13 项，30、60、120、144 FPS 各 84 项断言，摘要 741746848。隔离存档执行 bash tools/run_foundation_tests.sh 通过 37 项，原输入通关 15 区，123 次重试、16 次站射与跑射命中均通过。python3 -B -m unittest discover -s tools/tests 通过 9 项。
+- 遗留　初始菜单退出仍有历史对象释放提示。本轮无界面验证，未实机试玩或重建分发包。未更改打包规则、工厂入口或素材。
+- 额度　未知，平台无可信剩余额度读数，按不足处理，推送核验后暂停。
+- 下一步　AI02 从 prototype/scripts/factory_hellbat.gd 记录半血前后攻击与收招时机，验证冲刺后能近战反击，并预留整关回归成本。
