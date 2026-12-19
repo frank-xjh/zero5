@@ -48,7 +48,6 @@ var walk_from := Vector2.ZERO
 var walk_to := Vector2.ZERO
 var old_world: Node2D
 # The other half of each door's wall column, cut from the neighbouring map.
-var seam_strips := {}
 var music := AudioStreamPlayer.new()
 
 @onready var camera: Camera2D = $Camera2D
@@ -94,10 +93,6 @@ func _enter(index: int, from_x := -1.0, keep_old := false) -> void:
 	scenery.texture = ImageTexture.create_from_image(map.image)
 	scenery.centered = false
 	world.add_child(scenery)
-	# A door's wall column is split between two maps. Show the neighbour's
-	# half beside this map so the whole door stands in view.
-	if zone > 0 and Passage.is_door(Passage.LINKS[zone-1]): _add_seam_strip(zone-1, true)
-	if zone < Passage.LINKS.size() and Passage.is_door(Passage.LINKS[zone]): _add_seam_strip(zone+1, false)
 	map.build(world)
 	passage = Passage.new()
 	passage.setup(zone, Map.ZONES[zone], map.size.x, from_x, door_art)
@@ -312,34 +307,14 @@ func _cross(source_id: int) -> void:
 func _camera_target(pos: Vector2) -> Vector2:
 	return Vector2(clampf(pos.x,camera.limit_left+120,camera.limit_right-120),clampf(pos.y,80,map.size.y-80)).round()
 
-# The view reaches the far edge of a door's wall column on either side.
+# The view stops at the map's own edge. A door's wall column is split between
+# two maps, so a room shows only its half of the wall and the door; both halves
+# are in view only while the camera scrolls across the seam.
 func _room_limits() -> void:
-	camera.limit_left = -Passage.HOUSING if passage.is_door(passage.incoming) else 0
+	camera.limit_left = 0
 	camera.limit_top = 0
-	camera.limit_right = 336 if boss else map.size.x + (Passage.HOUSING if passage.is_door(passage.outgoing) else 0)
+	camera.limit_right = 336 if boss else map.size.x
 	camera.limit_bottom = map.size.y
-
-func _add_seam_strip(other: int, before: bool) -> void:
-	var key := Vector2i(other, int(before))
-	if not seam_strips.has(key):
-		var neighbour := Map.new()
-		neighbour.data = map.data
-		if not neighbour.decode(other): return
-		var x := neighbour.size.x - Passage.HOUSING if before else 0
-		seam_strips[key] = ImageTexture.create_from_image(
-				neighbour.image.get_region(Rect2i(x, 0, Passage.HOUSING, neighbour.size.y)))
-	var strip := Sprite2D.new()
-	strip.texture = seam_strips[key]
-	strip.centered = false
-	var here: Array = Map.ZONES[zone]
-	var there: Array = Map.ZONES[other]
-	# Both maps meet on the door's floor line: this map's spawn or exit,
-	# the neighbour's exit or spawn.
-	if before:
-		strip.position = Vector2(-Passage.HOUSING, here[2].y - there[3].y)
-	else:
-		strip.position = Vector2(map.size.x, here[3].y - there[2].y)
-	world.add_child(strip)
 
 func _present() -> void:
 	if not player: return

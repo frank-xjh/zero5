@@ -51,6 +51,8 @@ func _door_crossing(z: int) -> void:
 		opened += 1
 		_check(door.opening == opened, "motion skipped or repeated")
 		_check(p.position == held and p.run_gait_tick == gait and p.velocity == Vector2.ZERO, "player moved while paused")
+		# The room shows its own half of the wall and the door, never the next map.
+		if stage.zone == z: _check(_view_right(stage) <= door.width, "view passes the seam while opening")
 		trace = (trace*31 + door.art.tracks[2][door.opening-1]) % 1000000007
 	_check(opened == 68, "wrong opening duration %d" % opened)
 	_check(stage.zone == z+1 and stage.door_phase == Phase.SCROLL, "did not scroll into the next map")
@@ -79,12 +81,13 @@ func _door_crossing(z: int) -> void:
 	_check(entry.closing == 74 and not entry.entry_open and not b.door_walk, "wrong closing track")
 	for tick in 74:
 		_check(entry.closing == 74-tick and stage.door_phase == Phase.CLOSE and b.interaction_locked, "closing timer")
+		_check(_view_left(stage) >= 0, "view passes the seam while closing")
 		trace = (trace*31 + entry.art.tracks[3][tick]) % 1000000007
 		await physics_frame
 	_check(stage.door_phase == Phase.NONE and entry.closing == 0 and not b.door_2d, "entry did not close")
 	await process_frame
 	_check(not is_instance_valid(a_world) and stage.old_world == null, "left map not freed")
-	_check(stage.world.process_mode == Node.PROCESS_MODE_INHERIT and stage.camera.limit_left == -Passage.HOUSING, "room not resumed")
+	_check(stage.world.process_mode == Node.PROCESS_MODE_INHERIT and stage.camera.limit_left == 0 and stage.camera.limit_right == (336 if stage.boss else entry.width), "room not resumed")
 	Input.action_press("move_right")
 	for i in 8: await physics_frame
 	Input.action_release("move_right")
@@ -212,7 +215,7 @@ func _cancel() -> void:
 		_check(stage.zone == 5 and is_instance_valid(left), "phase %d not reached" % phase)
 		await _press_retry()
 		_check(stage.zone == 5 and stage.door_phase == Phase.NONE and stage.old_world == null and not is_instance_valid(left), "retry kept the left map")
-		_check(stage.camera.limit_left == -Passage.HOUSING and stage.camera.limit_top == 0 and not stage.player.door_2d, "retry kept the crossing")
+		_check(stage.camera.limit_left == 0 and stage.camera.limit_top == 0 and not stage.player.door_2d, "retry kept the crossing")
 	var stale: int = stage.world.get_instance_id()
 	stage._enter(4)
 	stage._scroll(stale)
@@ -271,3 +274,10 @@ func _run() -> void:
 	await _airborne()
 	print("PASSAGE RESULT checks=%d failures=%d trace=%d" % [checks,failures,trace])
 	quit(1 if failures else 0)
+
+# Edges of the view the camera actually shows, limits applied.
+func _view_left(stage) -> float:
+	return stage.camera.get_screen_center_position().x - 120
+
+func _view_right(stage) -> float:
+	return stage.camera.get_screen_center_position().x + 120

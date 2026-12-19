@@ -201,3 +201,13 @@
 - 遗留　门的右半边由镜像补出，没有单独的原始数据。卷轴速度、触门位置和控制交还时点仍为项目参数。
 - 额度　未知，平台未提供可信剩余额度读数，按不足处理，推送核验后暂停。
 - 下一步　LV03 从 prototype/scripts/runtime/factory_map.gd 核对 03–19 屏开口和梯口，同时确认六处门两侧拼缝来源。
+
+## 2026-12-19T20:53:44Z | ART03 | Claude | 已完成
+- 开始时间　2026-12-19T20:36:15Z
+- 基线　claude/factory-conveyor-guard-fix-kr78vv 的 755e5ad，接续同一领取凭据 9bc4a3bb93dd3175df62c1448dbfb40e634039ea。开始时间未单独取，按上一轮提交时间记。
+- 改动　用户确认整扇门正确，同时指出在一张地图里画面只应看到墙柱和门的一半。上一轮为显示整扇门从相邻地图贴了 16 px 墙柱并放宽镜头，这是把“门缺一块”误读成镜头问题；真正原因是只画了半扇门，已在 755e5ad 修好。现在去掉相邻墙柱贴图，镜头边界回到本图边缘，房间里只看到本图那一半墙柱和门，开门后画面平移时两张图同时在画面内，才看到整扇门。
+- 文件　prototype/scripts/repair_lab.gd 删除 _add_seam_strip，_room_limits 回到本图边界。tests/factory_passage_test.gd 新增开门和关门期间画面不越过拼缝的检查，恢复后的镜头边界改查本图边缘。更新 prototype/FACTORY_PASSAGES.md、FACTORY_RETRY_AUDIT.md 和三份记录。
+- 验证　bash tools/cloud_smoke.sh 通过 17 项，bash tools/run_foundation_tests.sh 通过 41 项，python3 -B -m unittest discover -s tools/tests 通过 9 项。连接测试四档各 3,290 项，摘要 132248197。门扇布局测试 60 FPS 1,218 帧 4,507 项，30 FPS 612 帧 2,287 项，120、144 FPS 各 1,224 帧 4,531 项，均无失败。重试测试四档各 697 项，摘要 294109461。原路线走完 15 区。把镜头边界改回放宽 16 px 后，连接测试报出开门期间画面越过拼缝。Linux 截图逐阶段复核六处门，并录制 05→06 过门动画，截图含私有素材未提交。未测 Windows。
+- 遗留　门的右半边由镜像补出，没有单独的原始数据。卷轴速度、触门位置和控制交还时点仍为项目参数。
+- 额度　未知，平台未提供可信剩余额度读数，按不足处理，推送核验后暂停。
+- 下一步　LV03 从 prototype/scripts/runtime/factory_map.gd 核对 03–19 屏开口和梯口，同时确认六处门两侧拼缝来源。
