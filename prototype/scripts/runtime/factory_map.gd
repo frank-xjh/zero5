@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Belt := preload("res://scripts/runtime/factory_belt.gd")
 const Bank := preload("res://scripts/runtime/factory_bank.gd")
 const BossFrames := preload("res://scripts/runtime/hellbat_frames.gd")
 const SOURCES := Bank.SOURCES
@@ -35,7 +36,7 @@ var data := Bank.new()
 var grid := {}
 var image: Image
 var size: Vector2i
-var belts: Array[Rect2] = []
+var belts: Array[Belt] = []
 var hazards: Array[Rect2] = []
 
 static func available() -> bool:
@@ -85,7 +86,7 @@ func build(stage: Node2D) -> void:
 					var floor_body := solid(stage,rect,attr in [WEST,EAST])
 					if attr == WEST or attr == EAST:
 						floor_body.constant_linear_velocity.x = 36 if attr == EAST else -36
-						belts.append(rect)
+						belts.append(Belt.new(rect, floor_body))
 				continue
 			if attr == CAP or attr == CAP_SIDE:
 				solid(stage,Rect2(x*16,y*16,16,4),true)

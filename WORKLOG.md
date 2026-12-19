@@ -131,3 +131,13 @@
 - 遗留　首领预警的实机可读性待确认，AI03 补跨周期与重试。地图带纹与滚轮由 AN01 实施。初始菜单退出仍有历史对象释放提示。
 - 额度　未知，平台无可信剩余额度读数，按不足处理，推送核验后暂停。
 - 下一步　AN01 按 tasks/AN01.md 从第 09 区两种长度的地面入手，先实测每 5 帧平移 3 px，再检查反向带、下穿和整关回归。
+
+## 2026-12-19T18:09:23Z | AN01 | Codex | 已完成
+- 开始时间　2026-12-19T18:00:54Z
+- 基线　agent/Codex-AN01-e6752a81 的 e6752a8，远端领取并核验 AN01。
+- 改动　沿用地图纹理绘制 15 段带面、链条、双向指示灯和滚轮。原箭头速度 20 px/s，现按物理地面速度 ±36 px/s 计时。镜头外跳过绘制，重试重置区域时钟，保留原有碰撞与下穿输入。
+- 文件　prototype/scripts/runtime/factory_belt.gd、factory_map.gd、prototype/scripts/repair_lab.gd、prototype/tests/factory_machinery_test.gd 和对应 UID。更新两份测试脚本、AGENTS.md、CLOUD_START.md、prototype/FACTORY_MACHINERY.md、prototype/RUNTIME_AND_LAYOUT.md、tasks/AN01.md、ROADMAP.md、TASKS.md、HANDOFF.md 及本日志。
+- 验证　bash tools/cloud_smoke.sh 通过 15 项，四档专项各 2967 项，摘要 308915656。虚拟显示器下图形专项通过 10599 项，轮壳比带面多占 1 px，仍在边界内。双方向随带实测 60 帧分别移动 −36 与 +36 px。隔离存档下 bash tools/run_foundation_tests.sh 通过 39 项，原路线 15 区通关并完成四次下穿。bash tools/build_playtest.sh check 通过两包启动和三种反例，python3 -B -m unittest discover -s tools/tests 通过 9 项。
+- 遗留　图形专项使用软件渲染，实际设备性能留给 AN03。图形测试主动停止音乐后退出正常，初始菜单仍有历史对象释放提示，未处理 AUD01。未重建 Windows 包。
+- 额度　未知，平台无可信余额读数，按不足处理，推送核验后暂停。
+- 下一步　队列优先 AI03，参考 prototype/FACTORY_BOSS_WINDOWS.md 测首领跨周期和结算。地图动画 AN02 可独立从 prototype/scripts/repair_lab.gd 的背景绘制与泄压口提示开始。

@@ -24,6 +24,7 @@ var player: FeelPlayer
 var boss: Hellbat
 var world: Node2D
 var machinery: Node2D
+var belt_ticks := 0
 var clear := false
 var hud := Control.new()
 var layer := 2
@@ -51,6 +52,7 @@ func _enter(index: int) -> void:
 	zone = index
 	layer = 2
 	gate_ticks = 0
+	belt_ticks = 0
 	if world: world.free()
 	world = Node2D.new()
 	add_child(world)
@@ -63,7 +65,7 @@ func _enter(index: int) -> void:
 	world.add_child(scenery)
 	map.build(world)
 	machinery = Node2D.new()
-	machinery.draw.connect(_draw_machinery)
+	machinery.draw.connect(_draw_machinery.bind(scenery.texture))
 	world.add_child(machinery)
 	for spec in PADS.get(zone,[]):
 		var pad := OneWayPlatform.new()
@@ -123,7 +125,8 @@ func _locked() -> bool:
 func _physics_process(_delta: float) -> void:
 	if clear: return
 	elapsed += 1
-	if elapsed % 3 == 0 and (map.belts or zone == 12): machinery.queue_redraw()
+	belt_ticks += 1
+	if elapsed % 3 == 0 and zone == 12: machinery.queue_redraw()
 	if player.death_ticks: return
 	var feet := player.position+Vector2(0,15)
 	for rect in map.hazards:
@@ -161,6 +164,11 @@ func _present() -> void:
 		pos.y = move_toward(camera.position.y,y,6) if absf(camera.position.y-y)<200 else y
 		if layer != 2: pos.x = maxf(pos.x,360)
 	camera.position = Vector2(clampf(pos.x,120,camera.limit_right-120),clampf(pos.y,80,map.size.y-80)).round()
+	if not map.belts.is_empty():
+		var view := Rect2(camera.get_screen_center_position() - Vector2(120,80), Vector2(240,160))
+		for belt in map.belts:
+			if belt.advance(belt_ticks, view):
+				machinery.queue_redraw()
 	hud.queue_redraw()
 
 func _draw() -> void:
@@ -171,14 +179,9 @@ func _draw() -> void:
 			draw_rect(Rect2(x+4,y,36,28),Color("1c2c40"))
 			draw_rect(Rect2(x+6,y+2,12,2),Color("395565"))
 
-func _draw_machinery() -> void:
-	for rect in map.belts:
-		var direction := 1 if map.grid[Vector2i(rect.position/16)] == Map.EAST else -1
-		var offset := (elapsed/3*direction) & 15
-		for i in int(rect.size.x/16):
-			var point: Vector2 = rect.position + Vector2(i*16+offset,6)
-			machinery.draw_line(point-Vector2(2*direction,2),point,UI.ACCENT)
-			machinery.draw_line(point-Vector2(2*direction,-2),point,UI.ACCENT)
+func _draw_machinery(atlas: Texture2D) -> void:
+	for belt in map.belts:
+		belt.draw(machinery, atlas)
 	if zone == 12:
 		machinery.draw_rect(Rect2(184,157,40,3),UI.ACCENT)
 		for i in 3:
