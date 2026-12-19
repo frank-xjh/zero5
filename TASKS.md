@@ -20,7 +20,7 @@
 | AI04 | P0 | 已完成 | Claude | 第 09 区传送带守卫越界 | scripts/rmz_classic_enemy.gd、tests/factory_conveyor_test.gd | QA01 | 出生点等待 20 秒、接近和重试后均不越界超过 1 px，玩家随带运动及通关正常 | 中 | 2026-12-17T14:56:53Z |
 | AI01 | P1 | 已完成 | Codex | 守卫开火前重查视线 | scripts/factory_guard.gd [任务书](tasks/AI01.md)、scripts/rmz_classic_enemy.gd | QA01 | 遮挡或离屏取消射击，站姿可反击 | 中 | 2026-12-19T10:13:28Z |
 | AI02 | P1 | 已完成 | Codex | 首领攻击预警和恢复窗口 | scripts/factory_hellbat.gd | DEV03 | 半血前后均可闪避，冲刺结束能近战反击 | 中 | 2026-12-19T17:45:22Z |
-| AN01 | P1 | 待领取 | — | 地图动画一 · 传送带带面与滚轮 | scripts/repair_lab.gd 中 _draw_machinery [任务书](tasks/AN01.md)、scripts/runtime/factory_map.gd | AI04 | 双向带面按地面速度滚动，端点不越界，跨帧率一致，站立随带与下穿通过 | 中 | — |
+| AN01 | P1 | 进行中 | Codex | 地图动画一 · 传送带带面与滚轮 | scripts/repair_lab.gd 中 _draw_machinery [任务书](tasks/AN01.md)、scripts/runtime/factory_map.gd | AI04 | 双向带面按地面速度滚动，端点不越界，跨帧率一致，站立随带与下穿通过 | 中 | — |
 | AI03 | P1 | 待领取 | — | 首领两阶段回归 | tests/repair_lab_test.gd | AI02 | 覆盖散射、冲刺、重试及击败后停止伤害 | 中 | — |
 | AN02 | P1 | 待领取 | — | 地图动画二 · 工厂背景机械与泄压口 | scripts/repair_lab.gd 中 _draw 和 _draw_machinery | AN01 | 08 区装配线和 13 区泄压口各完成一个循环，保留落点、危险物、敌弹和 HUD 可读性 | 中 | — |
 | AN03 | P1 | 待领取 | — | 地图动画回归与性能复核 | tests/factory_machinery_test.gd | AN02 | 四档帧率、暂停、重试及切区复测，记录动画前后帧耗时和节点数，15 区原回放通过 | 中 | — |
