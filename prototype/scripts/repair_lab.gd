@@ -47,7 +47,7 @@ var scroll_to := Vector2.ZERO
 var walk_from := Vector2.ZERO
 var walk_to := Vector2.ZERO
 var old_world: Node2D
-# The other half of each door's wall column, cut from the neighbouring map.
+var old_size := Vector2i.ZERO
 var music := AudioStreamPlayer.new()
 
 @onready var camera: Camera2D = $Camera2D
@@ -62,7 +62,7 @@ func _ready() -> void:
 	var view := preload("res://scripts/runtime/stage_view.gd").new()
 	view.present.connect(_present)
 	add_child(view)
-	if not door_art.read():
+	if not door_art.read() or not Map.Guard.load_frames():
 		_invalid_data()
 		return
 	_enter(0)
@@ -235,11 +235,11 @@ func _door_step() -> void:
 # The next map is built at the origin; the map being left moves to its far
 # side of the seam, so both share one door while the camera crosses it.
 func _scroll(source_id: int) -> void:
-	if source_id != world.get_instance_id() or door_phase != Door2D.OPEN: return
+	if source_id != world.get_instance_id() or door_phase != Door2D.OPEN or gate_ticks == 0: return
 	var left_world := world
 	var left_passage := passage
 	var left_player := player
-	var left_size := map.size
+	old_size = map.size
 	var from_player := player.position
 	var from_camera := camera.get_screen_center_position()
 	var airborne := player.door_airborne
@@ -248,13 +248,14 @@ func _scroll(source_id: int) -> void:
 	var shift := Vector2(0, Map.ZONES[zone+1][2].y) - left_passage.exit_seam()
 	_enter(zone+1, from_player.x - from_camera.x + 120, true)
 	left_world.position = shift
-	left_player.visible = false
 	left_passage.show_exit = false
 	left_passage.queue_redraw()
 	player.begin_door_2d(airborne)
 	player.facing = 1
 	# Same pose on both sides of the seam.
 	player.run_gait_tick = left_player.run_gait_tick
+	# This deferred handoff needs only one active player and reset listener.
+	left_player.free()
 	_hold(world, true)
 	walk_from = from_player + shift
 	walk_to = Vector2(Map.ZONES[zone][2].x, walk_from.y)
@@ -264,7 +265,7 @@ func _scroll(source_id: int) -> void:
 	scroll_to = _camera_target(Vector2(walk_to.x, Map.ZONES[zone][2].y - 15))
 	camera.limit_left = mini(camera.limit_left, int(shift.x))
 	camera.limit_top = mini(0, int(shift.y))
-	camera.limit_bottom = maxi(map.size.y, int(shift.y) + left_size.y)
+	camera.limit_bottom = maxi(map.size.y, int(shift.y) + old_size.y)
 	scroll_from = (from_camera + shift).round()
 	camera.position = scroll_from
 	scroll_ticks = maxi(1, ceili(scroll_from.distance_to(scroll_to) / SCROLL_SPEED))
@@ -291,6 +292,7 @@ func _finish_door() -> void:
 	if old_world:
 		old_world.queue_free()
 		old_world = null
+		queue_redraw()
 	_room_limits()
 	door_phase = Door2D.NONE
 	_hold(world, false)
@@ -338,10 +340,19 @@ func _present() -> void:
 	hud.queue_redraw()
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO,map.size),Color("17243a"))
-	for x in range(0,map.size.x,48):
+	# Both foreground maps have transparent tiles. Keep the old wall in its
+	# own coordinate system until the camera leaves the seam.
+	if old_world:
+		draw_set_transform(old_world.position)
+		_draw_wall(old_size)
+		draw_set_transform(Vector2.ZERO)
+	_draw_wall(map.size)
+
+func _draw_wall(size: Vector2i) -> void:
+	draw_rect(Rect2(Vector2.ZERO,size),Color("17243a"))
+	for x in range(0,size.x,48):
 		draw_rect(Rect2(x,0,44,map.size.y),Color("233448"))
-		for y in range(0,map.size.y,32):
+		for y in range(0,size.y,32):
 			draw_rect(Rect2(x+4,y,36,28),Color("1c2c40"))
 			draw_rect(Rect2(x+6,y+2,12,2),Color("395565"))
 

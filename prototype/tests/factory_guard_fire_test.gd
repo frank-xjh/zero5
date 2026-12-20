@@ -146,6 +146,20 @@ func _edges() -> void:
 		_pan(sample[0])
 		_check(guard._target_in_front(126,42) == sample[1], "edge offset=%s expected=%s" % sample)
 
+func _check_patrol_frames() -> void:
+	# The flat export had black bands through the torso in all four walk poses.
+	var cached := guard.LIBRARY.load_motion(&"pantheon_hunter",9)
+	_check(guard._motion != cached and guard._motion.tick_track == cached.tick_track, "motion cache or timing changed")
+	for frame in [11,12,13,14]:
+		var image := guard._motion.frames[frame].get_image()
+		_check(image.get_pixel(0,0).a == 0, "opaque frame margin")
+		for y in range(24,29):
+			var count := 0
+			for x in range(25,44):
+				var pixel := image.get_pixel(x,y)
+				if pixel.a > 0 and pixel != Color.BLACK: count += 1
+			_check(count >= 15, "missing torso pixels in frame %d row %d" % [frame,y])
+
 func _run() -> void:
 	root.get_node("SessionService").save_path = "user://factory_guard_fire_test.json"
 	if not Factory.available():
@@ -153,6 +167,8 @@ func _run() -> void:
 		quit(1)
 		return
 	await _control(false)
+	await _setup("patrol art")
+	_check_patrol_frames()
 	await _control(true)
 	for reason in ["wall", "muzzle", "player", "hud", "below"]:
 		await _interrupt(reason, 0)

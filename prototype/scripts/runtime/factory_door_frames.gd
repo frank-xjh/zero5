@@ -2,8 +2,8 @@ extends RefCounted
 
 const ROOT := "res://assets_local/rmz3_world/actors/static/door_2d/blue/"
 const SOURCES := [ROOT+"metasprite.json", ROOT+"sequence.json", ROOT+"sheet.png"]
-const PIVOT := Vector2i(24,80)
-const SIZE := Vector2i(40,96)
+const PIVOT := Vector2i(21,80)
+const SIZE := Vector2i(42,96)
 const OPEN := 2
 const CLOSE := 3
 var frames: Array[Texture2D] = []
@@ -26,8 +26,21 @@ func read() -> bool:
 	# All four operational tracks reference only sheet 0 (frames 0..15).
 	frames.clear()
 	tracks.clear()
+	var records: Array = poses.data.slice(0,16)
+	for record in records:
+		# Mirror the housing only. Poses 5 and 7 already carry center bars
+		# spanning both sides of the pivot. Drawing them twice erases detail.
+		var parts := []
+		for part in record.subsprites:
+			parts.append(part)
+			if int(part.tileNum) in [8,24]: continue
+			var other: Dictionary = part.duplicate()
+			other.x = -int(part.x)-int(part.size[0])
+			other.xflip = not part.xflip
+			parts.append(other)
+		record.subsprites = parts
 	if not preload("res://scripts/runtime/factory_frames.gd").compose(
-			poses.data.slice(0,16), [sheet], SIZE, PIVOT, frames): return false
+			records, [sheet], SIZE, PIVOT, frames): return false
 	for sequence in commands.data.slice(0,4):
 		var track := PackedByteArray()
 		if sequence.is_empty() or sequence.back().duration != 255: return false

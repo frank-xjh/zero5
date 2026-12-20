@@ -50,7 +50,8 @@ func _door_crossing(z: int) -> void:
 		await physics_frame
 		opened += 1
 		_check(door.opening == opened, "motion skipped or repeated")
-		_check(p.position == held and p.run_gait_tick == gait and p.velocity == Vector2.ZERO, "player moved while paused")
+		var active: FeelPlayer = stage.player
+		_check(active.global_position == a_world.position + held and active.run_gait_tick == gait and active.velocity == Vector2.ZERO, "player moved while paused")
 		# The room shows its own half of the wall and the door, never the next map.
 		if stage.zone == z: _check(_view_right(stage) <= door.width, "view passes the seam while opening")
 		trace = (trace*31 + door.art.tracks[2][door.opening-1]) % 1000000007
@@ -59,7 +60,8 @@ func _door_crossing(z: int) -> void:
 	if stage.zone != z+1: return
 	var entry: Passage = stage.passage
 	var b: FeelPlayer = stage.player
-	_check(stage.old_world == a_world and is_instance_valid(a_world) and not p.visible, "left map not kept beside the seam")
+	_check(stage.old_world == a_world and is_instance_valid(a_world), "left map not kept beside the seam")
+	_check(not is_instance_valid(p) and get_nodes_in_group("player") == [b], "old player still registered during scroll")
 	_check(a_world.position + door.exit_seam() == entry.entry_seam(), "the two maps do not share one seam")
 	_check(not door.show_exit and entry.entry_open and entry.incoming == ROUTE[z], "more than one door at the seam")
 	_check(stage.world.process_mode == Node.PROCESS_MODE_DISABLED and b.door_2d and b.door_walk, "next map not paused")
@@ -227,10 +229,15 @@ func _cancel() -> void:
 	_check(stage.zone == 1 and stage.passage.arrival == 0 and stage.camera.offset == Vector2.ZERO, "retry carried camera offset")
 
 func _press_retry() -> void:
+	var before: int = stage.retries
+	var phase: int = stage.door_phase
 	Input.action_press("reset_lab")
 	await physics_frame
 	Input.action_release("reset_lab")
 	for i in 4: await physics_frame
+
+	_check(stage.retries == before + 1, "phase %d counted %d retries for one R" % [phase,stage.retries-before])
+	_check(get_nodes_in_group("player") == [stage.player], "retry left multiple players")
 
 func _airborne() -> void:
 	stage._enter(4)

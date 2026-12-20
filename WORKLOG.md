@@ -211,3 +211,13 @@
 - 遗留　门的右半边由镜像补出，没有单独的原始数据。卷轴速度、触门位置和控制交还时点仍为项目参数。
 - 额度　未知，平台未提供可信剩余额度读数，按不足处理，推送核验后暂停。
 - 下一步　LV03 从 prototype/scripts/runtime/factory_map.gd 核对 03–19 屏开口和梯口，同时确认六处门两侧拼缝来源。
+
+## 2026-12-20T07:48:41Z | ART03 | Claude | 已完成
+- 开始时间　2026-12-20T02:30:58Z
+- 基线　Claude 的 ART03 领取提交 9bc4a3b，提交 44ce53a 至 0e69829。Codex 在 review/ART03-0e69829 审核，保留 Claude 为任务负责人。
+- 改动　Codex 复现旧角色响应 R、背景随切区变黑及守卫跑动躯干缺失。保留双图共门和动作时序，交接后释放旧角色，保留旧背景至卷轴结束。按部件拼接门扇，中心横条只绘制一次。锁标移到上方。工厂守卫在部件叠加前处理透明色，保留共享动作缓存。
+- 文件　prototype/scripts/repair_lab.gd 管理旧图及角色，scripts/runtime 下的 factory_passage.gd、factory_door_frames.gd、factory_map.gd 处理门和资源，scripts/factory_guard.gd 修复守卫。补连接、门扇布局、守卫测试及路线、重试、素材文档。
+- 验证　原提交通过快速套件，新增检查复现六处旧玩家残留和两处重复重试。修复后 bash tools/cloud_smoke.sh 通过 17 项，bash tools/run_foundation_tests.sh 通过 41 项，python3 -B -m unittest discover -s tools/tests 通过 9 项。四档过门与重试回放分别通过 3,304 和 697 项，门扇布局 60 FPS 通过 4,509 项。bash tools/build_playtest.sh check 两包通过且三份反例被拒。六处门分别采集前后画面，核对 06 区背景、13 区守卫及 60 FPS 实机回放，未测 Windows。
+- 遗留　拼缝位置与卷轴速度是项目参数。ART02 仍需完善全姿态明暗背景对照，普通通道同帧重试竞态未复现。
+- 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
+- 下一步　按队列推进 LV03，从 prototype/scripts/runtime/factory_map.gd 核对 03–19 屏开口、梯口与现用连接，标出有数据支持的连接、推断与项目适配。

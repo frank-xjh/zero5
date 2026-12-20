@@ -154,25 +154,18 @@ func _seam_door(entry: bool) -> void:
 		track = Door.OPEN
 		tick = opening-1
 	var seam := entry_seam() if entry else exit_seam()
-	var pivot := Vector2i(int(seam.x) + leaf_offset(), int(seam.y))
-	# The export holds the left half of the door, everything left of the pivot.
-	# The right half is the same pose mirrored about the pivot.
+	var pivot := Vector2i(seam)
 	var pose := art.pose(track,tick)
 	draw_texture(pose, Vector2(pivot - Door.PIVOT))
-	draw_set_transform(Vector2(pivot), 0, Vector2(-1,1))
-	draw_texture(pose, -Vector2(Door.PIVOT))
-	draw_set_transform(Vector2.ZERO)
 	drawn[entry] = {"frame": art.tracks[track][clampi(tick,0,art.tracks[track].size()-1)],
-			"pivot": pivot, "seam": Vector2i(seam), "halves": 2}
+			"pivot": pivot, "seam": Vector2i(seam), "texture": pose}
 	if not entry and locked:
-		var x := int(seam.x) - 24
-		var y := int(seam.y)
+		var x := int(seam.x) - 10
+		var y := int(seam.y) - 64
+		_box(x-6,y-31,13,16,DARK)
 		_box(x-4,y-24,9,7,RED)
 		draw_rect(Rect2(x-3,y-29,7,7),RED,false,2)
 		_box(x,y-22,1,3,DARK)
-
-static func leaf_offset() -> int:
-	return 0
 
 func _box(x: int, y: int, w: int, h: int, color: Color) -> void:
 	draw_rect(Rect2(x,y,w,h), color)

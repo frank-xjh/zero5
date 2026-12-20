@@ -40,16 +40,17 @@ func _opaque(frame: int) -> Array:
 # Returns the broken rules for a leaf drawn with this pivot at this seam.
 func _faults(frame: int, pivot: Vector2i, seam: Vector2i, halves := 2, mirrored := false) -> Array:
 	var faults := []
-	if pivot != seam + Vector2i(Passage.leaf_offset(), 0): faults.append("pivot %s off seam %s" % [pivot, seam])
+	if pivot != seam: faults.append("pivot %s off seam %s" % [pivot, seam])
 	var low := 1 << 20
 	var high := -(1 << 20)
 	for at: Vector2i in pixels[frame]:
-		var xs := [pivot.x - at.x - 1 if mirrored else pivot.x + at.x]
-		if halves == 2: xs.append(pivot.x - at.x - 1 if not mirrored else pivot.x + at.x)
-		for x: int in xs:
-			low = mini(low, x)
-			high = maxi(high, x)
-	if pixels[frame].is_empty(): return faults
+		# Inspect the actual composed frame. Do not manufacture a missing
+		# mirror in the test. Crop only for the broken-layout counterexamples.
+		if halves == 1 and at.x >= 0: continue
+		var x := pivot.x - at.x - 1 if mirrored else pivot.x + at.x
+		low = mini(low, x)
+		high = maxi(high, x)
+	if high < low: return ["empty pose"]
 	# A whole door is symmetric about the seam.
 	if low + high != 2*seam.x - 1: faults.append("door not centred on the seam (%d..%d)" % [low, high])
 	# The shut door spans the full 32 px wall column, half in each map.
@@ -61,15 +62,22 @@ func _verify(record: Dictionary, expected: int, seam: Vector2i, label: String) -
 	drawn_frames += 1
 	_check(record.frame == expected, "%s drew frame %d, track says %d" % [label, record.frame, expected])
 	_check(record.seam == seam, "%s drawn at seam %s, expected %s" % [label, record.seam, seam])
-	_check(record.get("halves", 1) == 2, "%s drew half a door" % label)
-	for fault in _faults(record.frame, record.pivot, seam, record.get("halves", 1)):
+	_check(record.texture == stage.door_art.frames[expected], "%s drew the wrong texture" % label)
+	for fault in _faults(record.frame, record.pivot, seam):
 		_check(false, "%s frame %d: %s" % [label, record.frame, fault])
 	trace = (trace*31 + record.frame*977 + record.pivot.x*7 + record.pivot.y) % 1000000007
 
 func _static() -> void:
 	var seam := Vector2i(240, 144)
 	for frame in art.frames.size():
-		_check(_faults(frame, seam + Vector2i(Passage.leaf_offset(), 0), seam).is_empty(), "static frame %d" % frame)
+		_check(_faults(frame, seam, seam).is_empty(), "static frame %d" % frame)
+	# The two asymmetric poses contain a bar across the center line.
+	# Verify that those tiles retain their source orientation.
+	for frame in [5,7]:
+		var img := art.frames[frame].get_image()
+		var reflected := img.duplicate() as Image
+		reflected.flip_x()
+		_check(img.get_data() != reflected.get_data(), "center bar was mirrored twice")
 	# Counter-examples: the rules must reject the layouts this replaced.
 	var bad := 0
 	var shut: int = art.tracks[0][0]
@@ -78,7 +86,7 @@ func _static() -> void:
 	# The former entry leaf was a second, mirrored copy 32 px left of the spawn.
 	if not _faults(shut, Vector2i(40-32, 144), Vector2i(0, 144), 1, true).is_empty(): bad += 1
 	# A door lifted off the shared floor line.
-	if not _faults(shut, seam + Vector2i(Passage.leaf_offset(), -12), seam).is_empty(): bad += 1
+	if not _faults(shut, seam + Vector2i(0,-12), seam).is_empty(): bad += 1
 	# Only the exported half, 8 px past the seam (commits 3f48285 and 32f2ff6).
 	if not _faults(shut, seam, seam, 1).is_empty(): bad += 1
 	var half_open := 0
