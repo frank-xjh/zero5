@@ -619,20 +619,82 @@ func _defeat_under_volley_buster() -> void:
 		if boss.tick == 48: Input.action_release("move_right")
 		await physics_frame
 	_release_all()
-	_check(get_nodes_in_group("scrap_projectile").size() == 3, "expected 3 airborne scrap shots")
+	var enemies: Array[WeakRef] = []
+	for shot in get_nodes_in_group("scrap_projectile"):
+		enemies.append(weakref(shot))
+	_check(enemies.size() == 3, "expected 3 airborne scrap shots")
+	var shots: Array[WeakRef] = []
+	stage.world.child_entered_tree.connect(func(node: Node) -> void:
+		if node is FeelBusterShot:
+			shots.append(weakref(node))
+	)
 	var killed := false
+	var second_in_flight := false
+	var kill_tick := 0
 	for f in 45:
 		if f in [0, 10]: Input.action_press(buster)
 		else: Input.action_release(buster)
 		await physics_frame
 		if boss.hp == 0 and not killed:
 			killed = true
+			kill_tick = boss.tick
+			if shots.size() == 2:
+				var second: FeelBusterShot = shots[1].get_ref()
+				second_in_flight = is_instance_valid(second) and not second.is_queued_for_deletion() \
+					and second.is_in_group("player_buster") and second.can_process() and second.visible
 		if stage.clear:
 			break
 	_release_all()
 	_check(killed and stage.clear, "buster kill did not clear stage")
+	_check(second_in_flight, "second buster missing at defeat; launched=%d" % shots.size())
 	await _assert_post_clear_stable(FeelTuning.MAX_HP, retries_before)
-	print("AI03 defeat_under_volley_buster hp=%d clear=%s" % [player.hp, stage.clear])
+	for ref in enemies + shots:
+		_check(ref.get_ref() == null, "defeated boss scene retained a projectile node")
+	_mix(kill_tick + shots.size())
+	print("AI03 defeat_under_volley_buster kill=F%d launched=%d second_in_flight=%s hp=%d clear=%s" % [
+		kill_tick, shots.size(), second_in_flight, player.hp, stage.clear])
+
+
+# Simulate two rooms in one SceneTree. Group membership is global, even if the
+# projectiles are in different rooms or nested under a projectile container.
+func _projectile_isolation() -> void:
+	label = "projectile_isolation"
+	await _enter_boss_room(true)
+	var other := Node2D.new()
+	stage.add_child(other)
+	var local := Node2D.new()
+	stage.world.add_child(local)
+	var enemy := ScrapProjectile.new()
+	var buster := FeelBusterShot.new()
+	var foreign_enemy := ScrapProjectile.new()
+	var foreign_buster := FeelBusterShot.new()
+	for shot in [enemy, buster, foreign_enemy, foreign_buster]:
+		shot.position = Vector2(-2000, -2000)
+	local.add_child(enemy)
+	local.add_child(buster)
+	other.add_child(foreign_enemy)
+	other.add_child(foreign_buster)
+	var standalone := preload("res://scripts/factory_hellbat.gd").new()
+	standalone.take_damage(36, Vector2.ZERO, "buster")
+	_check(standalone.hp == 0 and not enemy.is_queued_for_deletion(), "detached boss changed an active room")
+	standalone.free()
+	var enemy_ref: WeakRef = weakref(enemy)
+	var buster_ref: WeakRef = weakref(buster)
+	stage.boss.take_damage(36, stage.player.position, "saber")
+	_check(enemy.is_queued_for_deletion() and not enemy.is_in_group("scrap_projectile"),
+		"nested room projectile not retired on the lethal frame")
+	_check(not foreign_enemy.is_queued_for_deletion(), "boss cleared an unrelated room")
+	for _i in 3:
+		await physics_frame
+	_check(stage.clear and enemy_ref.get_ref() == null and buster_ref.get_ref() == null,
+		"room shots were hidden but not freed")
+	_check(is_instance_valid(foreign_enemy) and foreign_enemy.visible and foreign_enemy.can_process()
+		and foreign_enemy.is_in_group("scrap_projectile"), "unrelated enemy shot lost after clear")
+	_check(is_instance_valid(foreign_buster) and foreign_buster.visible and foreign_buster.can_process()
+		and foreign_buster.is_in_group("player_buster"), "unrelated player shot lost after clear")
+	_mix(other.get_child_count())
+	print("AI03 projectile_isolation survivors=%d" % other.get_child_count())
+	other.free()
 
 
 func _defeat_mid_dash() -> void:
@@ -775,6 +837,7 @@ func _run() -> void:
 	await _defeat_under_volley_buster()
 	await _defeat_mid_dash()
 	await _mutual_death_retry()
+	await _projectile_isolation()
 	await _post_clear_actions()
 
 	_check(_read(SAVE) == SAVE_BYTES, "session save file modified")

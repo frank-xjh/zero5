@@ -163,19 +163,6 @@ func _retry() -> void:
 	retries += 1
 	_enter.call_deferred(zone)
 
-func _clear_projectiles() -> void:
-	for group in ["scrap_projectile", "player_buster"]:
-		for shot in get_tree().get_nodes_in_group(group):
-			shot.visible = false
-			shot.process_mode = PROCESS_MODE_DISABLED
-			shot.remove_from_group(group)
-			if shot.has_method("_expire"):
-				shot._expire()
-			else:
-				if shot is Area2D:
-					shot.set_deferred("monitoring", false)
-				shot.queue_free()
-
 func _locked() -> bool:
 	return passage.outgoing == Passage.Kind.LOCK and get_tree().get_first_node_in_group("enemy") != null
 
@@ -204,7 +191,7 @@ func _physics_process(_delta: float) -> void:
 	if boss:
 		if not _retrying and boss.hp == 0:
 			clear = true
-			_clear_projectiles()
+			Hellbat.clear_room_projectiles(world, true)
 			world.process_mode = PROCESS_MODE_DISABLED
 			music.stop()
 			hud.queue_redraw()

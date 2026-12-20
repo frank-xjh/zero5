@@ -262,3 +262,13 @@
 - 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
 - 下一步　主 Agent 审核合并后，决定是否登记泄压室恢复原顺序和灰色竖门换图，并依 spawn.c 刷点表重新判断 REF01 的阻塞条件。队列下一项按 list 重新领取，当前首个候选为 AN02，从 prototype/scripts/repair_lab.gd 的 _draw_machinery 开始。
 - 审核补充　以上为 Claude 在 `1221c42` 的原记录。合入时更正门位结论，六道门的拼缝一致，项目门脚均比表内刷点向右、向下各偏 16 px。连接测试增至 144 项，结果及反例见 [LV03 核对表](prototype/FACTORY_CONNECTIONS.md#复现)。
+
+## 2026-12-20T21:24:02Z | REV01 | Codex | 已完成
+- 开始时间　2026-12-20T21:17:49Z
+- 基线　main `2517ed5` 已含 Gemini AI03。复核 Claude 的 LV03 领取提交 `f490156` 和分支提交 `1221c42`，在 review/LV03-AI03-integration 以项目身份整合内容，保留两份交接记录。LV03 合入提交 `4f5d04a`。
+- 改动　原连接测试漏报出口抬高 64 px，补测六道门两端的门脚坐标、54 处开口范围及梯列。原首领清场按全局分组删除其他房间的弹体，新增反例在旧版复现 3 项失败。现按房间清理，覆盖嵌套弹体、未入树首领和同树异区，使用弱引用检查实际释放。未改通关路线与战斗数值。
+- 文件　LV03 涉及文件见上条。另改 prototype/scripts/factory_hellbat.gd、prototype/scripts/repair_lab.gd、prototype/tests/factory_boss_regression_test.gd、prototype/FACTORY_BOSS_WINDOWS.md、prototype/RUNTIME_AND_LAYOUT.md、ROADMAP.md 和三份交接记录。
+- 验证　Linux Godot 4.7 的 cloud_smoke.sh 19 项、隔离存档 run_foundation_tests.sh 44 项、Python 工具 9 项全部通过。build_playtest.sh check 验证本地包 2,960 文件和便携包 143 文件，3 份误打包样例均被拒绝。连接 144 项，摘要 4289801279，独立副本抬高 L04 出口后准确报错。30、60、120、144 FPS 首领回归各 2,802 项，摘要 86542259。F106 击杀时第二发仍在飞行，异区两发均保留。独立场景复测也通过。AI02 摘要 966643034，过门摘要 132248197。
+- 遗留　原版门的触发框、事件条件和检查点仍未确认。初始菜单快速退出仍有 4 个 ObjectDB 实例未释放警告。本轮无窗口测试，未验证 Windows，未发布构建。
+- 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
+- 下一步　AN02 从 prototype/scripts/repair_lab.gd 的 _draw_machinery 检查 08、13 区背景机械的可见范围，再分别制作循环。预留画面检查、四档回放和打包隔离时间。

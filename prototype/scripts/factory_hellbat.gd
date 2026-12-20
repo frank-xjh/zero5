@@ -66,18 +66,25 @@ func take_damage(amount: int, _source: Vector2, _kind: String) -> void:
 			_body_shape.set_deferred("disabled", true)
 		if is_instance_valid(_contact_shape):
 			_contact_shape.set_deferred("disabled", true)
-		_clear_projectiles()
+		clear_room_projectiles(get_parent())
 	queue_redraw()
 
-func _clear_projectiles() -> void:
-	if not is_inside_tree(): return
-	for shot in get_tree().get_nodes_in_group("scrap_projectile"):
+# The boss and its shots share the room created by RepairLab. An isolated
+# boss can also be unattached, or live directly beside its shots under root.
+static func clear_room_projectiles(room: Node, include_player := false) -> void:
+	if not is_instance_valid(room) or not room.is_inside_tree(): return
+	var recurse := room != room.get_tree().root
+	for shot: Area2D in room.find_children("*", "Area2D", recurse, false):
+		var enemy := shot.is_in_group(&"scrap_projectile")
+		if not enemy and not (include_player and shot.is_in_group(&"player_buster")):
+			continue
 		shot.visible = false
 		shot.process_mode = PROCESS_MODE_DISABLED
-		shot.remove_from_group("scrap_projectile")
-		if shot.has_method("_expire"):
+		shot.remove_from_group(&"scrap_projectile" if enemy else &"player_buster")
+		if shot is ScrapProjectile:
 			shot._expire()
 		else:
+			shot.set_deferred("monitoring", false)
 			shot.queue_free()
 
 func _physics_process(_delta: float) -> void:
