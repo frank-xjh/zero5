@@ -15,6 +15,7 @@ var player: FeelPlayer
 var boss: ScrapBehemoth
 var art := Art.new()
 var hud := Control.new()
+var gauges := preload("res://scripts/runtime/health_gauges.gd").new()
 var settings_menu := SettingsMenu.new()
 var overlay := CollisionDebugOverlay.new()
 var gates: Array[RoomDoor] = []
@@ -79,6 +80,7 @@ func _ready() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.draw.connect(_draw_hud)
 	$Interface.add_child(hud)
+	$Interface.add_child(gauges)
 	settings_menu.size = Vector2(240,160)
 	settings_menu.bind_settings(get_node("/root/SettingsService"))
 	settings_menu.close_requested.connect(_close_menu)
@@ -291,6 +293,10 @@ func _physics_process(_delta: float) -> void:
 		_start_fight()
 
 func _present() -> void:
+	if in_arena and is_instance_valid(boss) and not clear:
+		gauges.present(player, boss.hp, ScrapBehemoth.MAX_HP, boss.armor_plates)
+	else:
+		gauges.present(player)
 	var target := 1800.0 if in_arena else clampf(player.position.x+24,120,1800)
 	camera.position.x = roundf(move_toward(camera.position.x,target,9))
 	art.scroll = roundi(camera.position.x)-120
@@ -329,6 +335,7 @@ func _victory(_boss: ScrapBehemoth) -> void:
 	save_ok = session.last_error.is_empty()
 
 func _show_results() -> void:
+	gauges.hide()
 	music.stop()
 	finish_delay = 0
 	get_tree().paused = true
@@ -404,16 +411,9 @@ func _draw_hud() -> void:
 		_draw_results()
 		return
 	hud.draw_rect(Rect2(0,0,240,17),Color("0c1329ed"))
-	for i in 16:
-		hud.draw_rect(Rect2(6+i*4,5,3,7), (UI.ACCENT if player.hp > 4 else Color("ff6251")) if player.hp > i else UI.EDGE)
-	UI.text(hud,"%02d  %s" % [sector+1,SECTORS[sector]],Vector2(80,12),9)
-	UI.text(hud,"磁轨 %d/3" % relays,Vector2(191,12),8,UI.ACCENT)
+	UI.text(hud,"%02d  %s" % [sector+1,SECTORS[sector]],Vector2(8,12),9)
+	UI.text(hud,"磁轨 %d/3" % relays,Vector2(176,12),8,UI.ACCENT)
 	if in_arena and is_instance_valid(boss):
-		hud.draw_rect(Rect2(47,148,146,10),UI.INK)
-		for i in 32:
-			hud.draw_rect(Rect2(56+i*4,151,3,4),Color("ff875c") if boss.hp>i else UI.EDGE)
-		for i in boss.armor_plates:
-			hud.draw_rect(Rect2(56+i*32,148,30,2),Color("ffe096"))
 		if boss.current_state == ScrapBehemoth.State.RECOVER:
 			UI.text(hud,"核心暴露",Vector2(101,30),9,UI.ACCENT)
 	if not in_arena or message_ticks > 0:

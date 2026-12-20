@@ -6,7 +6,7 @@ var settings_menu: SettingsMenu
 var manual_paused := false
 var hitstop_ticks := 0
 var camera: Camera2D
-var _hud: Control
+var gauges := preload("res://scripts/runtime/health_gauges.gd").new()
 
 func _ready() -> void:
 	process_physics_priority = FrameSnapshot.Phase.STAGE
@@ -67,10 +67,14 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
-	_hud = Control.new()
+	var _hud := Control.new()
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud.draw.connect(_draw_hud)
+	_hud.draw.connect(_draw_hud.bind(_hud))
 	layer.add_child(_hud)
+	layer.add_child(gauges)
+	var view := preload("res://scripts/runtime/stage_view.gd").new()
+	view.present.connect(gauges.present.bind(player))
+	add_child(view)
 	settings_menu = SettingsMenu.new()
 	settings_menu.size = Vector2(240,160)
 	settings_menu.bind_settings(get_node("/root/SettingsService"))
@@ -96,7 +100,6 @@ func _physics_process(_delta: float) -> void:
 		if hitstop_ticks == 0 and not manual_paused:
 			get_tree().paused = false
 	camera.position.x = clampf(roundf(player.position.x), 120, 600)
-	_hud.queue_redraw()
 
 func _hit(label: String) -> void:
 	hitstop_ticks = maxi(hitstop_ticks, FeelTuning.hitstop_for(label))
@@ -126,10 +129,10 @@ func _draw() -> void:
 	UI.text(self, "移动平台",Vector2(465,47),10,UI.ACCENT)
 	UI.text(self, "尖刺",Vector2(566,116),9,UI.MUTED)
 
-func _draw_hud() -> void:
-	UI.panel(_hud, Rect2(4,4,232,17))
-	UI.text(_hud, "生命 %02d / 16" % player.hp, Vector2(10,16),9,UI.ACCENT)
-	UI.text(_hud, "交互训练   Esc 菜单",Vector2(119,16),9,UI.MUTED)
+func _draw_hud(hud: Control) -> void:
+	UI.panel(hud, Rect2(4,4,232,17))
+	UI.text(hud, "交互训练",Vector2(10,16),9,UI.ACCENT)
+	UI.text(hud, "Esc 菜单",Vector2(187,16),9,UI.MUTED)
 
 
 func _notification(what: int) -> void:

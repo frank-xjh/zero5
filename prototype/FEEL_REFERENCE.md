@@ -88,7 +88,7 @@ Overlay 直接读取 `CollisionShape2D`、`CollisionPolygon2D` 的画布变换�
 
 私人测试版从 `assets_local/rmz3_hud/hp_gauge.png` 读取 RMZ3 的 `16 × 760` HUD 图集。`rmz_hud_gauge_layout.gd` 保留原 tile ID 和 `8 × 8` 网格：玩家血条固定在左侧 X=`0`，Boss 血条固定在右侧 X=`224`；玩家每格 4 HP，并按最大血量改变顶部位置，Boss 每层为 32 HP、共 8 段。玩家 Rank、主/副武器图标和 Boss 装甲标记也由同一布局模块给出。
 
-`ferric_hud.gd` 在关卡开始时绘制玩家条；只有 `set_boss_active(true)` 后才绘制 Boss 条。Feel Lab 仍保留原有 `FeelDebugHud` 对象和训练假人数据，但面板默认隐藏，只在 `F1` 调试模式显示；正常画面只保留 Ferric HUD 的玩家/Boss 原版纵条，且 Boss 受伤不会占用训练假人的读数。图集缺失时退回代码绘制的简化血量显示。来源、哈希和重建命令见 [ASSET_INVENTORY.md](ASSET_INVENTORY.md)。
+`ferric_hud.gd` 继承[共用血条控件](scripts/runtime/health_gauges.gd)，在关卡开始时绘制玩家条，只有 `set_boss_active(true)` 后才绘制 Boss 条。其他关卡的接入方式和测试见[纵向血条](RUNTIME_AND_LAYOUT.md#纵向血条)。Feel Lab 仍保留原有 `FeelDebugHud` 对象和训练假人数据，但面板默认隐藏，只在 `F1` 调试模式显示；正常画面只保留 Ferric HUD 的玩家/Boss 原版纵条，且 Boss 受伤不会占用训练假人的读数。图集缺失时退回代码绘制的简化血量显示。来源、哈希和重建命令见 [ASSET_INVENTORY.md](ASSET_INVENTORY.md)。
 
 ## 专项回归
 

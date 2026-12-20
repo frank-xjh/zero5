@@ -20,6 +20,7 @@ var ticks := 0
 var retries := 0
 var lit := false
 var hud := Control.new()
+var gauges := preload("res://scripts/runtime/health_gauges.gd").new()
 @onready var camera: Camera2D = $Camera2D
 
 func _ready() -> void:
@@ -48,6 +49,7 @@ func _ready() -> void:
 			guards.append(guard)
 			break
 	$Interface.add_child(hud)
+	$Interface.add_child(gauges)
 	hud.draw.connect(_draw_hud)
 	var view := preload("res://scripts/runtime/stage_view.gd").new()
 	view.present.connect(_present)
@@ -83,6 +85,7 @@ func _physics_process(_delta: float) -> void:
 			bolt.queue_free()
 
 func _present() -> void:
+	gauges.present(player)
 	camera.position.x = roundf(clampf(player.position.x + 24, 120, 1320))
 	queue_redraw()
 	hud.queue_redraw()
@@ -126,8 +129,6 @@ func _draw() -> void:
 func _draw_hud() -> void:
 	UI.panel(hud,Rect2(4,4,232,18))
 	UI.text(hud,"海堤接力",Vector2(10,17),10,UI.ACCENT)
-	for i in FeelTuning.MAX_HP:
-		hud.draw_rect(Rect2(60+i*4,10,3,7),UI.ACCENT if i < player.hp else UI.EDGE)
 	UI.text(hud,"%.1f s   %d m" % [ticks/60.0, ceili(maxf(0,FINISH-player.position.x)/16)],Vector2(142,17),9)
 	if clear:
 		UI.panel(hud,Rect2(28,48,184,64))

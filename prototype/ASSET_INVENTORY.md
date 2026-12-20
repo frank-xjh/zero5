@@ -69,7 +69,7 @@
 | 输出 SHA-256 | `60aac061ace6cb74d19b3c6df341169102822ca46d02a88af9e62e8c97cb920f` |
 | 提取脚本 | 项目根目录 `tools/extract_rmz3_hud_assets.sh` |
 
-脚本先核对来源哈希与 `16 × 760` 尺寸，再只把纯黑背景转为透明，不缩放、不重排图块。`scripts/rmz_hud_gauge_layout.gd` 以原始 tile ID 计算玩家左侧血条、Rank/主副武器标记和 Boss 右侧血条；`scripts/ferric_hud.gd` 负责按运行时血量绘制。玩家基础血量按每格 4 HP、最多 8 段处理；Boss 每层 32 HP，并保留多层血量图块。Feel Lab 与 Ferric 切片共用这一 HUD 实现，Boss 未触发时不绘制右侧血条。
+脚本先核对来源哈希与 `16 × 760` 尺寸，再只把纯黑背景转为透明，不缩放、不重排图块。`scripts/rmz_hud_gauge_layout.gd` 以原始 tile ID 计算玩家左侧血条、Rank/主副武器标记和 Boss 右侧血条；[共用血条控件](scripts/runtime/health_gauges.gd)按当前生命值绘制。玩家每段 4 HP、最多 8 段，首领每层 32 HP。各场景的显示规则与[图形测试](RUNTIME_AND_LAYOUT.md#纵向血条)共用同一份图集。便携包不含图集。
 
 从已校验来源树重新生成：
 

@@ -30,6 +30,7 @@ var door_art := Passage.Door.new()
 var belt_ticks := 0
 var clear := false
 var hud := Control.new()
+var gauges := preload("res://scripts/runtime/health_gauges.gd").new()
 var layer := 2
 var zone := 0
 var elapsed := 0
@@ -58,6 +59,7 @@ func _ready() -> void:
 	music.volume_db = -8
 	add_child(music)
 	$Interface.add_child(hud)
+	$Interface.add_child(gauges)
 	hud.draw.connect(_draw_hud)
 	var view := preload("res://scripts/runtime/stage_view.gd").new()
 	view.present.connect(_present)
@@ -320,6 +322,10 @@ func _room_limits() -> void:
 
 func _present() -> void:
 	if not player: return
+	if is_instance_valid(boss) and not clear:
+		gauges.present(player, boss.hp, Hellbat.MAX_HP)
+	else:
+		gauges.present(player)
 	var pos := player.position
 	if zone == 0:
 		if player.ladder != null or player.is_on_floor():
@@ -404,11 +410,7 @@ func _draw_hud() -> void:
 	hud.draw_rect(Rect2(0,0,240,16),Color("091527ed"))
 	UI.text(hud,"%02d/15 %s" % [zone+1,Map.ZONES[zone][0]],Vector2(5,12),9,UI.ACCENT)
 	UI.text(hud,_tip(),Vector2(100,12),9)
-	UI.text(hud,"Esc 返回",Vector2(192,12),9,UI.MUTED)
-	for i in FeelTuning.MAX_HP:
-		hud.draw_rect(Rect2(4+i*4,14,3,2), UI.ACCENT if i < player.hp else UI.EDGE)
-	if boss:
-		hud.draw_rect(Rect2(100,14,boss.hp*2,2),Color("ff795f"))
+	UI.text(hud,"Esc 返回",Vector2(183,12),9,UI.MUTED)
 	if clear:
 		UI.panel(hud,Rect2(34,46,172,68))
 		UI.text(hud,"修理工厂通关",Vector2(83,65),12,UI.ACCENT)
