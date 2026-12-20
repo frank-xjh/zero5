@@ -25,7 +25,7 @@
 | LV05 | P1 | 已完成 | Codex | 工厂二维门按原版动作与角色状态过门 | scripts/repair_lab.gd、scripts/runtime/factory_passage.gd、scripts/player.gd | LV04 | 依据已有原版数据校验开关门时序、过门控制交还与重试，标记未核实项 | 中 | 2026-12-19T19:21:59Z |
 | ART03 | P1 | 已完成 | Claude | 修复过门画面错位与遮挡 | scripts/runtime/factory_passage.gd、scripts/runtime/factory_door_frames.gd | LV05 | 逐帧复核门扇、门牌、前景接缝与角色遮挡，保持原动作时序 | 中 | 2026-12-20T07:48:41Z |
 | HUD01 | P1 | 已完成 | Codex | 恢复玩家与首领纵向血条 | scripts/repair_lab.gd、scripts/foundry.gd、scripts/skyway.gd、scripts/interaction_lab.gd、scripts/ferric_hud.gd、scripts/runtime/health_gauges.gd | DEV03 | 验证左右血条、武器标识、32 点换层、受伤及重试，缺图集时仍可读 | 中 | 2026-12-20T08:26:26Z |
-| LV03 | P1 | 进行中 | Claude | 验证原始房间连接 | scripts/runtime/factory_map.gd | DEV03 | 逐个记录连接证据，区分确定、推断和改编 | 大 | — |
+| LV03 | P1 | 已完成 | Claude | 验证原始房间连接 | scripts/runtime/factory_map.gd [核对表](prototype/FACTORY_CONNECTIONS.md) | DEV03 | 逐个记录连接证据，区分确定、推断和改编 | 大 | 2026-12-20T09:01:10Z |
 | AI03 | P1 | 已完成 | Gemini | 首领两阶段回归 | tests/repair_lab_test.gd、tests/factory_boss_regression_test.gd | AI02 | 覆盖散射、冲刺、重试及击败后停止伤害 | 中 | 2026-12-20T09:26:34Z |
 | AN02 | P1 | 待领取 | — | 地图动画二 · 工厂背景机械与泄压口 | scripts/repair_lab.gd 中 _draw 和 _draw_machinery | AN01 | 08 区装配线和 13 区泄压口各完成一个循环，保留落点、危险物、敌弹和 HUD 可读性 | 中 | — |
 | AN03 | P1 | 待领取 | — | 地图动画回归与性能复核 | tests/factory_machinery_test.gd | AN02 | 四档帧率、暂停、重试及切区复测，记录动画前后帧耗时和节点数，15 区原回放通过 | 中 | — |
@@ -37,7 +37,7 @@
 | AUD01 | P1 | 待领取 | — | 切场和退出音频释放 | scripts/repair_lab.gd 中 music | DEV03 | 图形模式反复进出后无播放残留或资源泄漏日志 | 小 | — |
 | PERF01 | P1 | 待领取 | — | 统计切区耗时 | scripts/repair_lab.gd 中 _enter | DEV03 | 同机记录首进与重试耗时，列出最慢三区和复现条件 | 中 | — |
 | OPS02 | P1 | 待领取 | — | Windows 源码启动复核 | ../CLOUD_START.md | DEV04、Windows | 新克隆恢复并从源码进工厂，注明快照包版本差异 | 小 | — |
-| REF01 | P2 | 阻塞 | — | 原始刷怪与事件对照 | RUNTIME_AND_LAYOUT.md | 缺原始事件和刷怪表 | 收到来源后逐区列出位置、触发条件和差异 | 大 | — |
+| REF01 | P2 | 阻塞 | — | 原始刷怪与事件对照 | RUNTIME_AND_LAYOUT.md | 待核实事件触发条件和检查点 | 收到来源后逐区列出位置、触发条件和差异 | 大 | — |
 | ED00 | P2 | 已完成 | Codex | 人与 AI 协作的关卡编辑器规划 | ../tasks/EDITOR.md | OPS05 | 明确对象边界、首个可玩样例与后续分工，验证队列依赖和互斥 | 中 | 2026-12-20T08:06:57Z |
 | EXT01 | P2 | 待领取 | — | 抽取可复用分区配置 | scripts/runtime/factory_map.gd、scripts/repair_lab.gd、scripts/runtime/factory_passage.gd [任务书](tasks/EDITOR.md#ext01) | QA01、QA02、QA03 | 新增最小测试区无需修改通用流程，原路线仍通过 | 大 | — |
 | ED01 | P2 | 待领取 | — | 定义可编辑对象及坐标规范 | ../tools/level/catalog.json、../levels/demo.tmj [任务书](tasks/EDITOR.md#ed01) | ED00、EXT01、LV03、LV01、LV02、AI03、AN03 | 原创两屏地图和类型表能表达出生、地形、踏板、守卫及出口，列出未支持对象 | 中 | — |
@@ -66,9 +66,9 @@
 
 ## 可直接分给其他 AI 的工作
 
-- **关卡 AI** 先做 LV03，依据[门与通道表](prototype/FACTORY_PASSAGES.md)核对原始连接。之后按 [QA02 风险清单](prototype/FACTORY_JUMP_AUDIT.md)做 LV01，先复测 09 区第一跳。
+- **关卡 AI** 按 [QA02 风险清单](prototype/FACTORY_JUMP_AUDIT.md)做 LV01，先复测 09 区第一跳。LV03 的[原始连接核对](prototype/FACTORY_CONNECTIONS.md)列出泄压室顺序、回收井出口、门色和装卸廊镜头等改编项，需要改路线时由主 Agent 另行登记。
 - **地图动画 AI** 按 [动画计划](ROADMAP.md#地图背景动画)参考 [AN01 实测](prototype/FACTORY_MACHINERY.md) 做 AN02。AN03 复核视觉与性能。
-- **美术检查 AI** 做 ART01，记录编号和坐标，私有截图只在授权环境保存。
+- **美术检查 AI** 做 ART01，优先核对 [LV03 列出的图块集差异](prototype/FACTORY_CONNECTIONS.md#冲突与疑问)，记录编号和坐标，私有截图只在授权环境保存。
 - **工程 AI** 在有 Windows 实机的环境做 OPS02，对照源码版与快照版的启动入口。
 - **性能 AI** 做 PERF01，先用外部测试脚本采样，不与关卡 AI 同改场景控制器。
 

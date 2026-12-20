@@ -251,3 +251,14 @@
 - 遗留　Buster 受 Area2D.body_entered 物理刷新顺序制约，同帧若已被弹体击中仍按当帧顺序扣血，首领归零后后续帧不再产生伤害。无界面测试不证明实机视觉与音乐听感，AUD01 与 Windows 实机验收保持原记录。
 - 额度　未知，平台未提供可信账号余额读数，按不足处理，推送核验后暂停。
 - 下一步　LV03 正由 Claude 进行中；队列下一项建议领取 AN02，从 prototype/scripts/repair_lab.gd 的 _draw 与 _draw_machinery 入手，为 08 区装配线与 13 区泄压口实现低对比度背景循环动画并保留前景可读性。
+
+## 2026-12-20T09:01:10Z | LV03 | Claude | 已完成
+- 开始时间　2026-12-20T08:30:54Z
+- 基线　main f490156，领取凭据 f4901567ae4b4b433d3007592daeede2db5907f0 核验通过。会话指定工作分支 claude/project-update-tasks-2n8w6b，作用等同领取输出的 agent/Claude-LV03-f4901567。收尾前快进到 main 76f2b0a（AI03 claim Gemini）并再次核验。
+- 改动　只读取社区逆向仓库固定提交 2a28700e 中修理工厂的地形排布表 sChunkMap1、镜头滚动类型 sScreenBehavior 和刷点表，结合本地 screen 与 metatile_attr 逐条核对拼缝。51 屏在原版镜头可见区各有唯一位置，14 区为原版排布的整块截取，泄压室 49、50 上下颠倒。区内 40 处相邻有 39 处确定、1 处改编。14 处区间连接两端都是原版相邻屏，六道门与原版二维门刷点重合，镜头也在这六处切换。另记回收井出口方向、拆区重建、门色、装卸廊镜头边界、坑底等效、首领区上方、可破坏地板、赛博空间门和图块集差异。未改玩法。
+- 文件　新增 prototype/FACTORY_CONNECTIONS.md 连接核对表，prototype/tests/factory_connection_test.gd 及 UID，登记到 tools/cloud_smoke.sh。更新 factory_map.gd 的 ZONES 注释，FACTORY_PASSAGES.md、RUNTIME_AND_LAYOUT.md、ROADMAP.md、AGENTS.md、CLOUD_START.md 和三份记录。
+- 验证　Linux Godot 4.7 运行 bash tools/cloud_smoke.sh 通过 18 项，四档回放摘要与改动前相同。新测试 84 项检查 0 失败，摘要 4101999071，六个反例均被报告。把记录表改错的临时副本按预期失败，副本已删除。隔离存档 bash tools/run_foundation_tests.sh 通过 43 项，python3 -B -m unittest discover -s tools/tests 通过 9 项。文档本地链接、锚点和表格列数检查通过。未改打包、素材和画面，未跑图形模式和 PCK 构建，未测 Windows。
+- 遗留　原版事件和检查点在 update.c 的汇编里，未解析。门参数 2、属性 0x801 和可破坏地板的触发来源未核实。逆向仓库没有提交进本项目，取证命令写在核对表里。
+- 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
+- 下一步　主 Agent 审核合并后，决定是否登记泄压室恢复原顺序和灰色竖门换图，并依 spawn.c 刷点表重新判断 REF01 的阻塞条件。队列下一项按 list 重新领取，当前首个候选为 AN02，从 prototype/scripts/repair_lab.gd 的 _draw_machinery 开始。
+- 审核补充　以上为 Claude 在 `1221c42` 的原记录。合入时更正门位结论，六道门的拼缝一致，项目门脚均比表内刷点向右、向下各偏 16 px。连接测试增至 144 项，结果及反例见 [LV03 核对表](prototype/FACTORY_CONNECTIONS.md#复现)。
