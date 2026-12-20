@@ -24,7 +24,7 @@
 | LV04 | P1 | 已完成 | Codex | 房间递进与门、通道衔接 | scripts/repair_lab.gd、scripts/runtime/factory_passage.gd | DEV03、QA03 | 14 处出入口成对，封锁、梯井和首领门可辨，通关与重试通过 | 中 | 2026-12-19T18:33:43Z |
 | LV05 | P1 | 已完成 | Codex | 工厂二维门按原版动作与角色状态过门 | scripts/repair_lab.gd、scripts/runtime/factory_passage.gd、scripts/player.gd | LV04 | 依据已有原版数据校验开关门时序、过门控制交还与重试，标记未核实项 | 中 | 2026-12-19T19:21:59Z |
 | ART03 | P1 | 已完成 | Claude | 修复过门画面错位与遮挡 | scripts/runtime/factory_passage.gd、scripts/runtime/factory_door_frames.gd | LV05 | 逐帧复核门扇、门牌、前景接缝与角色遮挡，保持原动作时序 | 中 | 2026-12-20T07:48:41Z |
-| HUD01 | P1 | 待领取 | — | 恢复玩家与首领纵向血条 | scripts/repair_lab.gd、scripts/foundry.gd、scripts/skyway.gd、scripts/ferric_hud.gd、scripts/runtime/health_gauges.gd | DEV03 | 验证左右血条、武器标识、32 点换层、受伤及重试，缺图集时仍可读 | 中 | — |
+| HUD01 | P1 | 进行中 | Codex | 恢复玩家与首领纵向血条 | scripts/repair_lab.gd、scripts/foundry.gd、scripts/skyway.gd、scripts/ferric_hud.gd、scripts/runtime/health_gauges.gd | DEV03 | 验证左右血条、武器标识、32 点换层、受伤及重试，缺图集时仍可读 | 中 | — |
 | LV03 | P1 | 待领取 | — | 验证原始房间连接 | scripts/runtime/factory_map.gd | DEV03 | 逐个记录连接证据，区分确定、推断和改编 | 大 | — |
 | AI03 | P1 | 待领取 | — | 首领两阶段回归 | tests/repair_lab_test.gd | AI02 | 覆盖散射、冲刺、重试及击败后停止伤害 | 中 | — |
 | AN02 | P1 | 待领取 | — | 地图动画二 · 工厂背景机械与泄压口 | scripts/repair_lab.gd 中 _draw 和 _draw_machinery | AN01 | 08 区装配线和 13 区泄压口各完成一个循环，保留落点、危险物、敌弹和 HUD 可读性 | 中 | — |
