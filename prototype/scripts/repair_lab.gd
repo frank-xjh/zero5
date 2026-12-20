@@ -378,7 +378,7 @@ func _draw() -> void:
 func _draw_wall(size: Vector2i) -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("17243a"))
 	for x in range(0,size.x,48):
-		draw_rect(Rect2(x,0,44,map.size.y),Color("233448"))
+		draw_rect(Rect2(x,0,44,size.y),Color("233448"))
 		for y in range(0,size.y,32):
 			draw_rect(Rect2(x+4,y,36,28),Color("1c2c40"))
 			draw_rect(Rect2(x+6,y+2,12,2),Color("395565"))

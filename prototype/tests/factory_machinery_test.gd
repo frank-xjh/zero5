@@ -417,6 +417,41 @@ func _backdrop_pixels() -> void:
 	pair[0].free()
 	print("BACKDROP pixels wheels=4 vent=8 phases")
 
+# Reveal the two background walls without their opaque foreground. Align the
+# tops and sample the last column of the old room and the first of the new one.
+func _wall_pixels() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(96, 801)
+	viewport.transparent_bg = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(viewport)
+	var walls := preload("res://scenes/repair_lab.tscn").instantiate()
+	walls.process_mode = Node.PROCESS_MODE_DISABLED
+	viewport.add_child(walls)
+	walls.music.stop()
+	walls.camera.enabled = false
+	walls.get_node("Interface").hide()
+	walls.world.hide()
+	walls.old_world = walls.world
+	walls.position.x = 48
+	viewport.canvas_transform = Transform2D.IDENTITY
+	for z in [3, 6, 12]:
+		var left: Array = Factory.ZONES[z][1]
+		var right: Array = Factory.ZONES[z + 1][1]
+		walls.old_size = Vector2i(left[0].size() * 240, left.size() * 160)
+		walls.map.size = Vector2i(right[0].size() * 240, right.size() * 160)
+		walls.old_world.position.x = -walls.old_size.x
+		walls.queue_redraw()
+		await RenderingServer.frame_post_draw
+		var shot := viewport.get_texture().get_image()
+		for x in [1, 49]:
+			var h: int = walls.old_size.y if x == 1 else walls.map.size.y
+			var label := "L%02d x=%d height=%d" % [z + 1, x, h]
+			_check(shot.get_pixel(x, h - 1).to_rgba32() == Color("233448").to_rgba32(), "short wall pillar " + label)
+			_check(shot.get_pixel(x, h).a == 0, "wall pillar outside room " + label)
+	viewport.free()
+	print("BACKDROP wall edges L04 L07 L13")
+
 func _run() -> void:
 	root.get_node("SessionService").save_path = "user://factory_machinery_test.json"
 	if not Factory.available():
@@ -442,6 +477,8 @@ func _run() -> void:
 	stage.music.stop()
 	stage.music.stream = null
 	await _adjacent()
-	if DisplayServer.get_name() != "headless": await _backdrop_pixels()
+	if DisplayServer.get_name() != "headless":
+		await _backdrop_pixels()
+		await _wall_pixels()
 	print("BELT RESULT checks=%d failures=%d trace=%d" % [checks,failures,trace])
 	quit(1 if failures else 0)

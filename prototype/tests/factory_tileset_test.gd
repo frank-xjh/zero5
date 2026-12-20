@@ -35,6 +35,13 @@ const FORBIDDEN_KEYS := [
 	Color8(255,0,255), Color8(0,255,255),
 ]
 const PURE_RED := Color8(255,0,0)
+# Frame 0 from PlttAnimData044/045. Keep these independent of Bank's defaults
+# so a different ramp or a permutation of the right colors cannot pass.
+const CYCLE_FRAME0 := {
+	6: [Color8(16,197,255), Color8(0,148,205), Color8(0,106,164), Color8(0,82,139)],
+	11: [Color8(255,74,82), Color8(205,49,57), Color8(172,24,32),
+		Color8(131,0,16), Color8(98,0,0), Color8(57,0,0)],
+}
 
 var checks := 0
 var failures := 0
@@ -206,7 +213,16 @@ func _verify_flip_cell(bank_obj: Bank, room: int, cell: Vector2i, expect_h: bool
 	return matched_flag
 
 
-func _audit_zones() -> void:
+func _matches_cycle(bank_obj: Bank, pal: int) -> bool:
+	var colors: Array = bank_obj._palettes[0].slice(76, 80) if pal == 6 else bank_obj._palettes[1].slice(42, 48)
+	return colors == CYCLE_FRAME0[pal]
+
+
+func _matches_screen(img: Image, room: int, screens: Dictionary) -> bool:
+	return img.get_data() == screens[room]
+
+
+func _audit_zones(screens: Dictionary) -> void:
 	var seen_rooms := {}
 	var adapted_seams: Array[String] = []
 	for z in Map.ZONES.size():
@@ -227,6 +243,10 @@ func _audit_zones() -> void:
 				seen_rooms[room] = z + 1
 				# Verify zero forbidden key colors in decoded zone image slice.
 				var slice := map.image.get_region(Rect2i(rx * 240, ry * 160, 240, 160))
+				# Compare the actual room in Map.decode with the independently stamped
+				# screen. A stale selection in Map can bypass Bank.bank_for entirely.
+				_check(_matches_screen(slice, room, screens),
+					"Z%02d Scr %02d decoded RGBA differs from single-screen stamp" % [z + 1, room])
 				var sub_grid := {}
 				for cy in 10:
 					for cx in 15:
@@ -250,7 +270,7 @@ func _audit_zones() -> void:
 	trace_parts.append("seams=" + ",".join(adapted_seams))
 
 
-func _counterexamples(bank_obj: Bank) -> void:
+func _counterexamples(bank_obj: Bank, screens: Dictionary) -> void:
 	# 1. Wrong bank on Screen 30 (old bank 3) and Screen 32 (old bank 1) drops girder transparency.
 	var s30_ok := _audit_screen(bank_obj, 30, 4)
 	var s30_bad := _audit_screen(bank_obj, 30, 3)
@@ -261,9 +281,14 @@ func _counterexamples(bank_obj: Bank) -> void:
 	_check(s32_ok["px"]["trans_px"] > s32_bad["px"]["trans_px"],
 		"counterexample: Scr 32 bank 1 did not differ from bank 4")
 
+	_check(not _matches_screen(s30_bad["image"], 30, screens), "counterexample: accepted stale map bank on Scr 30")
+	_check(not _matches_screen(s32_bad["image"], 32, screens), "counterexample: accepted stale map bank on Scr 32")
+
 	# 2. Unpatched factory0 pal 6 leaks RGBY placeholder keys (including opaque #00FF00) on 6 cells of Scr 32.
 	var unpatched0 := Bank.new()
 	_check(unpatched0.read(), "counterexample bank read failed")
+	unpatched0._palettes[0][76] = Color8(111, 21, 222)
+	_check(not _matches_cycle(unpatched0, 6), "counterexample: missed altered pal 6 color")
 	unpatched0._palettes[0][76] = Color8(255, 0, 0)
 	unpatched0._palettes[0][77] = Color8(0, 255, 0)
 	unpatched0._palettes[0][78] = Color8(0, 0, 255)
@@ -276,6 +301,9 @@ func _counterexamples(bank_obj: Bank) -> void:
 	# 3. Unpatched factory1 pal 11 leaks RGBYCM placeholder keys on Scr 36.
 	var unpatched1 := Bank.new()
 	_check(unpatched1.read(), "counterexample bank1 read failed")
+	unpatched1._palettes[1][42] = CYCLE_FRAME0[11][1]
+	unpatched1._palettes[1][43] = CYCLE_FRAME0[11][0]
+	_check(not _matches_cycle(unpatched1, 11), "counterexample: missed swapped pal 11 colors")
 	var raw11 := [Color8(255,0,0), Color8(255,0,255), Color8(255,255,0),
 		Color8(0,255,0), Color8(0,255,255), Color8(0,0,255)]
 	for i in 6: unpatched1._palettes[1][42 + i] = raw11[i]
@@ -297,7 +325,7 @@ func _counterexamples(bank_obj: Bank) -> void:
 		"counterexample: flip verifier failed to reject unflipped pixels on Scr 06 (11,4)")
 	_check(not _verify_flip_cell(bank_obj, 9, Vector2i(11, 6), true, true, true),
 		"counterexample: flip verifier failed to reject unflipped pixels on Scr 09 (11,6)")
-	print("TILESET counterexamples detected: wrong_bank_30, wrong_bank_32, raw_pal6, raw_pal11, solid_alpha, flip_pixels")
+	print("TILESET counterexamples detected: wrong_bank_30, wrong_bank_32, raw_pal6, raw_pal11, solid_alpha, flip_pixels, changed_pal6, swapped_pal11")
 
 
 func _run() -> void:
@@ -312,6 +340,9 @@ func _run() -> void:
 		return
 	_check(Bank.bank_for(54) == 1 and Bank.bank_for(55) == 1, "alternate rooms 54-55 must stay on bank 1")
 
+	for pal in CYCLE_FRAME0:
+		_check(_matches_cycle(bank_obj, pal), "pal %d frame-0 colors or order differ" % pal)
+	var screens := {}
 	var total_red_px := 0
 	var actual_trans_screens: Array[int] = []
 	var pal6_pixels_total := 0
@@ -319,6 +350,7 @@ func _run() -> void:
 
 	for room in range(3, 54):
 		var res := _audit_screen(bank_obj, room)
+		screens[room] = res["image"].get_data()
 		var px: Dictionary = res["px"]
 		_check(res["stamped"], "Scr %02d failed to stamp" % room)
 		_check(res["out_of_range"] == 0, "Scr %02d has %d out-of-range tile/palette entries" % [room, res["out_of_range"]])
@@ -355,14 +387,14 @@ func _run() -> void:
 				"Scr %02d pal6 conduit cells=%d expected %d" % [room, res["pal6_conduit"], PAL6_CONDUIT_CELLS[room]])
 			for y in 160:
 				for x in 240:
-					if res["image"].get_pixel(x, y) in Bank.PAL6_CYCLE_DEFAULT:
+					if res["image"].get_pixel(x, y) in CYCLE_FRAME0[6]:
 						pal6_pixels_total += 1
 		if PAL11_CIRCUIT_CELLS.has(room):
 			_check(res["pal11_circuit"] == PAL11_CIRCUIT_CELLS[room],
 				"Scr %02d pal11 circuit cells=%d expected %d" % [room, res["pal11_circuit"], PAL11_CIRCUIT_CELLS[room]])
 			for y in 160:
 				for x in 240:
-					if res["image"].get_pixel(x, y) in Bank.PAL11_CYCLE_DEFAULT:
+					if res["image"].get_pixel(x, y) in CYCLE_FRAME0[11]:
 						pal11_pixels_total += 1
 
 		# Verify exact Bank-4 transparent pixel counts on fixed Screens 30 & 32.
@@ -387,8 +419,8 @@ func _run() -> void:
 	_check(_verify_flip_cell(bank_obj, 49, Vector2i(14, 0), false, true), "V-flip pixel mismatch Scr 49 (14,0)")
 	_check(_verify_flip_cell(bank_obj, 3, Vector2i(1, 0), true, false), "H-flip pixel mismatch Scr 03 (1,0)")
 
-	_audit_zones()
-	_counterexamples(bank_obj)
+	_audit_zones(screens)
+	_counterexamples(bank_obj, screens)
 
 	var trace := "|".join(trace_parts).hash()
 	print("TILESET RESULT screens=51 zones=15 checks=%d failures=%d pal6_px=%d pal11_px=%d red_led=%d trace=%d" % [

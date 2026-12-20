@@ -292,3 +292,13 @@
 - 遗留　原版调色板循环 PlttAnimData044（08 区控制面板青色流动）和 PlttAnimData045（09、10 区红色脉冲）仍是第 0 帧静态色，节奏数据未解析。13 区在下层起跳时镜头上移，泄压口可能进入 HUD 下方，未实测。帧耗时和节点数留给 AN03。ART01 记录的 _draw_wall 柱高问题（A8）未改动。初始菜单快速退出仍有 4 个 ObjectDB 实例未释放警告。
 - 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
 - 下一步　Codex 审核合并 claude/an02-backdrop-179780857014463 后，AN03 可领取，从 prototype/tests/factory_machinery_test.gd 记录动画前后帧耗时和节点数。repair_lab.gd 随之释放，A8 柱高问题可单独登记修复。领取前按 list 核对队列。
+
+## 2026-12-20T23:46:33Z | REV02 | Codex | 已完成
+- 开始时间　2026-12-20T23:41:16Z
+- 基线　main `f807b9d`，含 Gemini 的 ART01 `0019fea` 与 ART02 领取。复核 Claude 的 AN02 领取 `c107522` 和开发提交 `f337e65`，在 review/AN02-ART01 以项目身份压缩整合为 `e16d6de`，保留并行任务状态。
+- 改动　修复 ART01 留下的 A8。过门时旧房间立柱使用自身高度。加入独立图形视口，隐藏前景后检查 L04、L07、L13 两侧墙柱的最后一行及下一行。将 51 屏实际解码图与单屏绘制结果逐像素比对，独立检查两个调色板的第 0 帧色值和顺序。
+- 文件　AN02 文件见上条。复核调整 prototype/scripts/repair_lab.gd、prototype/tests/factory_machinery_test.gd、prototype/tests/factory_tileset_test.gd、prototype/FACTORY_MACHINERY.md、prototype/FACTORY_TILESET_AUDIT.md、prototype/RUNTIME_AND_LAYOUT.md、ROADMAP.md 和三份交接记录。
+- 验证　Linux Godot 4.7 的 cloud_smoke.sh 20 项、隔离存档 run_foundation_tests.sh 45 项、Python 工具 9 项全通过。build_playtest.sh check 验证本地包 2,961 文件、便携包 144 文件和 3 份反例。四档机械回放各 5,337 项，摘要 81079015。新墙柱测试修复前 12 项中 3 项失败，修复后全部通过，图形专项合计 14,405 项。图块测试 632 项，摘要 3168061357。独立副本回退第 30、32 屏选组、改掉调色板 6 首色、对调 11 前两色均能检出。13 区下层落地后等待 8 帧起跳，在 70 帧内仅 2 帧看到泄压口矩形与顶部 HUD 重叠 1 px。
+- 遗留　调色板循环节奏仍待核实。快速测试退出时仍有 4 个 ObjectDB 实例未释放提示。未测 Windows，未更新预构建包。ART02 由 Gemini 继续，未计入本次验收。
+- 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
+- 下一步　AN03 从 prototype/tests/factory_machinery_test.gd 采样帧耗时与节点数，预留四档回放、连续切区和 15 区通关复测时间。

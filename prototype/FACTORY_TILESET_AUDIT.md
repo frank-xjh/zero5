@@ -27,7 +27,7 @@
 | A5 | 保留改编 · 垂直拼缝 | 49 ↓ 50 屏（13 区泄压室） | `49:(4..13, 9)` 对 `50:(4..13, 0)`（10 格） | `factory0` pal 6（49 底行）对 pal 2（50 顶行） | 延续 [LV03](FACTORY_CONNECTIONS.md#冲突与疑问) 记录的 13 区上下颠倒改编：`49` 底行暗管直接顶住 `50` 顶行实心天花板，左侧 `1..4` 列 4 格竖井不再贯穿 |
 | A6 | 核实正常 · 纯红灯点 | 52、53 屏（15 区主控室） | `52:(8, 2..7)`（6 格）、`53:(2..3, 3..4/6..7)`（8 格） | `factory4` pal 10 `ci=1`；`m1395–1397, m1400–1401` | 共 14 颗单像素纯红 `#FF0000` 指示灯/机械眼，与 `PlttAnimData046` 帧 0 一致，非错色 |
 | A7 | 核实无关 · 未引用组与色 | 03–09 屏 / `factory4` pal 13 | — | `factory2.png`（256×112 索引）/ `factory4.pal` pal 13 | `03–09` 前景无高位图块/调色板；`factory4` pal 13 循环键（`PlttAnimData047/048`）仅 BG2 使用，前景 51 屏零引用 |
-| A8 | 另记 · 背景墙高度引用 | 跨高门卷轴（L04、L07、L13） | `repair_lab.gd:_draw_wall` | 背景墙绘制 | `_draw_wall(size)` 中立柱高度引用了 `map.size.y` 而非参数 `size.y`；因 `AN02` 正在占用 `repair_lab.gd`，本轮未修改，已登记交接 |
+| A8 | 已修复 · 背景墙高度 | 跨高度过门 L04、L07、L13 | `repair_lab.gd:_draw_wall` | 背景墙绘制 | REV02 让每侧立柱使用所属房间的 `size.y`。原先旧区沿用新区高度。当前门口的不透明前景会遮住这处偏差，见[绘制测试](FACTORY_MACHINERY.md#rev02-跨高度过门)。 |
 
 ## 51 屏检查清单（03–53）
 
@@ -94,11 +94,13 @@ XDG_DATA_HOME="$(mktemp -d)" tools/godot-4.7/Godot_v4.7-stable_linux.x86_64 \
   --headless --path prototype --script res://tests/factory_tileset_test.gd
 ```
 
-[图块与调色板专项测试](tests/factory_tileset_test.gd) 逐屏扫描全部 51 张前景屏和 15 个区域解码图，并运行 6 类故障反例（30 屏回退 3 号组、32 屏回退 1 号组、调色板 6 未替换、调色板 11 未替换、实心格注入透明像素、忽略翻转标志时的像素失配）。预期输出：
+[图块与调色板专项测试](tests/factory_tileset_test.gd)逐屏核对 51 张前景屏和 15 个区域。REV02 增加两项核对。首先，从关卡实际解码的整区图中切出每一屏，与按图块组单独绘制的 240 × 160 图像逐像素比对。其次，用独立记录的第 0 帧色值核对调色板 6 和 11 的颜色与排列顺序。
+
+八个反例覆盖 30 屏回退 3 号组、32 屏回退 1 号组、两组调色板分别保留占位色、实心格注入透明像素、忽略翻转标志、单独修改调色板 6 首色和交换调色板 11 前两色。预期输出如下。
 
 ```text
-TILESET counterexamples detected: wrong_bank_30, wrong_bank_32, raw_pal6, raw_pal11, solid_alpha, flip_pixels
-TILESET RESULT screens=51 zones=15 checks=575 failures=0 pal6_px=368 pal11_px=2589 red_led=14 trace=3168061357
+TILESET counterexamples detected: wrong_bank_30, wrong_bank_32, raw_pal6, raw_pal11, solid_alpha, flip_pixels, changed_pal6, swapped_pal11
+TILESET RESULT screens=51 zones=15 checks=632 failures=0 pal6_px=368 pal11_px=2589 red_led=14 trace=3168061357
 ```
 
 本地在 `/tmp` 生成了 30、32、35、36、38、39、44–45、49–50、52、53 屏的修复前后目视对照图并核对完成，随后删除，未提交任何私有截图。

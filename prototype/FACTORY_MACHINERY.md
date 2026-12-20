@@ -61,6 +61,12 @@ Linux x86-64、Godot 4.7 Stable、物理 60 Hz，以 `0019fea` 为基线。
 - Xvfb 与 Mesa llvmpipe 图形模式另核对 4 步驱动轮和 8 步泄压口像素，共通过 14,393 项。
 - 每区一个完整周期的关键帧在本地查看，未提交。08 区 F80 与 F0 截图完全相同。镜头停在上层走道时，三个轮子每步共变化 48 至 60 个像素。上层轮子位于 HUD 下方时，HUD 区域单通道变化不超过 4/255。
 
+## REV02 跨高度过门
+
+L04 和 L13 从 320 px 高的房间进入 160 px 的房间，L07 从 160 px 进入 800 px。拼接两区时，旧区立柱曾沿用新区高度，前两处少画了 160 px，后一处多画了 640 px。当前门口不透明的前景会遮住偏差。`_draw_wall(size)` 现按传入的房间尺寸绘制立柱。
+
+图形专项使用独立视口隐藏前景和 HUD，对齐两区墙顶并采样拼缝两侧。每根立柱的最后一行应为墙柱色，下一行应透明。三处连接共 12 项检查，修复前旧区各失败 1 项，修复后全部通过。包括上方的动画测试在内，图形模式共 14,405 项，摘要 `81079015`。
+
 ## 复测命令
 
 从仓库根目录按[启动说明](../CLOUD_START.md)恢复项目。快速测试自动比较四档帧率。单独运行图形专项需要可用的显示环境，Linux 无桌面时可使用 Xvfb。
@@ -74,4 +80,4 @@ tools/godot-4.7/Godot_v4.7-stable_linux.x86_64 --audio-driver Dummy --fixed-fps 
 bash tools/run_foundation_tests.sh
 ```
 
-图形专项应输出 `BELT pixels=48 phases both directions`、`BACKDROP pixels wheels=4 vent=8 phases` 和 `BELT RESULT`。添加 `--headless` 只验证数值和实际关卡交互，不读取图形帧。
+图形专项应输出 `BELT pixels=48 phases both directions`、`BACKDROP pixels wheels=4 vent=8 phases`、`BACKDROP wall edges L04 L07 L13` 和 `BELT RESULT`。添加 `--headless` 只验证数值和实际关卡交互，不读取图形帧。

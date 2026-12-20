@@ -29,6 +29,7 @@
 | AI03 | P1 | 已完成 | Gemini | 首领两阶段回归 | tests/repair_lab_test.gd、tests/factory_boss_regression_test.gd | AI02 | 覆盖散射、冲刺、重试及击败后停止伤害 | 中 | 2026-12-20T09:26:34Z |
 | REV01 | P1 | 已完成 | Codex | 审核 LV03 和 AI03，修正门位校验与跨房间清弹 | tests/factory_connection_test.gd、scripts/factory_hellbat.gd、scripts/repair_lab.gd、tests/factory_boss_regression_test.gd | LV03、AI03 | 检出门脚错位及开口变窄，首领战仅释放当前房间弹体，回放与双包隔离通过 | 中 | 2026-12-20T21:24:02Z |
 | AN02 | P1 | 已完成 | Claude | 地图动画二 · 工厂背景机械与泄压口 | scripts/repair_lab.gd 中 _draw 和 _draw_machinery [实测](prototype/FACTORY_MACHINERY.md#an02-驱动轮与泄压口) | AN01 | 08 区装配线和 13 区泄压口各完成一个循环，保留落点、危险物、敌弹和 HUD 可读性 | 中 | 2026-12-20T23:18:48Z |
+| REV02 | P1 | 已完成 | Codex | 审核 AN02 与 ART01，修复跨高度过门背景，补查图块与调色板 | scripts/repair_lab.gd、tests/factory_machinery_test.gd、tests/factory_tileset_test.gd | AN02、ART01 | L04、L07、L13 两侧墙柱边界正确，51 屏图像一致，能检出错库和错色，四档回放和打包隔离通过 | 中 | 2026-12-20T23:46:33Z |
 | AN03 | P1 | 待领取 | — | 地图动画回归与性能复核 | tests/factory_machinery_test.gd | AN02 | 四档帧率、暂停、重试及切区复测，记录动画前后帧耗时和节点数，15 区原回放通过 | 中 | — |
 | LV01 | P1 | 待领取 | — | 低顶和尖刺容错 | scripts/repair_lab.gd 中 PADS | QA02 | 每处高风险跳跃至少验证早、中、晚三个起跳点 | 中 | — |
 | LV02 | P1 | 待领取 | — | 装配线和回收井镜头 | scripts/repair_lab.gd 中 _present | QA02 | 上下梯不突跳，下落可见下一落点 | 中 | — |
