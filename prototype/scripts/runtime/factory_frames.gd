@@ -1,6 +1,18 @@
 extends RefCounted
 
 # Shared linear OBJ tile decoder for factory actors with different pivots.
+static func read_keyed(path: String, key := Color.BLACK) -> Image:
+	var sheet := Image.new()
+	if sheet.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+		return null
+	sheet.convert(Image.FORMAT_RGBA8)
+	var key_rgba := key.to_rgba32()
+	for y in sheet.get_height():
+		for x in sheet.get_width():
+			if sheet.get_pixel(x,y).to_rgba32() == key_rgba:
+				sheet.set_pixel(x,y,Color.TRANSPARENT)
+	return sheet
+
 static func compose(records: Array, sheets: Array, canvas: Vector2i, pivot: Vector2i,
 		frames: Array[Texture2D]) -> bool:
 	for record in records:

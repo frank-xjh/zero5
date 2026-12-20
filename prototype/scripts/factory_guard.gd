@@ -6,24 +6,22 @@ const VIEW := Vector2(Rules.WIDTH, Rules.HEIGHT)
 
 # Black must become transparent before the OAM parts overlap. Keying a
 # flattened frame leaves holes wherever a front tile erased the torso.
+const Frames := preload("res://scripts/runtime/factory_frames.gd")
 const ROOT := "res://assets_local/rmz3_world/actors/static/enemy/pantheon_hunter/"
 const SOURCES := [ROOT+"metasprite.json", ROOT+"sheet.png"]
+const CANVAS := Vector2i(64, 72)
+const PIVOT := Vector2i(36, 45)
 static var _frames: Array[Texture2D] = []
+static var _motions: Dictionary = {}
 
 static func load_frames() -> bool:
 	if not _frames.is_empty(): return true
 	var data = JSON.parse_string(FileAccess.get_file_as_string(SOURCES[0]))
 	if not data is Dictionary or data.get("data",[]).size() != 15: return false
-	var sheet := Image.new()
-	if sheet.load_png_from_buffer(FileAccess.get_file_as_bytes(SOURCES[1])) != OK: return false
-	sheet.convert(Image.FORMAT_RGBA8)
-	for y in sheet.get_height():
-		for x in sheet.get_width():
-			if sheet.get_pixel(x,y) == Color.BLACK:
-				sheet.set_pixel(x,y,Color.TRANSPARENT)
+	var sheet := Frames.read_keyed(SOURCES[1], Color.BLACK)
+	if sheet == null: return false
 	var frames: Array[Texture2D] = []
-	if not preload("res://scripts/runtime/factory_frames.gd").compose(
-			data.data,[sheet],Vector2i(64,72),Vector2i(36,45),frames): return false
+	if not Frames.compose(data.data, [sheet], CANVAS, PIVOT, frames): return false
 	_frames = frames
 	return true
 
@@ -35,9 +33,14 @@ func _set_motion(submotion: int) -> void:
 	if current_submotion == submotion: return
 	super(submotion)
 	if kind == Kind.PANTHEON_HUNTER and _motion and load_frames():
-		# Preserve the cached motion used by other levels.
-		_motion = _motion.duplicate()
-		_motion.frames = _frames
+		# Preserve the cached motion used by other levels without re-duplicating every state switch.
+		var entry: Dictionary = _motions.get(submotion, {})
+		var patched: RmzSpriteMotion = entry.get("patched")
+		if patched == null or entry.get("source") != _motion or patched.frames != _frames:
+			patched = _motion.duplicate()
+			patched.frames = _frames
+			_motions[submotion] = {"source": _motion, "patched": patched}
+		_motion = patched
 
 func _target_in_front(max_x: float, max_y: float) -> bool:
 	if not is_instance_valid(target) or not target.is_inside_tree() or target.is_queued_for_deletion():

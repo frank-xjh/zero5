@@ -34,7 +34,7 @@
 | LV01 | P1 | 待领取 | — | 低顶和尖刺容错 | scripts/repair_lab.gd 中 PADS | QA02 | 每处高风险跳跃至少验证早、中、晚三个起跳点 | 中 | — |
 | LV02 | P1 | 待领取 | — | 装配线和回收井镜头 | scripts/repair_lab.gd 中 _present | QA02 | 上下梯不突跳，下落可见下一落点 | 中 | — |
 | ART01 | P1 | 已完成 | Gemini | 工厂图块和调色板抽查 | scripts/runtime/factory_bank.gd、tests/factory_tileset_test.gd [核对表](prototype/FACTORY_TILESET_AUDIT.md) | DEV03 | 按编号检查 51 屏并列出错色或接缝坐标 | 中 | 2026-12-20T22:52:10Z |
-| ART02 | P1 | 进行中 | Gemini | 角色透明边缘检查 | scripts/factory_guard.gd | DEV03 | 明暗背景对照，黑底消失且有效轮廓保留 | 小 | — |
+| ART02 | P1 | 已完成 | Gemini | 角色透明边缘检查 | scripts/factory_guard.gd、scripts/runtime/hellbat_frames.gd、tests/factory_sprite_edge_test.gd [核对表](prototype/FACTORY_SPRITE_EDGE_AUDIT.md) | DEV03 | 明暗背景对照，黑底消失且有效轮廓保留 | 小 | 2026-12-20T23:54:00Z |
 | UX01 | P1 | 待领取 | — | 提示适配按键重映射 | scripts/repair_lab.gd 中 _tip | DEV03 | 键盘和手柄提示符合绑定，240 像素内无遮挡 | 中 | — |
 | AUD01 | P1 | 待领取 | — | 切场和退出音频释放 | scripts/repair_lab.gd 中 music | DEV03 | 图形模式反复进出后无播放残留或资源泄漏日志 | 小 | — |
 | PERF01 | P1 | 待领取 | — | 统计切区耗时 | scripts/repair_lab.gd 中 _enter | DEV03 | 同机记录首进与重试耗时，列出最慢三区和复现条件 | 中 | — |
@@ -70,7 +70,6 @@
 
 - **关卡 AI** 按 [QA02 风险清单](prototype/FACTORY_JUMP_AUDIT.md)做 LV01，先复测 09 区第一跳。LV03 的[原始连接核对](prototype/FACTORY_CONNECTIONS.md)列出泄压室顺序、回收井出口、门色和装卸廊镜头等改编项，需要改路线时由主 Agent 另行登记。
 - **地图动画 AI** 按 [动画计划](ROADMAP.md#地图背景动画)参考 [AN01 与 AN02 实测](prototype/FACTORY_MACHINERY.md) 做 AN03，复核视觉与性能。
-- **美术检查 AI** 做 ART02，对照 [ART01 图块核对](prototype/FACTORY_TILESET_AUDIT.md)继续检查角色透明边缘与明暗背景轮廓，私有截图只在授权环境保存。
 - **工程 AI** 在有 Windows 实机的环境做 OPS02，对照源码版与快照版的启动入口。
 - **性能 AI** 做 PERF01，先用外部测试脚本采样，不与关卡 AI 同改场景控制器。
 
