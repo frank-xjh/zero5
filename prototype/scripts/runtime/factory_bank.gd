@@ -6,12 +6,28 @@ const STAGE := ROOT + "stages/repair_factory/"
 const SOURCES := [STAGE+"screen.bin", STAGE+"metatile.bin", STAGE+"metatile_attr.bin",
 	BANK+"0.png",BANK+"0.pal",BANK+"1.png",BANK+"1.pal",
 	BANK+"3.png",BANK+"3.pal",BANK+"4.png",BANK+"4.pal"]
+# Static frame-0 colors for stage palette cycling slots (mmzret/rmz3@2a28700e
+# src/data/animation/palette.sx: PlttAnimData044 pal 6 ci 12..15, PlttAnimData045 pal 11 ci 10..15).
+const PAL6_CYCLE_DEFAULT := [
+	Color8(16,197,255), Color8(0,148,205), Color8(0,106,164), Color8(0,82,139),
+]
+const PAL11_CYCLE_DEFAULT := [
+	Color8(255,74,82), Color8(205,49,57), Color8(172,24,32),
+	Color8(131,0,16), Color8(98,0,0), Color8(57,0,0),
+]
 var screens := PackedByteArray()
 var tiles := PackedByteArray()
 var attributes := PackedByteArray()
 var _images := {}
 var _palettes := {}
 var _blocks := {}
+
+# Matches RMZ3 sTilesetOffset for banks 1, 3 and 4. Screens 03-09 originally use
+# BG2-only bank 2 and reference zero tiles >= 512 or palettes >= 9 on foreground.
+static func bank_for(room: int) -> int:
+	if (room >= 29 and room <= 33) or (room >= 50 and room <= 53): return 4
+	if room >= 25 and room <= 28: return 3
+	return 1
 
 func read() -> bool:
 	screens = FileAccess.get_file_as_bytes(STAGE+"screen.bin")
@@ -30,11 +46,13 @@ func read() -> bool:
 			var rgb := lines[i].strip_edges().split(" ",false)
 			if rgb.size() != 3: return false
 			colors.append(Color8(int(rgb[0]),int(rgb[1]),int(rgb[2])))
-		# Palette 11 reserves six saturated keys for stage palette cycling.
-		# Supply a steel ramp while the original cycle events are unavailable.
-		if id == 1:
+		# Replace raw RGBYCM palette-cycling keys with frame 0 of the stage cycle tables.
+		if id == 0:
+			if colors.size() < 112: return false
+			for i in PAL6_CYCLE_DEFAULT.size(): colors[76+i] = PAL6_CYCLE_DEFAULT[i]
+		elif id == 1:
 			if colors.size() < 64: return false
-			for i in 6: colors[42+i] = colors[50+i*2]
+			for i in PAL11_CYCLE_DEFAULT.size(): colors[42+i] = PAL11_CYCLE_DEFAULT[i]
 		_images[id] = sheet
 		_palettes[id] = colors
 	return true

@@ -60,7 +60,7 @@ func decode(zone := 0) -> bool:
 		for x in rows[y].size():
 			var room: int = rows[y][x]
 			if room == 0: continue
-			var bank := 4 if room >= 51 else 3 if room in [26,27,28,30] else 1
+			var bank := Bank.bank_for(room)
 			if not data.stamp(room,bank,Vector2i(x*15,y*10),image,grid):
 				push_error("Unknown factory block in room %d" % room)
 				return false

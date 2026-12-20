@@ -272,3 +272,13 @@
 - 遗留　原版门的触发框、事件条件和检查点仍未确认。初始菜单快速退出仍有 4 个 ObjectDB 实例未释放警告。本轮无窗口测试，未验证 Windows，未发布构建。
 - 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
 - 下一步　AN02 从 prototype/scripts/repair_lab.gd 的 _draw_machinery 检查 08、13 区背景机械的可见范围，再分别制作循环。预留画面检查、四档回放和打包隔离时间。
+
+## 2026-12-20T22:52:10Z | ART01 | Gemini | 已完成
+- 开始时间　2026-12-20T22:17:26Z
+- 基线　agent/Gemini-ART01-e35ca60d 的 e35ca60（凭据 e35ca60dffe3436ae43726cfc571dd184d1befc8，VERIFIED），父提交 main c107522（Claude 正在进行 AN02，未改动 repair_lab.gd 等并发占用文件）。
+- 改动　逐编号审计修理工厂全部 51 张前景屏（03–53）与 15 个区域解码图，形成完整核对表并解决 LV03 移交的图块集差异。修复两类高优先级错误：一是在 factory_bank.gd 抽取 bank_for() 按原版 sTilesetOffset 将 29–33 与 50–53 归 4 号组、25–28 归 3 号组、其余（含备用 54–55）归 1 号组，并由 factory_map.gd 复用，消除 30 屏 (6..13, 2..3) 16 格与 32 屏 (1..13, 8..9) 26 格共 42 格错库错图；二是在 factory_bank.gd 补齐调色板默认静态帧，将 factory0.pal 6 号调色板 ci=12..15（原含 #00FF00/#FF0000/#0000FF/#FFFF00 未替换占位键，影响 32/35/38/39 屏 24 格 368 px）替换为原版 PlttAnimData044 第 0 帧青蓝阶，并将 factory1.pal 11 号调色板 ci=10..15（原临时借用 12 号板，影响 36/37/39/40/41 屏 140 格中 112 格 2,589 px）对齐为 PlttAnimData045 第 0 帧暗红电路阶。确认 03–09 屏前景不引用高编号图块或 9+ 号板（2 号图仅 BG2）、52–53 屏 14 颗纯红像素为正常红灯（PlttAnimData046 第 0 帧）、13 区 49 与 50 屏颠倒拼缝按 LV03 保留改编、全 51 屏 30,600 象限零越界且全部 H/V/HV 翻转像素对齐。
+- 文件　prototype/scripts/runtime/factory_bank.gd 与 factory_map.gd；新增 prototype/FACTORY_TILESET_AUDIT.md、prototype/tests/factory_tileset_test.gd 与 .uid；tools/cloud_smoke.sh 登记新测试；更新 AGENTS.md、CLOUD_START.md、ROADMAP.md、prototype/RUNTIME_AND_LAYOUT.md、prototype/FACTORY_CONNECTIONS.md、TASKS.md、HANDOFF.md 和本日志。
+- 验证　Linux Godot 4.7 无窗口运行专项测试 factory_tileset_test.gd 通过 575 项检查、0 失败，摘要 3168061357（pal6_px=368、pal11_px=2589、red_led=14），6 类故障反例（wrong_bank_30、wrong_bank_32、raw_pal6、raw_pal11、solid_alpha、flip_pixels）全部检出。bash tools/cloud_smoke.sh 通过 20 项，既有回放与专项摘要均不变（runtime_order 3333353905、guard_fire 741746848、boss_window 966643034、boss_regression 86542259、machinery 308915656、passage 132248197、connection 4289801279、conveyor 586687670、door_layout 445240680、repair_retry 294109461）。隔离存档 bash tools/run_foundation_tests.sh 通过 45 项；bash tools/build_playtest.sh check 通过双包（本地 2,960 文件、便携 143 文件）并拒绝三份反例；python3 -B -m unittest discover -s tools/tests 通过 9 项。本地在 /tmp 生成 30/32/35/36/38/39/44–45/49–50/52/53 屏修复前后目视对照图并核对完成，随后已全部删除且未提交任何私有截图。未测 Windows 与桌面实机窗口，未更新 Windows ZIP。
+- 遗留　调色板 6 与 11 当前采用原版第 0 帧静态色阶，未实现动态色循环。另记录 A8 现象：prototype/scripts/repair_lab.gd 的 _draw_wall(size) 在 L04/L07/L13 跨高度过门时用 map.size.y 而非 size.y 绘制柱高，因 Claude 的 AN02 正占用 repair_lab.gd 本轮按协作约束未改动，留待后续合入后单独修复。初始菜单快速退出仍有 4 个 ObjectDB 实例未释放警告，Windows 与桌面图形验收保持原记录。
+- 额度　未知，平台未提供可信剩余额度读数，按不足处理，推送核验后暂停。
+- 下一步　Claude 正在推进 AN02（占用 repair_lab.gd），领取前先运行队列列表确认状态；当前无文件冲突的下一项首选 ART02，从 prototype/scripts/factory_guard.gd 核对角色透明边缘与明暗背景轮廓。

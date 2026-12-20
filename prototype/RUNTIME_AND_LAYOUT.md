@@ -81,7 +81,7 @@ XDG_DATA_HOME="$(mktemp -d)" tools/godot-4.7/Godot_v4.7-stable_linux.x86_64 \
 
 ## 修理工厂的还原范围
 
-从私有目录读取 repair_factory 的 screen、metatile、metatile_attr，以及 factory0、1、3、4 的 PNG 和 PAL。每屏 15 × 10 个 16 px 格，每格按四个 8 px 图块、调色板和翻转标记重组。用地形属性生成实体、梯口、梯身、传送带、坑和尖刺。114 条分屏记录里，本路线使用 03 至 53 共 51 张前景屏。[LV03 连接核对](FACTORY_CONNECTIONS.md)用逆向仓库的原版地形排布表定位每屏。15 区中有 14 区是原版排布的整块截取，泄压室的 49 和 50 上下颠倒。
+从私有目录读取 repair_factory 的 screen、metatile、metatile_attr，以及 factory0、1、3、4 的 PNG 和 PAL。每屏 15 × 10 个 16 px 格，每格按四个 8 px 图块、调色板和翻转标记重组。用地形属性生成实体、梯口、梯身、传送带、坑和尖刺。114 条分屏记录里，本路线使用 03 至 53 共 51 张前景屏。[LV03 连接核对](FACTORY_CONNECTIONS.md)用逆向仓库的原版地形排布表定位每屏。15 区中有 14 区是原版排布的整块截取，泄压室的 49 和 50 上下颠倒。[ART01 图块与调色板核对](FACTORY_TILESET_AUDIT.md)已将 25–28 屏对齐 3 号组、29–33 与 50–53 屏对齐 4 号组（03–09 屏前景无高位引用，沿用 1 号组），并以原版调色板循环第 0 帧替换 `factory0` 调色板 6（索引 12–15）与 `factory1` 调色板 11（索引 10–15）占位键，纳入 `tests/factory_tileset_test.gd` 回归。
 
 | 区域 | 屏索引 | 路线 |
 | --- | --- | --- |
