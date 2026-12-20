@@ -37,7 +37,31 @@
 | PERF01 | P1 | 待领取 | — | 统计切区耗时 | scripts/repair_lab.gd 中 _enter | DEV03 | 同机记录首进与重试耗时，列出最慢三区和复现条件 | 中 | — |
 | OPS02 | P1 | 待领取 | — | Windows 源码启动复核 | ../CLOUD_START.md | DEV04、Windows | 新克隆恢复并从源码进工厂，注明快照包版本差异 | 小 | — |
 | REF01 | P2 | 阻塞 | — | 原始刷怪与事件对照 | RUNTIME_AND_LAYOUT.md | 缺原始事件和刷怪表 | 收到来源后逐区列出位置、触发条件和差异 | 大 | — |
-| EXT01 | P2 | 待领取 | — | 抽取可复用分区配置 | scripts/runtime/factory_map.gd | QA01、QA02、QA03 | 新增最小测试区无需修改通用流程，原路线仍通过 | 大 | — |
+| ED00 | P2 | 已完成 | Codex | 人与 AI 协作的关卡编辑器规划 | ../tasks/EDITOR.md | OPS05 | 明确对象边界、首个可玩样例与后续分工，验证队列依赖和互斥 | 中 | 2026-12-20T08:06:57Z |
+| EXT01 | P2 | 待领取 | — | 抽取可复用分区配置 | scripts/runtime/factory_map.gd、scripts/repair_lab.gd、scripts/runtime/factory_passage.gd [任务书](tasks/EDITOR.md#ext01) | QA01、QA02、QA03 | 新增最小测试区无需修改通用流程，原路线仍通过 | 大 | — |
+| ED01 | P2 | 待领取 | — | 定义可编辑对象及坐标规范 | ../tools/level/catalog.json、../levels/demo.tmj [任务书](tasks/EDITOR.md#ed01) | ED00、EXT01、LV03、LV01、LV02、AI03、AN03 | 原创两屏地图和类型表能表达出生、地形、踏板、守卫及出口，列出未支持对象 | 中 | — |
+| ED02 | P2 | 待领取 | — | Tiled 导出与格式验证 | ../tools/level/export.py、../tools/level/validate.py [任务书](tasks/EDITOR.md#ed02) | ED01 | 两次导出一致，坐标往返无偏移，重复 ID、坏引用和未知版本报错定位 | 中 | — |
+| ED03 | P2 | 待领取 | — | Godot 加载可玩样例 | scripts/runtime/level_loader.gd、scripts/runtime/level_builder.gd [任务书](tasks/EDITOR.md#ed03) | ED02 | 只改地图再导出就能改变地形与刷怪点，进场、死亡重试和抵达出口通过 | 中 | — |
+| ED04 | P2 | 待领取 | — | 人工布局与刷怪工具 | ../tools/tiled/author.js、../tools/tiled/main.js [任务书](tasks/EDITOR.md#ed04) | ED02 | 拖放、吸附、复制、锁定和撤销可用，重开地图保留脚点与独立 ID | 中 | — |
+| ED05 | P2 | 待领取 | — | 从选区试玩并返回 | ../tools/tiled/play.js、../tools/level/play.py、editor/play_stage.gd [任务书](tasks/EDITOR.md#ed05) | ED03、ED04 | 未保存改动可从指定入口试玩，返回保留选区和撤销栈，正式存档不变 | 中 | — |
+| ED06 | P2 | 待领取 | — | 关卡检查与画面标记 | scripts/runtime/layout_checks.gd、tests/factory_density.gd、../tools/tiled/diagnostics.js [任务书](tasks/EDITOR.md#ed06) | ED03、ED04 | 下移、遮挡和同屏堆怪能定位，分层不误报，盲跳显示缺口或待实测 | 中 | — |
+| ED07 | P2 | 待领取 | — | AI 选区上下文与提案校验 | ../tools/level/context.py、../tools/level/proposal.py [任务书](tasks/EDITOR.md#ed07) | ED02 | 允许限定范围的增删改，拒绝越界、改锁、过期、非法路径和脚本，源图不变 | 中 | — |
+| ED08 | P2 | 待领取 | — | 方案对比、选择和撤销 | ../tools/tiled/review.js、../tools/tiled/apply.js [任务书](tasks/EDITOR.md#ed08) | ED04、ED06、ED07 | 可预览两案、按组采纳、重新校验和整组撤销，冲突或失败不留半次编辑 | 中 | — |
+| ED09 | P2 | 待领取 | — | 自然语言委托与试玩反馈 | ../tools/tiled/assistant.js、../tools/level/assistant.py [任务书](tasks/EDITOR.md#ed09) | ED05、ED08 | 面板内发出要求、自动预览回复，按失败回放再提案，离线仍能编辑 | 中 | — |
+| ED10 | P2 | 待领取 | — | 首版人机协作验收 | ../tools/tests/test_editor_flow.py、tests/editor_demo_test.gd [任务书](tasks/EDITOR.md#ed10) | ED09 | 人工搭两屏、AI 调怪、试玩、撤销、存盘重开一致，留实机步骤和自动回放 | 中 | — |
+| ED11 | P2 | 待领取 | — | 多房间布局与通道 | scripts/runtime/level_passages.gd、../tools/tiled/rooms.js [任务书](tasks/EDITOR.md#ed11) | ED10 | 三房间含分支、封锁和梯井，重排不改连接，孤口和不可达区可定位 | 中 | — |
+| ED12 | P2 | 待领取 | — | 遭遇组、波次与事件 | scripts/runtime/level_events.gd、../tools/tiled/events.js [任务书](tasks/EDITOR.md#ed12) | ED11 | 进区刷怪、清场开门、首领阶段和重试可回放，循环触发受限 | 大 | — |
+| ED13 | P2 | 待领取 | — | 机关、危险区与道具 | scripts/runtime/level_props.gd、../tools/tiled/props.js [任务书](tasks/EDITOR.md#ed13) | ED10 | 配置梯子、双向传送带、移动台、尖刺、拾取与检查点，切区恢复正确 | 大 | — |
+| ED14 | P2 | 待领取 | — | 镜头、分层动画与声音 | scripts/runtime/level_presentation.gd、../tools/tiled/presentation.js [任务书](tasks/EDITOR.md#ed14) | ED11、ED13 | 能配镜头边界、背景循环、提示、音乐及音效，暂停、过门和重试不残留 | 中 | — |
+| ED15 | P2 | 待领取 | — | 角色、武器与行为模板 | scripts/runtime/level_profiles.gd、../tools/tiled/profiles.js [任务书](tasks/EDITOR.md#ed15) | ED10 | 玩家初始装备、敌人尺寸、弹体和行为参数按模板生效，越界属性被拒，默认手感不变 | 中 | — |
+| ED16 | P2 | 待领取 | — | 复用组合与 AI 布局方案 | ../tools/level/prefabs.py、../tools/tiled/prefabs.js [任务书](tasks/EDITOR.md#ed16) | ED12、ED13、ED14、ED15 | 复制房间重映射内部引用，保留外部端口约束，AI 可在锁定的两端之间提两案 | 大 | — |
+| ED17 | P2 | 待领取 | — | 内容分发隔离与构建检查 | ../tools/build_playtest_pack.gd、../tools/check_playtest_pack.gd、../tools/build_playtest.sh [任务书](tasks/EDITOR.md#ed17) | ED10、QA04 | 工具、草稿和提案不入两包，私有配置不入便携包，误打包反例被拒 | 中 | — |
+| ED18 | P2 | 待领取 | — | 工厂单区迁移试验 | ../tools/level/import_factory.py、scripts/runtime/factory_map.gd、scripts/repair_lab.gd [任务书](tasks/EDITOR.md#ed18) | ED16、ED17、ART01、ART02 | 第 01 区用新数据重放，地形、两个守卫、出口与重试对齐，有明确回退路径 | 中 | — |
+| ED19 | P2 | 待领取 | — | 工厂全程迁移与性能复核 | scripts/runtime/factory_map.gd、scripts/repair_lab.gd、scripts/runtime/factory_passage.gd、tests/repair_lab_test.gd [任务书](tasks/EDITOR.md#ed19) | ED18、PERF01 | 15 区与 14 处连接逐批等价，四档回放、耗时对比、构建隔离及对象覆盖清单通过 | 大 | — |
+
+## 关卡编辑器的领取顺序
+
+[协作方式和各项任务书](tasks/EDITOR.md)给出样例、角色分工、反例和验收命令。EXT01 仍属于游戏基础工作。ED01 等基础玩法验收后才开放，其余任务由上表依赖逐项解锁。未来文件路径用于分配写入范围，按任务书新建。ED00 只交付规划。
 
 ## 可直接分给其他 AI 的工作
 
