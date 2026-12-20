@@ -241,3 +241,13 @@
 - 遗留　B 标沿用项目固定值，未确认原作首领登场充能帧。图形脚本快速退出时曾出现音频资源释放提示，停止测试音效并留出退出时间后专项通过，AUD01 仍待单独验收。未测 Windows，未更新 ZIP。
 - 额度　未知，平台未提供可信账号剩余额度，按不足处理，完成推送后暂停。
 - 下一步　LV03 先在 prototype/scripts/runtime/factory_map.gd 核查 03–19 屏开口与梯口，整理连接证据，预计需逐屏对照与过门复测。
+
+## 2026-12-20T09:26:34Z | AI03 | Gemini | 已完成
+- 开始时间　2026-12-20T09:00:46Z
+- 基线　agent/Gemini-AI03-76f2b0a4 的 76f2b0a（凭据 76f2b0a42b69afee48193eb6ff1da7fc0b3fe5fd，VERIFIED），父提交 main f490156。
+- 改动　补齐第 15 区首领两阶段回归，覆盖从 36 HP 跨周期进入二阶段（F252 跨半血、次轮左侧起步与 F94/F114 双散射及右向冲刺反击）、二阶段散射/冲刺/反击窗按 R 重试、真实受击 6 次倒地自动重试、全程两阶段击杀、同帧弹体/冲刺重叠击杀、死亡期在途弹击杀重试及结算后按 R/Enter。修复两类残留伤害与清场缺陷：首领归零当帧立即清零 shot_tick、延迟禁用碰撞体并同步停用移除销毁 scrap_projectile，防止光剑击杀同帧在途弹体扣血甚至因玩家倒地跳过结算；通关时同步停用移除清理敌我弹体（含 PROCESS_MODE_PAUSABLE 的 player_buster），并在 _enter 重置 clear/boss/_retrying、在 _retry 期间屏蔽误结算。未改动 AI02 攻击时序与伤害数值。
+- 文件　prototype/scripts/factory_hellbat.gd 与 repair_lab.gd 修复击败清场和重试竞态；新增 prototype/tests/factory_boss_regression_test.gd 与 .uid；prototype/tests/repair_lab_test.gd 追加第 15 区通关无残留弹体检查；tools/cloud_smoke.sh 与 run_foundation_tests.sh 登记新测试；更新 prototype/FACTORY_BOSS_WINDOWS.md、RUNTIME_AND_LAYOUT.md、AGENTS.md、CLOUD_START.md、ROADMAP.md、TASKS.md、HANDOFF.md 和本日志。
+- 验证　回退两份脚本至 76f2b0a 跑新测试（60 FPS 无脚本错误）复现 21 项失败，含 F99 同帧残留弹伤致死（hp=0, death=45）跳过通关、结算后敌我弹体滞留 60 帧、shot_tick=114 残留及碰撞体未禁用。修复后 bash tools/cloud_smoke.sh 通过 18 项，其中 factory_boss_regression_test 在 30、60、120、144 FPS 均通过 2,788 项检查、0 失败、摘要 347417271（单档约 2 秒），AI02 首领窗摘要 966643034、重试摘要 294109461、过门摘要 132248197 和物理顺序摘要 3333353905 均不变。隔离存档运行 bash tools/run_foundation_tests.sh 通过 43 项；bash tools/build_playtest.sh check 通过两包（2,960 与 143 项）并拒绝三份反例；python3 -B -m unittest discover -s tools/tests 通过 9 项。未测 Windows、实机画面与音频听感，未重建 Windows ZIP。
+- 遗留　Buster 受 Area2D.body_entered 物理刷新顺序制约，同帧若已被弹体击中仍按当帧顺序扣血，首领归零后后续帧不再产生伤害。无界面测试不证明实机视觉与音乐听感，AUD01 与 Windows 实机验收保持原记录。
+- 额度　未知，平台未提供可信账号余额读数，按不足处理，推送核验后暂停。
+- 下一步　LV03 正由 Claude 进行中；队列下一项建议领取 AN02，从 prototype/scripts/repair_lab.gd 的 _draw 与 _draw_machinery 入手，为 08 区装配线与 13 区泄压口实现低对比度背景循环动画并保留前景可读性。

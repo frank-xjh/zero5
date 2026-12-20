@@ -25,6 +25,7 @@ var track := 4
 var frame := 0
 var shot_tick := 0
 var aim := Vector2.ZERO
+var _body_shape: CollisionShape2D
 var _contact_shape: CollisionShape2D
 
 func _ready() -> void:
@@ -34,10 +35,10 @@ func _ready() -> void:
 	add_to_group("damageable")
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(30,56)
-	var body := CollisionShape2D.new()
-	body.shape = shape
-	body.position.y = -30
-	add_child(body)
+	_body_shape = CollisionShape2D.new()
+	_body_shape.shape = shape
+	_body_shape.position.y = -30
+	add_child(_body_shape)
 	var touch := Area2D.new()
 	touch.collision_layer = 16
 	touch.collision_mask = 0
@@ -45,7 +46,7 @@ func _ready() -> void:
 	# Wings remain vulnerable to attacks. Only the low core deals dash damage.
 	_contact_shape = CollisionShape2D.new()
 	_contact_shape.shape = shape.duplicate()
-	_contact_shape.position = body.position
+	_contact_shape.position = _body_shape.position
 	touch.add_child(_contact_shape)
 	add_child(touch)
 
@@ -59,7 +60,25 @@ func take_damage(amount: int, _source: Vector2, _kind: String) -> void:
 	if flash or not hp: return
 	hp = maxi(0,hp-amount)
 	flash = 8
+	if hp == 0:
+		shot_tick = 0
+		if is_instance_valid(_body_shape):
+			_body_shape.set_deferred("disabled", true)
+		if is_instance_valid(_contact_shape):
+			_contact_shape.set_deferred("disabled", true)
+		_clear_projectiles()
 	queue_redraw()
+
+func _clear_projectiles() -> void:
+	if not is_inside_tree(): return
+	for shot in get_tree().get_nodes_in_group("scrap_projectile"):
+		shot.visible = false
+		shot.process_mode = PROCESS_MODE_DISABLED
+		shot.remove_from_group("scrap_projectile")
+		if shot.has_method("_expire"):
+			shot._expire()
+		else:
+			shot.queue_free()
 
 func _physics_process(_delta: float) -> void:
 	if not hp: return

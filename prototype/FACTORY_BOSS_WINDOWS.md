@@ -40,4 +40,44 @@ for fps in 30 60 120 144; do
 done
 ```
 
-四档每次 14 组、13,069 项检查全部通过，摘要 966643034。验证预警起止、三条弹道、冲刺与接触窗口、生命和光剑伤害。实机画面可读性待试玩。AI03 继续覆盖跨周期切换、攻击中重试、击败后清场和结算。
+四档每次 14 组、13,069 项检查全部通过，摘要 966643034。验证预警起止、三条弹道、冲刺与接触窗口、生命和光剑伤害。实机画面可读性待试玩。两阶段跨周期、攻击中重试、击败后清场与结算见下文 AI03。
+
+## AI03 两阶段回归与清场
+
+### 修复内容
+
+- `scripts/factory_hellbat.gd`：首领生命归零当帧立即清零 `shot_tick`、延迟禁用身体与接触碰撞体，并同步停用、移出分组并销毁在场 `scrap_projectile`。避免光剑在 `PLAYER (-200)` 击杀后，同帧 `PROJECTILE (-100)` 与 `CONTACT (+100)` 仍触发 2 点残留弹伤（玩家仅剩 2 HP 时会触发死亡倒计时并跳过通关结算）。
+- `scripts/repair_lab.gd`：通关时同步停用、移出分组并清理剩余 `scrap_projectile` 与 `player_buster`，避免 `PROCESS_MODE_PAUSABLE` 弹体在 `world` 禁用后继续飞过结算界面；`_enter()` 重置 `clear`、`boss` 与 `_retrying`，`_retry()` 标记待重试以防止延迟重建前误锁通关状态。
+- `tests/repair_lab_test.gd`：第 15 区通关断言新增检查敌我弹体组均为空。
+- 注：Buster 依赖 `Area2D.body_entered`，在同帧物理刷新（`CONTACT (+100)` 与 `VIEW (+200)` 之后）才结算伤害，因此同帧已被弹体击中时仍按该帧顺序扣血，首领归零后的后续帧不再产生伤害。
+
+### 覆盖场景与实测
+
+[两阶段回归脚本](tests/factory_boss_regression_test.gd) 驱动真实 `repair_lab.tscn` 与玩家输入，覆盖以下 11 组用例：
+
+| 用例 | 验证内容 | 实测结果 |
+| --- | --- | --- |
+| `two_phase_cycles` | 从满血 36 HP 连续打满两轮（F1–F552）：首轮 F96 时血量高于 18 仅发 F94 三发，F252 跨越半血；次轮左侧 `x=56` 起步校验开局 30 帧免碰、F94 与 F114 双散射、右向冲刺与反击 | 首轮 `[94×3]`、次轮 `[94×3, 114×3]`，命中首领 10 次、玩家无伤、末血 16 HP |
+| `retry_p2_scatter` / `dash` / `recovery` | 二阶段散射在空（6 敌弹 + 1 玩家弹）、右向冲刺中（30×30 接触框）、反击窗（`facing=+1`）分别按 `R` 重试 | 重建后 36 HP、`facing=-1`、接触框恢复 30×56、弹体清零、血条归位、节点/孤儿增长为 0 |
+| `retry_real_boss_death` | 二阶段承受真实散射与冲刺伤害直至归零（不调 `kill()`），等待 45 帧死亡动画自动重开 | 6 次受击 `16→13→11→8→5→2→0`（第 534 帧倒地），自动重建通过 |
+| `defeat_full_two_phase` | 36 HP 全程真实武器跨半血、经二阶段双散射与冲刺后击杀（F527，18 次命中、无伤），保持 60 帧结算稳定 | `clear=true`、用时冻结、首领血条隐藏、敌我弹体为 0、结算后移动/射击键不生效 |
+| `defeat_under_volley_saber` | 玩家 2 HP、无敌帧为 0，在 F99 敌弹抵达受击框同帧用走斩击杀首领 | 首领归零、玩家保持 2 HP 且未触发死亡、无残留弹体并正常进入结算 |
+| `defeat_under_volley_buster` | 首领残血且 3 颗敌弹与第 2 颗玩家弹同时在空时用 Buster 击杀 | 结算后敌我弹体全清，60 帧内无残留伤害 |
+| `defeat_mid_dash` | F180–215 冲刺重叠区（`dx=15.14 px`、无敌帧为 0）内走斩击杀 | `can_touch()=false`、碰撞体禁用、玩家满血 16 HP 无接触残留伤 |
+| `mutual_death_p0` / `p1` | 玩家先进入 `death_ticks=45` 后在途 Buster 击杀首领（测奇偶双帧对齐） | 不触发误结算，45 帧后正常重试重建 36 HP 首领房 |
+| `post_clear_actions` | 结算后按 `R` 重开全关（归零至 01 区）、按 `Enter` 返回初始菜单，并校验隔离存档未改动 | 重开与返标题均通过，会话存档与任务检查点不变 |
+
+### 修复前反例与复测命令
+
+在同一测试脚本下临时回退 `factory_hellbat.gd` 与 `repair_lab.gd` 至领取基线 `76f2b0a`（60 FPS 无脚本错误）：共检出 **21 项失败**（2,789 项检查），包括 `defeat_under_volley_saber` 在 F99 被同帧残留弹体击杀（`hp=0, death=45`）并跳过通关结算、`defeat_full_two_phase` / `defeat_under_volley_buster` / `defeat_mid_dash` 结算后敌我弹体继续滞留 60 帧、`shot_tick=114` 未清零以及死亡首领碰撞体未禁用。
+
+```bash
+set -e
+export XDG_DATA_HOME="$(mktemp -d)"
+for fps in 30 60 120 144; do
+  tools/godot-4.7/Godot_v4.7-stable_linux.x86_64 --headless --fixed-fps "$fps" \
+    --path prototype --script res://tests/factory_boss_regression_test.gd
+done
+```
+
+修复后 30、60、120、144 FPS 四档均通过 **2,788 项检查、0 失败**，摘要均为 `347417271`，单档约 2 秒。无界面测试不替代桌面实机的画面与音效听感验收。

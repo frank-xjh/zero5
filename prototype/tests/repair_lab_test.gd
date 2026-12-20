@@ -65,7 +65,7 @@ func run():
 			await physics_frame
 		for i in 14: await physics_frame
 		print(report)
-		if (z < 14 and current_scene.zone != z+1) or (z == 14 and not current_scene.clear) or current_scene.retries:
+		if (z < 14 and current_scene.zone != z+1) or (z == 14 and (not current_scene.clear or not get_nodes_in_group("scrap_projectile").is_empty() or not get_nodes_in_group("player_buster").is_empty())) or current_scene.retries:
 			push_error("Route failed at zone %s" % z)
 			quit(1)
 			return

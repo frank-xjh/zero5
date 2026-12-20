@@ -77,6 +77,8 @@ XDG_DATA_HOME="$(mktemp -d)" tools/godot-4.7/Godot_v4.7-stable_linux.x86_64 \
 
 [AI02 实测与输入回放](FACTORY_BOSS_WINDOWS.md) 按 60 Hz 计时。F66 锁定首轮三发散射，F94 发射。F96 生命不超过 18 时预告第二轮，F114 发射。三点火花与实际弹道共用锁定方向。F144–179 显示移动虚线，F180–215 横向冲刺。冲刺时仅底部 30 × 30 px 接触框伤人，30 × 56 px 受击框不变。F216–257 青色条收短，暂停首领接触伤害，玩家可以近战反击。F258 恢复接触伤害，F276 回到下一轮起点。
 
+[AI03 两阶段回归](FACTORY_BOSS_WINDOWS.md#ai03-两阶段回归与清场) 规定击败清场与重试边界：首领生命归零当帧立即清零 `shot_tick`、延迟禁用身体与接触碰撞体，并同步停用、移出分组并销毁在场 `scrap_projectile`；进入通关态时再停用并清理全部敌我弹体（含 `player_buster`）、停止首领音乐并禁用 `world`。玩家已处于 `death_ticks` 或待重试（`_retrying`）期间首领归零不触发通关，按死亡重试重建第 15 区。`tests/factory_boss_regression_test.gd` 纳入 `tools/cloud_smoke.sh` 四档帧率校验，`tests/repair_lab_test.gd` 同步检查第 15 区通关后弹体清零。
+
 ## 修理工厂的还原范围
 
 从私有目录读取 repair_factory 的 screen、metatile、metatile_attr，以及 factory0、1、3、4 的 PNG 和 PAL。每屏 15 × 10 个 16 px 格，每格按四个 8 px 图块、调色板和翻转标记重组。用地形属性生成实体、梯口、梯身、传送带、坑和尖刺。114 条分屏记录里，本路线使用 03 至 53 共 51 张前景屏，按开口和梯口重建连接。

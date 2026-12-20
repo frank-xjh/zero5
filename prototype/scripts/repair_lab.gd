@@ -29,6 +29,7 @@ var passage: Passage
 var door_art := Passage.Door.new()
 var belt_ticks := 0
 var clear := false
+var _retrying := false
 var hud := Control.new()
 var gauges := preload("res://scripts/runtime/health_gauges.gd").new()
 var layer := 2
@@ -77,6 +78,9 @@ func _enter(index: int, from_x := -1.0, keep_old := false) -> void:
 	layer = 2
 	gate_ticks = 0
 	belt_ticks = 0
+	clear = false
+	_retrying = false
+	boss = null
 	door_phase = Door2D.NONE
 	door_tick = 0
 	if old_world:
@@ -154,9 +158,23 @@ func _invalid_data() -> void:
 	get_tree().change_scene_to_file.call_deferred("res://scenes/initial_menu.tscn")
 
 func _retry() -> void:
+	_retrying = true
 	gate_ticks = 0
 	retries += 1
 	_enter.call_deferred(zone)
+
+func _clear_projectiles() -> void:
+	for group in ["scrap_projectile", "player_buster"]:
+		for shot in get_tree().get_nodes_in_group(group):
+			shot.visible = false
+			shot.process_mode = PROCESS_MODE_DISABLED
+			shot.remove_from_group(group)
+			if shot.has_method("_expire"):
+				shot._expire()
+			else:
+				if shot is Area2D:
+					shot.set_deferred("monitoring", false)
+				shot.queue_free()
 
 func _locked() -> bool:
 	return passage.outgoing == Passage.Kind.LOCK and get_tree().get_first_node_in_group("enemy") != null
@@ -184,8 +202,9 @@ func _physics_process(_delta: float) -> void:
 			player.kill()
 			return
 	if boss:
-		if boss.hp == 0:
+		if not _retrying and boss.hp == 0:
 			clear = true
+			_clear_projectiles()
 			world.process_mode = PROCESS_MODE_DISABLED
 			music.stop()
 			hud.queue_redraw()
