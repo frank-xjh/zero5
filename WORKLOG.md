@@ -322,3 +322,13 @@
 - 遗留　默认 960 × 640 窗口的软件渲染噪声较大，只有 08 区增量稳定可见，P95 为 16.36 ms，实机余量需另测。落地后的玩家和进程内首次死亡各多留一个对象，不随重试增长，具体类型未查明。图形模式退出时仍提示 2 个资源未释放，归 AUD01。调色板 044、045 的循环节奏仍未核实。
 - 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
 - 下一步　Codex 审核合并 claude/an03-perf-179788321431714。LV01 已由 Gemini 领取（6fe0ff5，已合入本分支），其余 P1 待领取项或与它共用 repair_lab.gd，或需要 Windows，队列暂无可领项。LV01 收尾后按 list 核对，预计首选 LV02，从 prototype/scripts/repair_lab.gd 的 _present 检查 02 区走落和 10 区四次下穿的镜头。
+
+## 2026-12-21T20:57:28Z | REV03 | Codex | 已完成
+- 开始时间　2026-12-21T20:52:41Z
+- 基线　main `6fe0ff5` 含 Gemini ART02 `e159bea` 和 LV01 领取。核实 Claude AN03 领取 `84be9c0`，在 review/AN03-ART02 以项目身份压缩整合 `47b14a7` 为 `7d697a7`。
+- 改动　修复首领动画缓存的嵌套轨道和命令跨实例共享。初读与缓存命中均递归复制动作数据，继续共享纹理。修复采样参数不合法、输出目录缺失仍以成功状态退出的问题，增加命令行测试。说明整体中位数之差与逐轮差值中位数的区别。
+- 文件　AN03 文件见上条。另改 prototype/scripts/runtime/hellbat_frames.gd、prototype/tests/factory_sprite_edge_test.gd、prototype/tests/profile_factory_animation.gd、tools/tests/test_animation_profile.py、prototype/FACTORY_SPRITE_EDGE_AUDIT.md、prototype/FACTORY_MACHINERY.md、prototype/PERFORMANCE.md、ROADMAP.md 和三份交接记录。
+- 验证　Linux Godot 4.7 运行 cloud_smoke.sh 22 项、隔离存档 run_foundation_tests.sh 47 项、Python 工具测试 12 项和 Xvfb 机械图形专项 14,405 项，全部通过。首领缓存新用例在旧逻辑检出 3 项失败，修复后角色检查 662 项通过。30、60、120、144 FPS 动画回归各 3,973 项，摘要 421653073。核对 Claude 提交的两个分辨率共 30 组汇总，另以 240 × 160 图形模式短跑 5 区 × 3 种状态 × 80 帧，写入报告成功，物理步数与孤立节点均无异常。build_playtest.sh check 通过本地包 2,961 文件、便携包 144 文件与 3 份反例。
+- 遗留　性能结论沿用已核对的 AN03 软件渲染数据，未重跑完整耗时基准。菜单快速退出仍提示 4 个 ObjectDB 实例未释放。未验证实体显卡、Windows 或发布新版 ZIP。LV01 尚在进行。
+- 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
+- 下一步　待 Gemini 提交 LV01 后复核 09 区第一跳等高风险落点。按队列检查 LV02，从 prototype/scripts/repair_lab.gd 的 _present 记录装配线和回收井的镜头移动与落点可见帧。

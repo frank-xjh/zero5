@@ -49,6 +49,7 @@ tools/godot-4.7/Godot_v4.7-stable_linux.x86_64 --headless --fixed-fps 60 --path 
 | AN02 背景机械 | 08 区选装配线的重复构件做低对比度机械循环，13 区让泄压出口的气流和方向标识同步。用已有图块或自制几何图案，单独绘制背景层。区分无伤装饰与可交互对象。 | 每区保存一个完整周期的关键帧和坐标，核对循环接缝、镜头移动、梯口、尖刺、踏板和敌弹轮廓。240 × 160 下检查顶部 16 px HUD，避免画面闪烁。[驱动轮与泄压口实测](prototype/FACTORY_MACHINERY.md#an02-驱动轮与泄压口)。 |
 | REV02 合并复核 | 复测 AN02 动画、ART01 图块与调色板，检查跨高度过门的两侧背景。 | [三处墙柱的像素边界](prototype/FACTORY_MACHINERY.md#rev02-跨高度过门)、[51 屏整区和单屏对照](prototype/FACTORY_TILESET_AUDIT.md)及调色板第 0 帧顺序校验。 |
 | AN03 回归 | 在 30、60、120、144 FPS 对比相同物理帧的位移和相位。重复进出区域、暂停恢复、死亡重试，检查节点数及动画状态。 | 同一设备与渲染方式记录开关动画前后样本量、帧耗时中位数与 P95。运行 `factory_conveyor_test`、`repair_retry_test` 和 15 区通关。实机视觉结论与无界面断言分别记录。[回归结果](prototype/FACTORY_MACHINERY.md#an03-回归与耗时)与[耗时记录](prototype/PERFORMANCE.md#工厂背景动画耗时2026-12-21)。 |
+| REV03 合并复核 | 核对 AN03 原始汇总与两种中位数算法，检查采样失败状态和 ART02 动作缓存。 | [采样参数与报告写入](prototype/FACTORY_MACHINERY.md#复测命令)和[首领动作缓存隔离](prototype/FACTORY_SPRITE_EDGE_AUDIT.md#rev03-动作缓存隔离)回归。 |
 
 仅重绘有变化的可见部分，避免每帧重建整张地图纹理或碰撞体。视觉对照留在本地，提交测试、参数和结果说明。AN01、AN02 与其他修改 `repair_lab.gd` 的任务按队列互斥。
 

@@ -306,11 +306,20 @@ func _test_hellbat() -> void:
 	_check(art.read(), "HellbatFrames.read() failed")
 	var art2 := HellbatFrames.new()
 	_check(art2.read() and art2.frames == art.frames, "HellbatFrames static cache reuse failed")
-	# Mutating one instance's outer array must not corrupt the static cache.
+	# Both the initial load and a cache hit must own their nested animation data.
+	var expected := art.sequences.duplicate(true)
+	var idle := art.pose(0, 0)
+	art.sequences[0][0].frameIdx = 19
+	art2.sequences[1].clear()
+	_check(art2.pose(0, 0) == idle and art2.sequences[0] == expected[0],
+		"HellbatFrames shared an animation command across instances")
+	_check(art.sequences[1] == expected[1], "HellbatFrames shared a track across instances")
 	art2.frames.clear()
 	var art3 := HellbatFrames.new()
-	_check(art3.read() and art3.frames.size() == 46 and art.sequences.size() == 21,
+	_check(art3.read() and art3.frames.size() == 46 and art3.sequences.size() == 21,
 		"HellbatFrames static cache isolation failed")
+	_check(art3.sequences == expected and art3.pose(0, 0) == idle,
+		"HellbatFrames edits changed the cached animation data")
 
 	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(HellbatFrames.ROOT + "metasprite.json"))
 	_check(meta is Dictionary and meta.data.size() == 46, "Hellbat metasprite.json invalid")

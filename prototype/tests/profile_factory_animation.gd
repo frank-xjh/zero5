@@ -33,12 +33,30 @@ var viewport_rid: RID
 func _init() -> void:
 	_run.call_deferred()
 
+# Optional output path, then positive rounds=N and frames=N overrides.
+# Do not start a long sampling run or overwrite a file for invalid arguments.
+func _options(args: PackedStringArray) -> bool:
+	for arg in args:
+		var option := arg.split("=", true, 1)
+		if option.size() != 2 or not option[1].is_valid_int() or int(option[1]) <= 0:
+			return false
+		match option[0]:
+			"rounds": rounds = int(option[1])
+			"frames": frames = int(option[1])
+			_: return false
+	return true
+
 func _run() -> void:
 	root.get_node("SessionService").save_path = "user://profile_factory_animation.json"
 	var args := OS.get_cmdline_user_args()
-	for arg in args.slice(1):
-		if arg.begins_with("rounds="): rounds = int(arg.substr(7))
-		if arg.begins_with("frames="): frames = int(arg.substr(7))
+	var output := ""
+	if not args.is_empty() and not args[0].contains("="):
+		output = args[0]
+		args.remove_at(0)
+	if not _options(args):
+		printerr("ANIMATION PROFILE expected [output.json] [rounds=N] [frames=N] with positive integers")
+		quit(2)
+		return
 	headless = DisplayServer.get_name() == "headless"
 	if headless: print("ANIMATION PROFILE headless: script cost only, nothing is rendered")
 	Engine.max_fps = 0
@@ -57,8 +75,7 @@ func _run() -> void:
 				await _segment(zone, MODES[(k + round) % MODES.size()])
 	stage.music.stop()
 	stage.music.stream = null
-	_report(args)
-	quit(0)
+	quit(0 if _report(output) else 1)
 
 func _segment(zone: Array, mode: String) -> void:
 	stage._enter(zone[0])
@@ -149,7 +166,7 @@ func _split(iv: PackedFloat64Array, rd: PackedByteArray, redrawn: bool) -> Packe
 		if (rd[i] > 0) == redrawn: out.append(iv[i])
 	return out
 
-func _report(args: PackedStringArray) -> void:
+func _report(output: String) -> bool:
 	var zones := {}
 	var fast := 0
 	for zone in ZONES:
@@ -174,6 +191,14 @@ func _report(args: PackedStringArray) -> void:
 			print("ANIMATION PROFILE Z%02d on-%s diff median=%.3f min=%.3f max=%.3f" % [zone[0] + 1, other, entry["on_minus_" + other]["median_ms"], entry["on_minus_" + other]["min_ms"], entry["on_minus_" + other]["max_ms"]])
 		zones["zone%02d" % (zone[0] + 1)] = entry
 	var meta := {"godot": Engine.get_version_info()["string"], "rendering_method": rendering.get_current_rendering_method(), "display_driver": DisplayServer.get_name(), "adapter": rendering.get_video_adapter_name(), "cpu": OS.get_processor_name(), "cpu_count": OS.get_processor_count(), "window": [root.size.x, root.size.y], "samples_per_segment": frames, "warmup_frames": WARMUP, "rounds": rounds, "max_fps": Engine.max_fps, "render_time_measured": not headless, "frames_under_16ms": fast}
-	if not args.is_empty():
-		var file := FileAccess.open(args[0], FileAccess.WRITE)
-		file.store_string(JSON.stringify({"meta": meta, "zones": zones}, "\t"))
+	if output.is_empty(): return true
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file == null:
+		printerr("ANIMATION PROFILE cannot open %s (%s)" % [output, error_string(FileAccess.get_open_error())])
+		return false
+	var written := file.store_string(JSON.stringify({"meta": meta, "zones": zones}, "\t"))
+	file.flush()
+	var ok := written and file.get_error() == OK
+	file.close()
+	if not ok: printerr("ANIMATION PROFILE cannot write " + output)
+	return ok

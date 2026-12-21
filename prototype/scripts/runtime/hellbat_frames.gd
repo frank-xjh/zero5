@@ -17,10 +17,11 @@ static func sources() -> Array:
 		files.append(ROOT+"sheet/%d.png"%i)
 	return files
 
+# Share decoded textures, but give each instance its own tracks and command dictionaries.
 func read() -> bool:
 	if not _cached_frames.is_empty() and not _cached_sequences.is_empty():
 		frames = _cached_frames.duplicate()
-		sequences = _cached_sequences.duplicate()
+		sequences = _cached_sequences.duplicate(true)
 		return true
 	var data = JSON.parse_string(FileAccess.get_file_as_string(ROOT+"metasprite.json"))
 	var tracks = JSON.parse_string(FileAccess.get_file_as_string(ROOT+"sequence.json"))
@@ -42,7 +43,7 @@ func read() -> bool:
 	_cached_frames = built
 	_cached_sequences = seqs
 	frames = _cached_frames.duplicate()
-	sequences = _cached_sequences.duplicate()
+	sequences = _cached_sequences.duplicate(true)
 	return true
 
 func pose(track: int, tick: int) -> Texture2D:
