@@ -332,3 +332,13 @@
 - 遗留　性能结论沿用已核对的 AN03 软件渲染数据，未重跑完整耗时基准。菜单快速退出仍提示 4 个 ObjectDB 实例未释放。未验证实体显卡、Windows 或发布新版 ZIP。LV01 尚在进行。
 - 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
 - 下一步　待 Gemini 提交 LV01 后复核 09 区第一跳等高风险落点。按队列检查 LV02，从 prototype/scripts/repair_lab.gd 的 _present 记录装配线和回收井的镜头移动与落点可见帧。
+
+## 2026-12-21T21:25:20Z | UX01 | Claude | 已完成
+- 开始时间　2026-12-21T21:14:29Z
+- 基线　frank-xjh/zero5 分支 claude/intelligent-babbage-6cmkyz，起始提交 `9b52e5d`。按用户要求直接在该 fork 开发，未在上游 zchans/zero5 领取，上游任务表不会显示本轮占用。
+- 改动　先实测再修改。确认提示写死、`ui_accept` 与 `ui_cancel` 没有手柄事件、设置菜单按 B 无效、`reset_lab` 无手柄键，并复现三个结算画面把重试键改成空格或 Enter 后误回标题。新增按键提示模块，从 InputMap 现查键名，跳过在当前画面已被先行判断占用的键，跟随最后使用的键盘或手柄。七处画面改用该模块。为 `ui_cancel` 补上手柄 B。结算先判断重试。海堤和工厂结算的手柄重试用 Select，避免击破首领时连按攻击误触。工厂顶栏的返回提示右对齐，路线提示按余宽选用长短写法。
+- 文件　新增 prototype/scripts/runtime/input_prompts.gd（自动加载名 PromptService）、prototype/tests/input_prompts_test.gd、prototype/INPUT_PROMPTS.md。改 prototype/project.godot 和 prototype/scripts/ 下的 game_settings、ui_style、initial_menu、settings_menu、interaction_terminal、interaction_lab、skyway、foundry、repair_lab。测试登记在 tools/cloud_smoke.sh、tools/run_foundation_tests.sh。同步 AGENTS.md、CLOUD_START.md、ROADMAP.md、prototype/README.md、prototype/BASE_SYSTEMS.md、prototype/RUNTIME_AND_LAYOUT.md。
+- 验证　Linux Godot 4.7 运行 bash tools/cloud_smoke.sh 通过 23 项，隔离存档 bash tools/run_foundation_tests.sh 通过 48 项，工具测试 12 项，build_playtest.sh check 通过双包并拒绝三份反例。新测试 624 项断言，逐个检查 172 个可绑定的键。换回 repair_lab、skyway、foundry、game_settings 四个旧脚本后，新测试检出改键误回标题、B 无效和手柄无法重试。Xvfb 下以默认键位、手柄、极端改键各截 13 张图，人工查看无重叠和截断。
+- 遗留　手柄全部为模拟输入，真实手柄的识别、热插拔和按钮编号未验证。键名按物理位置显示，非 QWERTY 布局可能与键帽不符。关卡进行中手柄仍不能一键重试，游戏动作只响应第一个手柄，两者均为原有行为。未测 Windows，未重建预构建包。
+- 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
+- 下一步　用真实手柄按 prototype/INPUT_PROMPTS.md 的对照表逐行核对，先查设置菜单的 B 和工厂结算的 Select，预期与表中一致。之后可做 AUD01，从 prototype/scripts/repair_lab.gd 的 music 入手。
