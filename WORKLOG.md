@@ -352,3 +352,14 @@
 - 遗留　手柄全部为模拟输入，真实手柄的识别、热插拔和按钮编号未验证。键名按物理位置显示，非 QWERTY 布局可能与键帽不符。关卡进行中手柄仍不能一键重试，游戏动作只响应第一个手柄，两者均为原有行为。未测 Windows，未重建预构建包。
 - 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
 - 下一步　用真实手柄按 prototype/INPUT_PROMPTS.md 的对照表逐行核对，先查设置菜单的 B 和工厂结算的 Select，预期与表中一致。之后可做 AUD01，从 prototype/scripts/repair_lab.gd 的 music 入手。
+
+## 2026-12-21T22:05:28Z | AUD01 | Claude | 已完成
+- 开始时间　2026-12-21T21:51:53Z
+- 基线　frank-xjh/zero5 分支 claude/intelligent-babbage-6cmkyz，起始提交 `c2043de`，登记提交 `1e935c4`。领取工具不支持 fork，只在该分支登记，上游任务表不显示占用。LV02 排序在前，因交接要求等 Gemini 的 LV01 收尾而未选。
+- 改动　先用正常启动的游戏复现。切场无残留，25 轮往返对象数不变。退出时只要有声音就泄漏，原因是音频服务器在声音停止后还需几次混音才释放，而退出不等待。由 SoundService 接管标题、设置和关闭窗口三个退出入口，停声并确认释放后再退出。初始菜单测试退出时的 4 个 ObjectDB 提示同因，一并消除。
+- 文件　改 prototype/scripts/sound_service.gd、initial_menu.gd、settings_menu.gd，prototype/tests/initial_menu_test.gd、capture_foundation.gd。新增 prototype/tests/audio_release_test.gd、tools/check_audio_exit.sh、prototype/AUDIO_RELEASE.md。登记 tools/cloud_smoke.sh、tools/run_foundation_tests.sh，同步 AGENTS.md、CLOUD_START.md、ROADMAP.md、prototype/BASE_SYSTEMS.md。未改 repair_lab.gd。
+- 验证　Linux Godot 4.7 运行 cloud_smoke.sh 24 项、隔离存档 run_foundation_tests.sh 49 项、工具测试 12 项、build_playtest.sh check 双包和三份反例，全部通过，日志无未释放提示。check_audio_exit.sh 在 Xvfb 下检查 9 种退出状态，连跑 5 遍共 45 次无泄漏，换回旧脚本则多数状态失败。去掉最短等待后，刚离开工厂即退出的状态会偶发泄漏。另以 X11 关窗消息关闭正常启动的游戏，退出码 0，无泄漏。
+- 遗留　使用 Dummy 音频驱动，未验证真实声卡、Windows 和听感，退出瞬间是否有爆音需实机确认。未重建预构建包。
+- 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
+- 下一步　PERF01 切区耗时，先用外部脚本调用 prototype/scripts/repair_lab.gd 的 _enter，在同一机器上分开采样 15 区的首次进入与重试，预期得到最慢三区。改动 repair_lab.gd 前先核对 LV01 是否收尾。
+- 整合　2026-12-22 合入上游 `202b853`（LV01），冲突只在 AGENTS.md、CLOUD_START.md、HANDOFF.md、WORKLOG.md 和 tools/run_foundation_tests.sh，两边内容都保留。重跑快速测试 25 项、基础测试 50 项、工具测试 12 项、双包检查和 check_audio_exit.sh，全部通过。
