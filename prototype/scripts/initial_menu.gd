@@ -75,7 +75,7 @@ func _activate_selection() -> void:
 	elif selected_index == MENU_SCENES.size():
 		settings_menu.open_menu()
 	elif selected_index > MENU_SCENES.size():
-		get_tree().quit()
+		get_node("/root/SoundService").quit_game()
 	else:
 		get_tree().change_scene_to_file(MENU_SCENES[selected_index])
 

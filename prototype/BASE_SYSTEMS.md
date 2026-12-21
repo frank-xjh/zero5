@@ -70,7 +70,7 @@
 | checkpoint.tscn | spawn_offset；activated 信号 |
 | room_door.tscn | door_size / starts_open；open_door / close_door；门口有人则延迟关闭 |
 
-新场景需设置玩家 `fall_limit_y`；默认 240px。用 `SessionService.register_stage` 注册场景，扩展 `SCENES` 白名单，按需实现 `capture_progress` / `restore_progress` 保存场景状态。`interaction_lab.gd` 是小型接入示例；`ferric_slice.gd` 展示机关与敌人进度恢复。
+新场景需设置玩家 `fall_limit_y`；默认 240px。用 `SessionService.register_stage` 注册场景，扩展 `SCENES` 白名单，按需实现 `capture_progress` / `restore_progress` 保存场景状态。`interaction_lab.gd` 是小型接入示例；`ferric_slice.gd` 展示机关与敌人进度恢复。退出游戏调用 `SoundService.quit_game()`，它会等声音释放后再退出，见[音频释放](AUDIO_RELEASE.md)。
 
 ## 验证
 

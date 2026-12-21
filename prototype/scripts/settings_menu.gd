@@ -415,7 +415,7 @@ func _confirm_system(action: String) -> void:
 		return
 	_confirm_action = ""
 	if action == "quit":
-		get_tree().quit()
+		get_node("/root/SoundService").quit_game()
 	elif action == "retry":
 		var player := get_tree().get_first_node_in_group("player")
 		if player != null:

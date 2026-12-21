@@ -1,14 +1,14 @@
 # 当前开发交接
 
-## 2026-12-21T21:25:20Z | UX01 | Claude | 已完成
+## 2026-12-21T22:05:28Z | AUD01 | Claude | 已完成
 
-**按键提示已跟随改键和当前设备，见[按键提示对照表](prototype/INPUT_PROMPTS.md)。** 按用户要求直接在 fork `frank-xjh/zero5` 的分支 `claude/intelligent-babbage-6cmkyz` 开发，基线 `9b52e5d`。未在上游 zchans/zero5 领取，合入上游前先核对 UX01 是否已有他人在做。
+**退出游戏时不再残留音频资源，切场经核对没有问题，见[音频释放](prototype/AUDIO_RELEASE.md)。** 按用户要求直接在 fork `frank-xjh/zero5` 的分支 `claude/intelligent-babbage-6cmkyz` 开发，起始提交 `c2043de`。未在上游 zchans/zero5 领取，合入上游前先核对 UX01、AUD01 是否已有他人在做。
 
-- 标题、设置、终端、交互训练、海堤、熔炉和工厂的提示改为从 InputMap 现查，键盘与手柄随最后使用的设备切换。
-- 手柄 B 现在能关闭设置菜单、改键窗口和终端。海堤和工厂结算可用手柄 Select 重开。三个结算画面先判断重试，改成空格或 Enter 也不会误回标题。
-- 工厂顶栏按余宽选用长短写法。172 个可绑定的键逐个检查，无重叠。
-- Linux Godot 4.7 通过 23 项快速测试、48 项基础测试、12 项工具测试和双包隔离。**手柄均为模拟输入，真实手柄和 Windows 尚未验证。**
-- 上一轮 REV03 的 AN03、ART02 整合结论不变，见 [WORKLOG.md](WORKLOG.md)。起始提交中 LV01 由 Gemini 负责，LV02 排在其后，ED01 另需 EXT01。
+- 标题「退出游戏」、设置「退出游戏」和关闭窗口统一经过 `SoundService.quit_game()`，停声并确认释放后退出，约 0.1 秒。新增退出入口时也用它。
+- 9 种退出状态连跑 5 遍无泄漏，旧脚本多数失败。初始菜单测试的 4 个 ObjectDB 提示同因，已消除。
+- Linux Godot 4.7 通过 24 项快速测试、49 项基础测试、12 项工具测试和双包隔离。**使用 Dummy 音频驱动，真实声卡、Windows 和听感尚未验证。**
+- 同分支的上一项 UX01 已让[按键提示](prototype/INPUT_PROMPTS.md)跟随改键和当前设备，手柄均为模拟输入。两项都在 [frank-xjh/zero5#1](https://github.com/frank-xjh/zero5/pull/1)。
+- 起始提交中 LV01 由 Gemini 负责，LV02 排在其后，ED01 另需 EXT01。下一项建议 PERF01，先用外部脚本采样。
 - 额度未知，按不足处理，推送核验后暂停。
 
 ## GitHub 进度
@@ -27,7 +27,7 @@
 
 ## 仍需处理
 
-- 六处二维门已验证开门末帧按 R 取消切区，普通通道的同帧竞态仍待复现。初始菜单快速测试退出时仍提示 4 个 ObjectDB 实例未释放。AI04 高速带顶墙转向时单帧位移可达 0.93 px。
+- 六处二维门已验证开门末帧按 R 取消切区，普通通道的同帧竞态仍待复现。AI04 高速带顶墙转向时单帧位移可达 0.93 px。
 - 调色板 6 与 11 当前采用第 0 帧静态色。`PlttAnimData044` 和 `045` 的循环节奏尚未核实，驱动轮与泄压口使用独立的区域物理帧。
 - ART02 顺带记录的范围外美术项（见 [角色透明边缘核对](prototype/FACTORY_SPRITE_EDGE_AUDIT.md)）：共享预烘焙库 `assets_local/rmz3_classic_enemies/`（`feel_lab.gd`、`ferric_slice.gd` 使用）因构建脚本未去索引 0 黑底留有黑框与躯干缺口；`rmz_classic_enemy.gd:151` 开火仍固定播放 `submotion 0` 而未串联 `1/2`；非工厂的 `foundry_boar.gd` 全局蓝键会误抠机身内部青蓝像素。
 - AN03 的耗时来自软件渲染。默认窗口下 08 区 P95 为 16.36 ms，实机余量待测。
@@ -36,7 +36,7 @@
 - 工厂可通关。房间顺序、守卫摆放、辅助踏板、首领逻辑、音乐等有项目适配，已找到静态刷点表，事件条件与检查点仍未核实，不能声明逐帧一致。详见 [还原范围](prototype/RUNTIME_AND_LAYOUT.md)。
 - LV01 先测 09 区 j210 首次接触仅搭上 3.01 px 的位置。LV02 对照 02 区走落和 10 区四次下穿，回收井第三次下穿看清落点后仅余 9 帧。
 - QA01 已覆盖守卫身高与同屏密度，AI04 已消除传送带越界警告。
-- 图形模式截图脚本退出时出现过音频资源未释放提示，后来增加停止播放逻辑，仍需桌面复测（AUD01 持续跟踪）。手柄（按[对照表](prototype/INPUT_PROMPTS.md)逐行核对）和 Windows 源码启动也待实机验收。
+- 真实声卡下的退出听感（[AUD01](prototype/AUDIO_RELEASE.md)）、手柄（按[对照表](prototype/INPUT_PROMPTS.md)逐行核对）和 Windows 源码启动也待实机验收。
 - 快照里的预构建包可能早于当前代码。新克隆按 [启动说明](CLOUD_START.md) 恢复，选源码版「修理工厂 · 突入」。不要公开私有素材或构建。
 
 ## 接手与收尾
