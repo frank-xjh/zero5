@@ -40,6 +40,7 @@
 | AUD01 | P1 | 已完成 | Claude | 切场和退出音频释放 | scripts/sound_service.gd | DEV03 | 图形模式反复进出后无播放残留或资源泄漏日志 | 小 | 2026-12-21T22:05:28Z |
 | PERF01 | P1 | 已完成 | Claude | 统计切区耗时 | scripts/repair_lab.gd 中 _enter、../tools/profile_factory_zones.py [结果](prototype/PERFORMANCE.md#修理工厂切区耗时2026-12-22) | DEV03 | 同机记录首进与重试耗时，列出最慢三区和复现条件 | 中 | 2026-12-22T08:57:25Z |
 | PERF02 | P1 | 已完成 | Claude | 06 区锁灯首次绘制停顿 | scripts/runtime/factory_passage.gd [结果](prototype/PERFORMANCE.md#锁灯停顿修复perf02) | PERF01 | 着色器缓存为空时首次进入 06 区不再编译新着色器，锁灯像素不变 | 小 | 2026-12-22T09:10:54Z |
+| PERF03 | P1 | 进行中 | Claude | 踏板与敌弹首次绘制停顿 | scripts/repair_lab.gd | PERF02 | 着色器缓存为空时，工厂通关回放在载入后不再出现编译着色器的长帧，画面不变 | 小 | — |
 | OPS02 | P1 | 待领取 | — | Windows 源码启动复核 | ../CLOUD_START.md | DEV04、Windows | 新克隆恢复并从源码进工厂，注明快照包版本差异 | 小 | — |
 | REF01 | P2 | 阻塞 | — | 原始刷怪与事件对照 | RUNTIME_AND_LAYOUT.md | 待核实事件触发条件和检查点 | 收到来源后逐区列出位置、触发条件和差异 | 大 | — |
 | ED00 | P2 | 已完成 | Codex | 人与 AI 协作的关卡编辑器规划 | ../tasks/EDITOR.md | OPS05 | 明确对象边界、首个可玩样例与后续分工，验证队列依赖和互斥 | 中 | 2026-12-20T08:06:57Z |
