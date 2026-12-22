@@ -2,13 +2,13 @@
 
 ## 2026-12-21T22:05:28Z | AUD01 | Claude | 已完成
 
-**退出游戏时不再残留音频资源，切场经核对没有问题，见[音频释放](prototype/AUDIO_RELEASE.md)。** 按用户要求直接在 fork `frank-xjh/zero5` 的分支 `claude/intelligent-babbage-6cmkyz` 开发，起始提交 `c2043de`。未在上游 zchans/zero5 领取，合入上游前先核对 UX01、AUD01 是否已有他人在做。
+**退出游戏时不再残留音频资源，切场经核对没有问题，见[音频释放](prototype/AUDIO_RELEASE.md)。** 按用户要求直接在 fork `frank-xjh/zero5` 的分支 `claude/intelligent-babbage-6cmkyz` 开发，起始提交 `c2043de`。2026-12-22 已合入上游 `202b853`（LV01）。未在上游 zchans/zero5 领取，当日核对 UX01、AUD01 仍为待领取，合入前请再核对一次。
 
 - 标题「退出游戏」、设置「退出游戏」和关闭窗口统一经过 `SoundService.quit_game()`，停声并确认释放后退出，约 0.1 秒。新增退出入口时也用它。
 - 9 种退出状态连跑 5 遍无泄漏，旧脚本多数失败。初始菜单测试的 4 个 ObjectDB 提示同因，已消除。
-- Linux Godot 4.7 通过 24 项快速测试、49 项基础测试、12 项工具测试和双包隔离。**使用 Dummy 音频驱动，真实声卡、Windows 和听感尚未验证。**
+- 合入 LV01 后重跑，Linux Godot 4.7 通过 25 项快速测试、50 项基础测试、12 项工具测试和双包隔离，跳跃容错四档摘要仍为 `875457412`。**使用 Dummy 音频驱动，真实声卡、Windows 和听感尚未验证。**
 - 同分支的上一项 UX01 已让[按键提示](prototype/INPUT_PROMPTS.md)跟随改键和当前设备，手柄均为模拟输入。两项都在 [frank-xjh/zero5#1](https://github.com/frank-xjh/zero5/pull/1)。
-- 起始提交中 LV01 由 Gemini 负责，LV02 排在其后，ED01 另需 EXT01。下一项建议 PERF01，先用外部脚本采样。
+- LV01 已由 Gemini 完成，结论见[跳跃容错实测](prototype/FACTORY_JUMP_AUDIT.md#lv01-低顶尖刺与坑道起跳容错实测)。下一项按队列为 LV02，从 `prototype/scripts/repair_lab.gd` 的 `_present` 核对 02 区走落、08 区装配线与 10 区回收井镜头。PERF01 可先用外部脚本采样。
 - 额度未知，按不足处理，推送核验后暂停。
 
 ## GitHub 进度
@@ -34,7 +34,7 @@
 - HUD01 纵条中 B 标仍是原型固定值，首领入场充能时序未核实；便携包使用简化纵条。
 - QA04 的内容检查以本机可读取的非空私有文件为准。裁剪、重编码等变体仍需人工审核，Windows 入口另测。
 - 工厂可通关。房间顺序、守卫摆放、辅助踏板、首领逻辑、音乐等有项目适配，已找到静态刷点表，事件条件与检查点仍未核实，不能声明逐帧一致。详见 [还原范围](prototype/RUNTIME_AND_LAYOUT.md)。
-- LV01 先测 09 区 j210 首次接触仅搭上 3.01 px 的位置。LV02 对照 02 区走落和 10 区四次下穿，回收井第三次下穿看清落点后仅余 9 帧。
+- LV02 对照 02 区走落和 10 区四次下穿，回收井第三次下穿看清落点后仅余 9 帧。
 - QA01 已覆盖守卫身高与同屏密度，AI04 已消除传送带越界警告。
 - 真实声卡下的退出听感（[AUD01](prototype/AUDIO_RELEASE.md)）、手柄（按[对照表](prototype/INPUT_PROMPTS.md)逐行核对）和 Windows 源码启动也待实机验收。
 - 快照里的预构建包可能早于当前代码。新克隆按 [启动说明](CLOUD_START.md) 恢复，选源码版「修理工厂 · 突入」。不要公开私有素材或构建。

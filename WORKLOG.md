@@ -333,6 +333,16 @@
 - 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
 - 下一步　待 Gemini 提交 LV01 后复核 09 区第一跳等高风险落点。按队列检查 LV02，从 prototype/scripts/repair_lab.gd 的 _present 记录装配线和回收井的镜头移动与落点可见帧。
 
+## 2026-12-21T21:02:46Z | LV01 | Gemini | 已完成
+- 开始时间　2026-12-21T20:06:26Z
+- 基线　agent/Gemini-LV01-6fe0ff51，领取凭据 6fe0ff511b7ca254492d3eb69142771131a67b2a（VERIFIED）。开发期间 main 合入 AN03（7d697a7）与 REV03（9b52e5d），因全程未改动 AN03 相关文件且 repair_lab.gd 仅调整 PADS，收尾前已干净变基至 9b52e5d 并合并测试登记（快速测试二十三项、基础测试 48 项），重新核验仍为 VERIFIED。
+- 改动　在固定跑速（RUN_SPEED = 120 px/s，60 Hz）下逐像素实测全关低顶、尖刺及深坑高风险跳跃的通过区间与失败边界，仅微调 prototype/scripts/repair_lab.gd 的 PADS 常量（不改玩家参数、地形实体与原通关路线）。09 区新增 j210 延伸踏板 [180,128,24]（[168,192)，干净通过 16→39 px，原回放首次接触由 3.01 升至 15.00 px，远离 factory_machinery_test 的 x=210..246 随带测试）与 j420 延伸踏板 [388,112,24]（[376,400)，消除落至 y=128 带后被 y=64 低顶压成 16 px / 6.2 帧的隐藏陷阱，增至 31 px / 11.9 帧）；j888 踏板右移至 [832,128,32]（27→39 px，消除 y=80 最低顶 813..815 垫上撞顶落刺）；j1090 踏板调为 [1038,128,28]（59→67 px，消除与东带 12 px 同高重叠缝并将致命边界由 13 缩至 5 px）。复测 03 区 j636 面向 32 px 窄台实测 67 px 通过、x=656 挡墙下延迟刹车 15 帧稳停于 x=648.0–648.5 且 j694 全台面可跳，保持原地形。04 区三组 128 px 深坑踏板拓宽至 64 px（左缘 144 大于 135，保留掉坑重生验证；上/下板 45/46→53/54 px）；11 区 PAD1 拓宽至 56 px、PAD3 拓宽至 72 px（j336 43→63 px，消除 PAD2 右段 18 px 过冲坠坑且末格支撑 4.47 px；j416 57→81 px）；12 区 PAD1 调为 [116,112,56]、PAD2 调为 [192,112,64]（保留梯脚 (200,112) 支撑，j112 末格支撑 0.47→8.47 px，j200 全速通过 45→69 px）；02 区 j304 拓宽至 56 px（末格支撑 0.47→4.47 px）；10 区底板延展至 [141,592,166]（[58,224)，封堵右端 22 px 下穿坠坑缺口）。新增四档帧率回归测试 prototype/tests/factory_jump_tolerance_test.gd，覆盖 21 组早/中/晚起跳（支撑不低于 4 px）、9 处失败边界、10 区右端下穿与 2 组反例（移除 09 区 j210 踏板与缩回 11 区 PAD3 至 48 px）。
+- 文件　prototype/scripts/repair_lab.gd（仅 PADS）；新增 prototype/tests/factory_jump_tolerance_test.gd 与 .uid；tools/cloud_smoke.sh 与 tools/run_foundation_tests.sh 登记新测试；更新 prototype/FACTORY_JUMP_AUDIT.md、prototype/RUNTIME_AND_LAYOUT.md、AGENTS.md、CLOUD_START.md、ROADMAP.md、TASKS.md、HANDOFF.md 和本日志。
+- 验证　Linux Godot 4.7 在 9b52e5d 之上运行新增专项测试 factory_jump_tolerance_test.gd，30、60、120、144 FPS 均输出 TOLERANCE RESULT probes=74 checks=77 failures=0 trace=875457412，两组反例（z09_j210_unpadded、z11_j336_overshoot）全部检出。bash tools/cloud_smoke.sh 通过 23 项，repair_lab_test 15 区 33 次跳上平台及掉坑重生全通过（Z09 j210、j420 与 Z12 j200 首次接触均达 15.00 px），既有回放与专项摘要不变（runtime_order 3333353905、guard_fire 741746848、boss_window 966643034、boss_regression 86542259、machinery 81079015、animation_regression 421653073、passage 132248197、connection 4289801279、conveyor 586687670、door_layout 445240680、tileset 3168061357、sprite_edge 189379075）；repair_retry_test 通过 15 区 123 次重试 697 项检查、0 警告 0 失败，摘要因 09 区新增 2 块单向踏板由 294109461 更新为 10229289。隔离存档 bash tools/run_foundation_tests.sh 通过 48 项；bash tools/build_playtest.sh check 通过双包（本地 2,961 文件、便携 144 文件）并拒绝三份反例；python3 -B -m unittest discover -s tools/tests 通过 12 项。独立只读审核子代理复核全部改动、数据与链接并采纳全部 7 项修正（含测试错误分支加固、上升期防误判、精确 depart_x 全量重测与末尾空行清理）。未测 Windows 与桌面实机窗口，未更新预构建包。
+- 遗留　12 区 PAD1 最左缘 2 px（x=81..82）在静止转右即跳时仍可能落短（自左台跳上 PAD1 最低落点为 x=88，正常跑跳全程 100% 通过）。02 区走落与 10 区回收井下穿镜头可见余量归 LV02 跟进。初始菜单快速退出仍有 4 个 ObjectDB 实例未释放提示，Windows 与桌面图形验收保持原记录。
+- 额度　未知，平台未提供可信剩余额度读数，按不足处理，推送核验后暂停。
+- 下一步　领取前先运行队列列表确认远端状态；当前首选 LV02，从 prototype/scripts/repair_lab.gd 的 _present 检查 02 区走落、08 区装配线与 10 区回收井四次下穿的镜头跟随与下一落点可见帧数。
+
 ## 2026-12-21T21:25:20Z | UX01 | Claude | 已完成
 - 开始时间　2026-12-21T21:14:29Z
 - 基线　frank-xjh/zero5 分支 claude/intelligent-babbage-6cmkyz，起始提交 `9b52e5d`。按用户要求直接在该 fork 开发，未在上游 zchans/zero5 领取，上游任务表不会显示本轮占用。
@@ -352,3 +362,4 @@
 - 遗留　使用 Dummy 音频驱动，未验证真实声卡、Windows 和听感，退出瞬间是否有爆音需实机确认。未重建预构建包。
 - 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
 - 下一步　PERF01 切区耗时，先用外部脚本调用 prototype/scripts/repair_lab.gd 的 _enter，在同一机器上分开采样 15 区的首次进入与重试，预期得到最慢三区。改动 repair_lab.gd 前先核对 LV01 是否收尾。
+- 整合　2026-12-22 合入上游 `202b853`（LV01），冲突只在 AGENTS.md、CLOUD_START.md、HANDOFF.md、WORKLOG.md 和 tools/run_foundation_tests.sh，两边内容都保留。重跑快速测试 25 项、基础测试 50 项、工具测试 12 项、双包检查和 check_audio_exit.sh，全部通过。

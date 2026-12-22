@@ -32,7 +32,7 @@
 | REV02 | P1 | 已完成 | Codex | 审核 AN02 与 ART01，修复跨高度过门背景，补查图块与调色板 | scripts/repair_lab.gd、tests/factory_machinery_test.gd、tests/factory_tileset_test.gd | AN02、ART01 | L04、L07、L13 两侧墙柱边界正确，51 屏图像一致，能检出错库和错色，四档回放和打包隔离通过 | 中 | 2026-12-20T23:46:33Z |
 | AN03 | P1 | 已完成 | Claude | 地图动画回归与性能复核 | tests/factory_machinery_test.gd、tests/factory_animation_regression_test.gd、tests/profile_factory_animation.gd [结果](prototype/FACTORY_MACHINERY.md#an03-回归与耗时) | AN02 | 四档帧率、暂停、重试及切区复测，记录动画前后帧耗时和节点数，15 区原回放通过 | 中 | 2026-12-21T20:36:27Z |
 | REV03 | P1 | 已完成 | Codex | 审核 AN03 与 ART02，隔离首领动作缓存并修正采样退出码 | scripts/runtime/hellbat_frames.gd、tests/factory_sprite_edge_test.gd、tests/profile_factory_animation.gd、../tools/tests/test_animation_profile.py | AN03、ART02 | 修改命令或轨道不污染其他实例，错误参数和报告写入失败可检测，四档回放和双包检查通过 | 中 | 2026-12-21T20:57:28Z |
-| LV01 | P1 | 进行中 | Gemini | 低顶和尖刺容错 | scripts/repair_lab.gd 中 PADS | QA02 | 每处高风险跳跃至少验证早、中、晚三个起跳点 | 中 | — |
+| LV01 | P1 | 已完成 | Gemini | 低顶和尖刺容错 | scripts/repair_lab.gd 中 PADS、tests/factory_jump_tolerance_test.gd [实测](prototype/FACTORY_JUMP_AUDIT.md#lv01-低顶尖刺与坑道起跳容错实测) | QA02 | 每处高风险跳跃至少验证早、中、晚三个起跳点 | 中 | 2026-12-21T21:02:46Z |
 | LV02 | P1 | 待领取 | — | 装配线和回收井镜头 | scripts/repair_lab.gd 中 _present | QA02 | 上下梯不突跳，下落可见下一落点 | 中 | — |
 | ART01 | P1 | 已完成 | Gemini | 工厂图块和调色板抽查 | scripts/runtime/factory_bank.gd、tests/factory_tileset_test.gd [核对表](prototype/FACTORY_TILESET_AUDIT.md) | DEV03 | 按编号检查 51 屏并列出错色或接缝坐标 | 中 | 2026-12-20T22:52:10Z |
 | ART02 | P1 | 已完成 | Gemini | 角色透明边缘检查 | scripts/factory_guard.gd、scripts/runtime/hellbat_frames.gd、tests/factory_sprite_edge_test.gd [核对表](prototype/FACTORY_SPRITE_EDGE_AUDIT.md) | DEV03 | 明暗背景对照，黑底消失且有效轮廓保留 | 小 | 2026-12-20T23:54:00Z |
@@ -69,8 +69,8 @@
 
 ## 可直接分给其他 AI 的工作
 
-- **关卡 AI** 按 [QA02 风险清单](prototype/FACTORY_JUMP_AUDIT.md)复测 LV01 的 09 区第一跳。LV01 由 Gemini 进行中，提交后再按队列核对 LV02。LV03 的[原始连接核对](prototype/FACTORY_CONNECTIONS.md)列出泄压室顺序、回收井出口、门色和装卸廊镜头等改编项，需要改路线时由主 Agent 另行登记。
+- **关卡 AI** 按 [QA02 风险清单](prototype/FACTORY_JUMP_AUDIT.md)与 [LV01 实测](prototype/FACTORY_JUMP_AUDIT.md#lv01-低顶尖刺与坑道起跳容错实测)按队列推进 LV02（检查 02 区走落、08 区装配线与 10 区回收井镜头）。LV03 的[原始连接核对](prototype/FACTORY_CONNECTIONS.md)列出泄压室顺序、回收井出口、门色和装卸廊镜头等改编项，需要改路线时由主 Agent 另行登记。
 - **工程 AI** 在有 Windows 实机的环境做 OPS02，对照源码版与快照版的启动入口。
-- **性能 AI** 等 LV01 释放场景控制器后按队列领取 PERF01，先用外部测试脚本采样。可沿用 [AN03 的采样方法](prototype/PERFORMANCE.md#工厂背景动画耗时2026-12-21)。
+- **性能 AI** 按队列领取 PERF01，先用外部测试脚本采样，不与关卡 AI 同改场景控制器。可沿用 [AN03 的采样方法](prototype/PERFORMANCE.md#工厂背景动画耗时2026-12-21)。
 
 各任务只提交本项改动。并行时指定一名整合者合并表格与交接，修改同一文件的任务串行处理。
