@@ -373,3 +373,13 @@
 - 遗留　10 区第三次下穿落差 176 px，超过一屏，离开时仍看不见落点。站到可下穿平台时画面缓慢下沉，手感需真人试玩。未做 Windows 验收，未重建预构建包。
 - 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
 - 下一步　PERF01 切区耗时，先用外部脚本调用 prototype/scripts/repair_lab.gd 的 _enter，在同一机器上分开采样 15 区的首次进入与重试，预期得到最慢三区。
+
+## 2026-12-22T08:57:25Z | PERF01 | Claude | 已完成
+- 开始时间　2026-12-22T08:42:31Z
+- 基线　frank-xjh/zero5 分支 lv02-camera，起始提交 `86fd224`，登记提交 `a7168da`。领取工具不支持 fork，上游任务表不显示占用。
+- 改动　新增切区采样工具，每个新进程从标题载入工厂，按顺序走完 15 区并逐区按 R 重试，分别记录 _enter 耗时和切换所在帧的间隔。计时脚本继承正式关卡，只在原函数外计时，未改游戏代码。查明 06 区的额外停顿来自锁灯空心方框首次绘制时的着色器编译。
+- 文件　新增 tools/profile_factory_zones.py、tools/tests/test_zone_profile.py、prototype/tests/profile_factory_zones.gd、prototype/tests/profile_factory_stage.gd 和 prototype/tests/performance_results/2026-12-22-factory-zones-240x160.json。同步 prototype/PERFORMANCE.md、ROADMAP.md。
+- 验证　Linux Godot 4.7，Xvfb 软件渲染，12 个进程，首次每区 12 个样本，重试每区 48 个。首次最慢为 15、04、08 区，_enter 中位数 31.7、17.3、14.0 ms，重试最慢为 01、08、04 区，6.7、6.5、6.3 ms。原版关卡完整通关的停顿与之接近，03 区加入 10 ms 空转能测出，无画面模式复测首次最慢三区相同。cloud_smoke.sh 26 项、run_foundation_tests.sh 51 项、工具测试 16 项和 build_playtest.sh check 通过。
+- 遗留　未测实体显卡、Windows、导出包和冷硬盘，软件渲染的停顿帧不能推算实机。三项优化建议未实施，见 prototype/PERFORMANCE.md。
+- 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
+- 下一步　P1 只剩需要 Windows 实机的 OPS02。Linux 上可由主 Agent 登记锁灯改实心边，入口为 prototype/scripts/runtime/factory_passage.gd 的两处空心 draw_rect，或按 tasks/EDITOR.md 领取 EXT01。
