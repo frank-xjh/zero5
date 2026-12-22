@@ -163,9 +163,16 @@ func _seam_door(entry: bool) -> void:
 		var x := int(seam.x) - 10
 		var y := int(seam.y) - 64
 		_box(x-6,y-31,13,16,DARK)
-		_box(x-4,y-24,9,7,RED)
-		draw_rect(Rect2(x-3,y-29,7,7),RED,false,2)
-		_box(x,y-22,1,3,DARK)
+		_padlock(x,y)
+
+# Filled boxes only: a hollow draw_rect needs another shader, and compiling it
+# froze the first visit to zone 06.
+func _padlock(x: int, y: int) -> void:
+	_box(x-4,y-30,9,2,RED)
+	_box(x-4,y-28,2,4,RED)
+	_box(x+3,y-28,2,4,RED)
+	_box(x-4,y-24,9,7,RED)
+	_box(x,y-22,1,3,DARK)
 
 func _box(x: int, y: int, w: int, h: int, color: Color) -> void:
 	draw_rect(Rect2(x,y,w,h), color)
@@ -236,9 +243,7 @@ func _hall(feet: Vector2, side: int, kind: int, number: int, entry: bool) -> voi
 		_box(center+dx,top,5,2,color)
 	_sign(center,top-1,number,color)
 	if blocked:
-		_box(x-4,y-24,9,7,RED)
-		draw_rect(Rect2(x-3,y-29,7,7),RED,false,2)
-		_box(x,y-22,1,3,DARK)
+		_padlock(x,y)
 	elif not heavy and (not entry or arrival):
 		var dir := 1 if entry else side
 		for i in 2:

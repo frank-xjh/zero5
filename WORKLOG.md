@@ -383,3 +383,13 @@
 - 遗留　未测实体显卡、Windows、导出包和冷硬盘，软件渲染的停顿帧不能推算实机。三项优化建议未实施，见 prototype/PERFORMANCE.md。
 - 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
 - 下一步　P1 只剩需要 Windows 实机的 OPS02。Linux 上可由主 Agent 登记锁灯改实心边，入口为 prototype/scripts/runtime/factory_passage.gd 的两处空心 draw_rect，或按 tasks/EDITOR.md 领取 EXT01。
+
+## 2026-12-22T09:10:54Z | PERF02 | Claude | 已完成
+- 开始时间　2026-12-22T09:02:53Z
+- 基线　frank-xjh/zero5 分支 lv02-camera，起始提交 `7306d52`，登记提交 `e032956`。用户指定修复 PERF01 查出的 06 区锁灯停顿，编号在该分支新增，上游任务表没有此项。
+- 改动　锁灯的锁环由空心 draw_rect 改为三条实心边，不再触发新的着色器编译。两处相同的绘制合并为 _padlock，第二处在现有关卡中不会执行。
+- 文件　改 prototype/scripts/runtime/factory_passage.gd，同步 prototype/PERFORMANCE.md、ROADMAP.md、TASKS.md。
+- 验证　Linux Godot 4.7，Xvfb 软件渲染。停用着色器缓存时首次进入 06 区的停顿由 128.6、122.5 ms 降到 12.6、12.5 ms，已有缓存时由 15.8 至 20.4 ms 降到 9.3 至 14.7 ms。两种窗口尺寸下 06 区整帧与修复前逐像素相同。cloud_smoke.sh 26 项、run_foundation_tests.sh 51 项、工具测试 16 项和 build_playtest.sh check 通过，过门摘要 132248197 不变。
+- 遗留　通关回放另查出两处同类停顿，第一块踏板入画 98 至 123 ms，第一颗敌弹出现 126 至 150 ms，仅在着色器缓存为空时出现，未处理。未测实体显卡和 Windows。无窗口测试不编译着色器，自动回归查不出这类停顿。
+- 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
+- 下一步　登记踏板和敌弹的首次绘制停顿，先看 prototype/scripts/one_way_platform.gd 和 classic_enemy_projectile.gd 的 _draw，预期停用着色器缓存的通关回放在 02、03 区不再出现长帧。
