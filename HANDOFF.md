@@ -1,16 +1,17 @@
 # 当前开发交接
 
-## 2026-12-22T09:10:54Z | PERF02 | Claude | 已完成
+## 2026-12-22T10:03:43Z | PERF03 | Claude | 已完成
 
-**首次进入 06 区时锁灯引起的停顿已修复，见[锁灯停顿修复](prototype/PERFORMANCE.md#锁灯停顿修复perf02)。** 在 fork `frank-xjh/zero5` 的分支 `lv02-camera` 上接着 PERF01 完成，起始提交 `7306d52`。该分支叠在尚未合并的 UX01 和 AUD01（[zchans/zero5#1](https://github.com/zchans/zero5/pull/1)）之上，应在它们之后合入。LV02、PERF01 未在上游领取，PERF02 是本分支新增的编号，合入前请核对上游任务表。
+**首块踏板、首颗敌弹和通关面板引起的停顿已移到载入阶段，见[载入时预热绘制](prototype/PERFORMANCE.md#载入时预热绘制perf03)。** 在 fork `frank-xjh/zero5` 的分支 `lv02-camera` 上接着 PERF02 完成，起始提交 `26fffe3`。该分支叠在尚未合并的 UX01 和 AUD01（[zchans/zero5#1](https://github.com/zchans/zero5/pull/1)）之上，应在它们之后合入。LV02、PERF01 未在上游领取，PERF02、PERF03 是本分支新增的编号，合入前请核对上游任务表。
 
-- 着色器缓存为空时，06 区首次进入的停顿由约 125 ms 降到约 12.5 ms，画面逐像素不变。只改 `prototype/scripts/runtime/factory_passage.gd`。
-- **还有两处同类停顿未处理。** 第一块踏板入画约 100 ms，第一颗敌弹出现约 130 ms，只在着色器缓存为空时出现，以上均为软件渲染的数值。
-- Linux Godot 4.7 通过 26 项快速测试、51 项基础测试、16 项工具测试和双包隔离。未测实体显卡和 Windows。
+- 着色器缓存为空时，踏板和敌弹首次出现的停顿由 92 至 100 ms 降到 28 ms 以下，载入多约 160 ms。已有缓存时载入总时长无可见差别。只改 `prototype/scripts/repair_lab.gd`。
+- **第一次开枪仍停约 60 ms**，由贴图尺寸触发，推断只在软件渲染中出现，需实机确认。其他关卡未预热。
+- Linux Godot 4.7 通过 26 项快速测试、51 项基础测试、16 项工具测试、双包隔离和音频退出检查。未测实体显卡和 Windows。
+- 同一分支的 [PERF02 锁灯](prototype/PERFORMANCE.md#锁灯停顿修复perf02)已完成，06 区首次进入的停顿由约 125 ms 降到约 12.5 ms。
 - 同一分支的 [PERF01 切区耗时](prototype/PERFORMANCE.md#修理工厂切区耗时2026-12-22)已完成，首次进入最慢为 15、04、08 区，重试最慢为 01、08、04 区。
 - 同一分支的 [LV02 下落镜头](prototype/FACTORY_JUMP_AUDIT.md#lv02-下落镜头实测)已完成。站到可下穿平台时画面会缓慢下沉，手感需真人试玩。
 - 同一叠加分支上的 [UX01 按键提示](prototype/INPUT_PROMPTS.md)和 [AUD01 音频释放](prototype/AUDIO_RELEASE.md)均已完成，手柄为模拟输入，音频使用 Dummy 驱动。
-- 下一步可登记上述两处停顿，或按[任务书](tasks/EDITOR.md#ext01)领取 EXT01。P1 中待领取的 OPS02 需要 Windows 实机。
+- 下一步可按[任务书](tasks/EDITOR.md#ext01)领取 EXT01。P1 中待领取的 OPS02 需要 Windows 实机。
 - 额度未知，按不足处理，推送核验后暂停。
 
 ## GitHub 进度

@@ -393,3 +393,13 @@
 - 遗留　通关回放另查出两处同类停顿，第一块踏板入画 98 至 123 ms，第一颗敌弹出现 126 至 150 ms，仅在着色器缓存为空时出现，未处理。未测实体显卡和 Windows。无窗口测试不编译着色器，自动回归查不出这类停顿。
 - 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
 - 下一步　登记踏板和敌弹的首次绘制停顿，先看 prototype/scripts/one_way_platform.gd 和 classic_enemy_projectile.gd 的 _draw，预期停用着色器缓存的通关回放在 02、03 区不再出现长帧。
+
+## 2026-12-22T10:03:43Z | PERF03 | Claude | 已完成
+- 开始时间　2026-12-22T09:53:01Z
+- 基线　frank-xjh/zero5 分支 lv02-camera，起始提交 `26fffe3`，登记提交 `7ceda0f`。用户指定修复 PERF02 查出的踏板和敌弹停顿，编号在该分支新增，上游任务表没有此项。
+- 改动　修理工厂载入后的第一帧全透明地画一次线段、圆形和细边框，把着色器编译移到载入阶段。细边框用于通关面板，属同类停顿，一并处理。新增通关长帧脚本。
+- 文件　改 prototype/scripts/repair_lab.gd，新增 prototype/tests/profile_factory_route.gd，同步 prototype/PERFORMANCE.md、ROADMAP.md、TASKS.md。
+- 验证　Linux Godot 4.7，Xvfb 软件渲染，停用着色器缓存的通关回放改动前后各两次。踏板入画由 100、92 ms，敌弹出现由 93、95 ms，均降到 28 ms 以下。载入后第一帧由 345、325 ms 增到 491、504 ms，已有缓存时载入总时长无可见差别。两种窗口尺寸下六个画面与改动前逐像素相同，其中没有敌弹。cloud_smoke.sh 26 项、run_foundation_tests.sh 51 项、工具测试 16 项、build_playtest.sh check 和 check_audio_exit.sh 通过，过门摘要 132248197 和重试摘要 10229289 不变。
+- 遗留　第一次开枪仍停约 60 ms，由贴图尺寸触发，推断只在软件渲染中出现，未在实机确认。其他关卡未预热。未测实体显卡和 Windows。无窗口测试不编译着色器，自动回归查不出这类停顿。
+- 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
+- 下一步　EXT01，先读 tasks/EDITOR.md，确认领取条件后开始。有实体显卡时先运行 prototype/tests/profile_factory_route.gd，预期载入后没有超过 28 ms 的帧。

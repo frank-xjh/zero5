@@ -71,6 +71,7 @@ func _ready() -> void:
 	$Interface.add_child(hud)
 	$Interface.add_child(gauges)
 	hud.draw.connect(_draw_hud)
+	hud.draw.connect(_warm_shaders, CONNECT_ONE_SHOT)
 	var view := preload("res://scripts/runtime/stage_view.gd").new()
 	view.present.connect(_present)
 	add_child(view)
@@ -504,6 +505,15 @@ func _tips() -> Array[String]:
 		12: if player.position.y < 160: return ["右侧传送至下层"]
 		14: return ["地狱蝙蝠"]
 	return ["向右前进"]
+
+# The first line, circle and thin frame each compile a shader. Draw them unseen
+# in the loading frame, not when a platform, an enemy shot or the result panel
+# first shows up.
+func _warm_shaders() -> void:
+	var unseen := Color(1,1,1,0)
+	hud.draw_line(Vector2(8,8),Vector2(16,8),unseen,2)
+	hud.draw_circle(Vector2(8,8),3,unseen)
+	hud.draw_rect(Rect2(4,4,8,8),unseen,false,1)
 
 func _draw_hud() -> void:
 	if not player: return
