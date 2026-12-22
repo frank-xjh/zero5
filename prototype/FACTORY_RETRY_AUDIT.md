@@ -69,4 +69,4 @@ bash tools/cloud_smoke.sh
 tools/godot-4.7/Godot_v4.7-stable_linux.x86_64 --headless --fixed-fps 60 --path prototype --script res://tests/repair_retry_test.gd
 ```
 
-ART03 的正常输出为 `REPAIR RETRY zones=15 retries=123 checks=697 warnings=0 failures=0 digest=294109461`。二维门改为两图拼接后，镜头仍停在本图边缘，快照里的镜头边界与 LV05 相同，摘要不变。
+ART03 的正常输出为 `REPAIR RETRY zones=15 retries=123 checks=697 warnings=0 failures=0 digest=294109461`。二维门改为两图拼接后，镜头仍停在本图边缘，快照里的镜头边界与 LV05 相同，摘要不变。LV01 在 09 区新增两块踏板后，摘要更新为 10229289，LV02 的镜头改动没有改变它。

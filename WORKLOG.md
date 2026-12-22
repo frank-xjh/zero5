@@ -363,3 +363,13 @@
 - 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
 - 下一步　PERF01 切区耗时，先用外部脚本调用 prototype/scripts/repair_lab.gd 的 _enter，在同一机器上分开采样 15 区的首次进入与重试，预期得到最慢三区。改动 repair_lab.gd 前先核对 LV01 是否收尾。
 - 整合　2026-12-22 合入上游 `202b853`（LV01），冲突只在 AGENTS.md、CLOUD_START.md、HANDOFF.md、WORKLOG.md 和 tools/run_foundation_tests.sh，两边内容都保留。重跑快速测试 25 项、基础测试 50 项、工具测试 12 项、双包检查和 check_audio_exit.sh，全部通过。
+
+## 2026-12-22T08:41:24Z | LV02 | Claude | 已完成
+- 开始时间　2026-12-22T08:25:17Z
+- 基线　frank-xjh/zero5 分支 lv02-camera，起始提交 `10dc16b`（上游 `202b853` 加未合并的 UX01、AUD01），登记提交 `ab11ac3`。领取工具不支持 fork，上游任务表不显示占用。
+- 改动　先逐格试遍下穿、走落和松梯，查出 01 区从梯顶下穿时角色掉出画面 24 至 25 帧，通关路线不经过这里，QA02 未记录。镜头改为站立时预看下方落点，下落时最多领先 36 px 看到落点后停住，01 区下落立即转向落点楼层。平跳和上下梯沿用原跟随，深坑与尖刺不预看，死亡和过门保持偏移。
+- 文件　改 prototype/scripts/repair_lab.gd 的 _present。新增 prototype/tests/factory_camera_test.gd。登记 tools/cloud_smoke.sh、tools/run_foundation_tests.sh，同步 AGENTS.md、CLOUD_START.md、ROADMAP.md、prototype/FACTORY_JUMP_AUDIT.md、RUNTIME_AND_LAYOUT.md、FACTORY_CONNECTIONS.md、FACTORY_RETRY_AUDIT.md。
+- 验证　Linux Godot 4.7 运行 cloud_smoke.sh 26 项、隔离存档 run_foundation_tests.sh 51 项、工具测试 12 项、build_playtest.sh check 双包和三份反例、check_audio_exit.sh，全部通过。新测试四档帧率各 824 项，摘要 2669868745，换回旧脚本失败 122 项。通关回放 7,725 帧的玩家轨迹与改动前逐帧一致，5 次看不全的下落减为 1 次，10 区第三次下穿余量由 9 帧增至 14 帧。重试摘要 10229289 等其余摘要不变。另在 Xvfb 截图核对 01 区和 10 区下穿。
+- 遗留　10 区第三次下穿落差 176 px，超过一屏，离开时仍看不见落点。站到可下穿平台时画面缓慢下沉，手感需真人试玩。未做 Windows 验收，未重建预构建包。
+- 额度　未知，平台未提供可信剩余额度，按不足处理，推送核验后暂停。
+- 下一步　PERF01 切区耗时，先用外部脚本调用 prototype/scripts/repair_lab.gd 的 _enter，在同一机器上分开采样 15 区的首次进入与重试，预期得到最慢三区。

@@ -44,6 +44,12 @@ var gate_ticks := 0
 enum Door2D { NONE, OPEN, SCROLL, CLOSE }
 const SCROLL_SPEED := 4.0
 const TIP_X := 100.0
+# LV02: the view sinks below the player to show the next landing, by at most
+# the room between the top bar and the 42 px falling pose.
+const LOOK := 36.0
+const EDGE := 32.0 # An edge this close ahead counts as the next way down.
+var look := 0.0
+var ground_y := INF # Feet height when last on a floor or ladder.
 var door_phase := Door2D.NONE
 var door_tick := 0
 var scroll_ticks := 0
@@ -162,6 +168,8 @@ func _enter(index: int, from_x := -1.0, keep_old := false) -> void:
 		music.stream.loop = true
 		if DisplayServer.get_name() != "headless": music.play()
 	_room_limits()
+	look = 0
+	ground_y = INF
 	camera.position = player.position
 	_present()
 	queue_redraw()
@@ -346,15 +354,46 @@ func _present() -> void:
 	else:
 		gauges.present(player)
 	var pos := player.position
+	var feet := pos + Vector2(0,15)
+	var held := player.ladder != null or player.is_on_floor()
+	var landed := held and feet.y > ground_y+1 and player.ladder == null
+	# Letting go of a ladder is a fall at once.
+	if held: ground_y = feet.y-(1 if player.ladder != null else 0)
+	# Below the floor just left, so a jump between platforms never counts. The
+	# search starts inside that floor to look past a platform dropped through.
+	var falling := not held and feet.y > ground_y
+	var landing := INF
+	if falling and player.velocity.y > 0:
+		landing = _surface_below(Vector2(feet.x,maxf(feet.y-1,ground_y+3)))
 	if zone == 0:
-		if player.ladder != null or player.is_on_floor():
+		if held:
 			layer = clampi(floori((pos.y+12)/160),0,2)
+		elif landing < INF:
+			layer = maxi(layer,floori((landing-3)/160))
 		var y := layer*160.0+80
 		if player.ladder != null:
 			var top: float = player.ladder.position.y
 			y = clampf(pos.y,top-64,top+96)
-		pos.y = move_toward(camera.position.y,y,6) if absf(camera.position.y-y)<200 else y
+		pos.y = move_toward(camera.position.y,y,8 if falling else 6) if absf(camera.position.y-y)<200 else y
+		if falling: pos.y = minf(pos.y,maxf(camera.position.y,player.position.y+LOOK))
 		if layer != 2: pos.x = maxf(pos.x,360)
+	else:
+		if player.death_ticks > 0 or door_phase != Door2D.NONE:
+			pass # Hold the view.
+		elif landed:
+			look = clampf(camera.position.y-pos.y,0,LOOK) # Stop where the fall ended.
+		elif held:
+			look = move_toward(look,_look_ahead(feet) if player.ladder == null else 0.0,2)
+		elif falling:
+			# Lead a fall toward the view it will end with; stop there and let
+			# the player drop into place.
+			var rest := 0.0
+			if landing < INF: rest = landing-feet.y+_look_ahead(Vector2(feet.x,landing))
+			if look > 0 or _hidden(rest) > 0:
+				# Giving back lead at the speed of the fall keeps the view still.
+				var back := player.velocity.y/60+2 if landing < INF else 3.0
+				look = move_toward(look,clampf(rest,0,LOOK),back if rest < look else 3.0)
+		pos.y += look
 	if door_phase != Door2D.SCROLL:
 		camera.position = _camera_target(pos)
 	# Cull belts and loops against this frame's view, not the last one.
@@ -366,6 +405,39 @@ func _present() -> void:
 	if backdrop.advance(belt_ticks, view):
 		backdrop.canvas.queue_redraw()
 	hud.queue_redraw()
+
+# How far a landing lies below the bottom of a view centred on the player.
+static func _hidden(drop: float) -> float:
+	return drop + 2 - 65
+
+func _surface(from: Vector2, to: Vector2) -> Dictionary:
+	return get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(from,to,1))
+
+# Height of the first surface below a point, across the body's width; INF over a
+# pit or spikes. A ray that starts inside a platform ignores it, so three pixels
+# below the feet finds what lies under a platform the player can drop through.
+func _surface_below(from: Vector2, half := 7) -> float:
+	var found := INF
+	for side in [-half,half]:
+		var hit := _surface(from+Vector2(side,0),from+Vector2(side,map.size.y))
+		if hit and not map.hazards.any(func(r: Rect2) -> bool: return r.has_point(hit.position+Vector2.UP)):
+			found = minf(found,hit.position.y)
+	return found
+
+# On the ground: how far to sink to show where dropping through this platform,
+# or stepping off the edge ahead, would land. Zero if even LOOK cannot show it.
+func _look_ahead(feet: Vector2) -> float:
+	var want := 0.0
+	var solid := false
+	for side in [-7,7]:
+		var under := _surface(feet+Vector2(side,-3),feet+Vector2(side,3))
+		if under and not under.collider.is_in_group("one_way_platform"): solid = true
+	if not solid: want = _hidden(_surface_below(feet+Vector2(0,3))-feet.y)
+	if want <= 0 or want > LOOK:
+		var ahead := feet+Vector2(player.facing*EDGE,0)
+		if _surface(feet+Vector2(0,-8),ahead+Vector2(0,-8)) or _surface(ahead+Vector2(0,-3),ahead+Vector2(0,3)): return 0
+		want = _hidden(_surface_below(ahead,0)-feet.y)
+	return want if want > 0 and want <= LOOK else 0.0
 
 func _draw() -> void:
 	# Both foreground maps have transparent tiles. Keep the old wall in its
